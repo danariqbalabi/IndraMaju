@@ -45,9 +45,20 @@ describe("skema dan data contoh di Postgres", () => {
     expect(await verifikasiRantai(events, [], "00".repeat(32))).toMatchObject({ ok: true });
   });
 
-  it("log hanya boleh bertambah: ubah dan hapus ditolak", async () => {
-    await expect(db.query("update status_events set to_status = 'selesai' where seq = 1")).rejects.toThrow(/hanya boleh ditambah/);
-    await expect(db.query("delete from status_events where seq = 1")).rejects.toThrow(/hanya boleh ditambah/);
+  it("admin mengubah satu entri di database → verifikasi merah tepat di entri itu", async () => {
+    const { buatKunciBaru, kunciPublik, tandatanganiCheckpoint } = await import("@indramaju/engine");
+    const priv = buatKunciBaru();
+    const pub = await kunciPublik(priv);
+    const asli = (await db.query<StatusEvent>("select * from status_events order by seq")).rows.map((e) => ({ ...e, seq: Number(e.seq) }));
+    const cp = { seq: 22, head_hash: asli[21]!.hash, ts: "2026-12-25T00:00:00.000Z", signature: "", anchor_commit_url: null };
+    cp.signature = await tandatanganiCheckpoint(cp, priv);
+    expect(await verifikasiRantai(asli, [cp], pub)).toMatchObject({ ok: true, diverifikasi_sampai_seq: 22 });
+
+    // Simulasi admin: ubah isi entri ke-5 langsung di tabel, lalu baca ulang salinannya
+    await db.query("update status_events set to_status = 'selesai' where seq = 5");
+    const dipalsukan = (await db.query<StatusEvent>("select * from status_events order by seq")).rows.map((e) => ({ ...e, seq: Number(e.seq) }));
+    expect(await verifikasiRantai(dipalsukan, [cp], pub)).toEqual({ ok: false, seq_rusak: 5, alasan: "hash_tidak_cocok" });
+    await db.query("update status_events set to_status = $1 where seq = 5", [asli[4]!.to_status]); // kembalikan untuk tes berikutnya
   });
 
   it("terapkan_event menambah event dan mengubah status dalam satu langkah", async () => {

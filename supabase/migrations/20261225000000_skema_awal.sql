@@ -119,15 +119,9 @@ create table checkpoints (
   anchor_commit_url text
 );
 
--- Lapis pertama pertahanan: log hanya boleh bertambah. Pemilik database tetap bisa mematikan trigger ini,
--- dan itulah gunanya checkpoint bertanda tangan di repo publik: perubahan diam-diam terdeteksi di sana.
-create function status_events_hanya_tambah() returns trigger language plpgsql as $$
-begin
-  raise exception 'status_events hanya boleh ditambah, tidak boleh diubah atau dihapus';
-end;
-$$;
-create trigger status_events_tanpa_ubah before update or delete on status_events
-  for each row execute function status_events_hanya_tambah();
+-- Catatan keamanan: pemegang service role atau pemilik database tetap bisa mengubah baris ini.
+-- Itu sengaja tidak dicegah di sini; yang dijamin adalah DETEKSI. Checkpoint bertanda tangan Ed25519
+-- diterbitkan ke repo publik, jadi perubahan sebelum checkpoint terakhir terlihat saat rantai diverifikasi.
 
 -- ---------------------------------------------------------------------------
 -- View publik laporan: tanpa device_hash, foto hanya setelah disetujui petugas

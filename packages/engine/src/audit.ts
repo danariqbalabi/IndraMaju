@@ -10,7 +10,7 @@ export const GENESIS_HASH = "0".repeat(64);
  * Browser memverifikasi dengan kunci ini, bukan kunci yang dikirim server,
  * supaya server yang dibobol tidak bisa mengganti kunci diam-diam.
  */
-export const PUBKEY_CHECKPOINT = "ca1d8254b6e887dabf845a751192511efc9da162c8df4195c23a00f32c5e5191";
+export const PUBKEY_CHECKPOINT = "30e0f108d1b4273a10f5a1b8fb4f34123371011856c110f3033481cd4c5c8210";
 
 /** Kanonikalisasi JSON (RFC 8785 / JCS) untuk nilai JSON biasa */
 export function jcs(value: unknown): string {
