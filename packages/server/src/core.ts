@@ -11,6 +11,7 @@ export interface Env {
   GITHUB_ANCHOR_TOKEN?: string;
   /** "owner/repo", default danariqbalabi/IndraMaju */
   GITHUB_ANCHOR_REPO?: string;
+  /** default "audit-anchors", dibuat otomatis dari branch default bila belum ada */
   GITHUB_ANCHOR_BRANCH?: string;
 }
 
@@ -28,7 +29,7 @@ export function bacaEnv(src: Record<string, string | undefined> = process.env): 
     CRON_SECRET: src.CRON_SECRET,
     GITHUB_ANCHOR_TOKEN: src.GITHUB_ANCHOR_TOKEN,
     GITHUB_ANCHOR_REPO: src.GITHUB_ANCHOR_REPO ?? "danariqbalabi/IndraMaju",
-    GITHUB_ANCHOR_BRANCH: src.GITHUB_ANCHOR_BRANCH ?? "main",
+    GITHUB_ANCHOR_BRANCH: src.GITHUB_ANCHOR_BRANCH || undefined,
   };
 }
 

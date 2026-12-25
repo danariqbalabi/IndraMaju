@@ -1,3 +1,4 @@
 {
-  "crons": [{ "path": "/api/audit/checkpoint", "schedule": "0 0 * * *" }]
+  "crons": [{ "path": "/api/audit/checkpoint", "schedule": "0 0 * * *" }],
+  "git": { "deploymentEnabled": { "audit-anchors": false } }
 }

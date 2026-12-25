@@ -36,7 +36,7 @@ import {
   type VerifyReportRequest,
 } from "@indramaju/engine";
 import { bentukHakJawab, bentukLaporan, type BarisHakJawab, type BarisLaporan } from "./berkas";
-import { tambahEvent, type PatchStatus } from "./chain";
+import { kepalaRantai, tambahEvent, type PatchStatus } from "./chain";
 import { gagal, jalankan, ok, pastikan, sekarang, type Ctx, type Hasil } from "./core";
 import { csv } from "./csv";
 import dataSpasial from "./data-spasial.json";
@@ -463,9 +463,19 @@ export function logAudit(ctx: Ctx, q: { from_seq?: number }) {
   return jalankan(async (): Promise<Hasil<AuditLogResponse>> => {
     const dari = q.from_seq ?? 1;
     pastikan(Number.isInteger(dari) && dari >= 1, "from_seq harus bilangan bulat ≥ 1.");
-    const { data, error } = await ctx.db.from("status_events").select("*").gte("seq", dari).order("seq").limit(5000);
-    if (error) throw error;
-    return ok({ events: data ?? [] });
+    // Supabase membatasi 1000 baris per permintaan. Log yang terpotong akan tampak utuh di browser,
+    // jadi baca terus sampai kepala rantai.
+    const kepala = await kepalaRantai(ctx);
+    const events: AuditLogResponse["events"] = [];
+    let mulai = dari;
+    while (kepala && mulai <= kepala.seq) {
+      const { data, error } = await ctx.db.from("status_events").select("*").gte("seq", mulai).order("seq").limit(1000);
+      if (error) throw error;
+      if (!data?.length) break;
+      events.push(...data);
+      mulai = data[data.length - 1]!.seq + 1;
+    }
+    return ok({ events });
   });
 }
 
