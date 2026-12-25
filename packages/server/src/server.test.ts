@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { bentukLaporan, type BarisLaporan } from "./berkas";
 import type { Ctx } from "./core";
 import { keputusanProyek, kirimLaporan, moderasiFoto, mulaiVerifikasi, titikValid } from "./handlers";
 import { csv } from "./csv";
@@ -84,5 +85,24 @@ describe("data spasial server", () => {
     const baca = (p: string) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8"));
     const s = baca("./data-spasial.json");
     for (const k of ["zona", "sungai", "pantai"]) expect(s[k], k).toEqual(baca(`../../../public/data/${k}.geojson`));
+  });
+});
+
+describe("foto laporan", () => {
+  const ctx = {
+    db: { storage: { from: () => ({ createSignedUrls: async (p: string[]) => ({ data: p.map((path) => ({ path, signedUrl: `https://x/${path}?token=t`, error: null })), error: null }) }) } },
+    env: {},
+  } as unknown as Ctx;
+  const baris = (b: Partial<BarisLaporan>) => ({ id: "1", foto_path: "a.jpeg", ...b }) as BarisLaporan;
+
+  it("belum disetujui: hanya perangkat pengirim yang mendapat tautan, hash tidak pernah keluar", async () => {
+    const r = baris({ foto_disetujui: false, device_hash: "h1" });
+    expect((await bentukLaporan(ctx, [r], "h1"))[0]).toEqual({ id: "1", foto_disetujui: false, foto_url: "https://x/a.jpeg?token=t" });
+    for (const h of ["h2", null]) expect((await bentukLaporan(ctx, [r], h))[0]).toEqual({ id: "1", foto_disetujui: false, foto_url: null, foto_terkunci: true });
+  });
+
+  it("disetujui atau tanpa foto", async () => {
+    expect((await bentukLaporan(ctx, [baris({ foto_disetujui: true, device_hash: "h1" })]))[0]!.foto_url).toContain("token=");
+    expect((await bentukLaporan(ctx, [baris({ foto_path: null })]))[0]).toEqual({ id: "1", foto_url: null });
   });
 });

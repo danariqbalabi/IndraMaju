@@ -71,7 +71,7 @@ create table reports (
   titik jsonb not null,
   jenis text not null check (jenis in ('bangunan_dekat_sungai','tanpa_izin','alih_fungsi_sawah','relokasi_belum_jelas','pungutan_tidak_resmi','lainnya')),
   deskripsi text not null default '' check (char_length(deskripsi) <= 1000),
-  foto_url text,
+  foto_path text,                     -- path di bucket privat 'bukti'; API memberi tautan sementara
   foto_disetujui boolean not null default false,  -- foto tidak tampil publik sebelum disetujui petugas
   status text not null default 'terpantau' check (status in ('terpantau','sinyal_anomali','verifikasi_dinas','klarifikasi','selesai','ditindaklanjuti')),
   project_id text references projects(id),
@@ -89,7 +89,7 @@ create table right_of_reply (
   project_id text not null references projects(id),
   peran text not null check (peran in ('dinas','pengembang')),
   jenis_dokumen text not null check (jenis_dokumen in ('pbg_sah','kajian_drainase','surat_teguran','revisi','lainnya')),
-  dokumen_url text,
+  dokumen_path text,                  -- path di bucket privat 'dokumen'
   ringkasan text not null check (char_length(ringkasan) <= 2000),
   created_at timestamptz not null default now()
 );
@@ -130,7 +130,7 @@ create table checkpoints (
 
 create view reports_public with (security_invoker = false) as
   select id, kode_lacak, titik, jenis, deskripsi,
-         case when foto_disetujui then foto_url end as foto_url,
+         case when foto_disetujui then foto_path end as foto_path,
          status, project_id, instansi, hasil_cek, sla_deadline, created_at
   from reports;
 
@@ -173,10 +173,11 @@ grant select
 -- reports sengaja tidak dibuka: memuat device_hash dan foto yang belum disetujui.
 
 -- ---------------------------------------------------------------------------
--- Storage: foto bukti (sudah diburamkan, tanpa EXIF) dan dokumen hak jawab
+-- Storage: foto bukti (sudah diburamkan, tanpa EXIF) dan dokumen hak jawab.
+-- Keduanya privat: berkas hanya bisa dibuka lewat tautan bertanda tangan dari API.
 -- ---------------------------------------------------------------------------
 
 insert into storage.buckets (id, name, public) values
-  ('bukti', 'bukti', true),
-  ('dokumen', 'dokumen', true)
+  ('bukti', 'bukti', false),
+  ('dokumen', 'dokumen', false)
 on conflict (id) do nothing;

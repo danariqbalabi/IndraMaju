@@ -44,7 +44,7 @@ begin
       status         = coalesce(p_patch->>'status', status),
       sla_deadline   = case when p_patch ? 'sla_deadline' then (p_patch->>'sla_deadline')::timestamptz else sla_deadline end,
       responded_at   = case when p_patch ? 'responded_at' then (p_patch->>'responded_at')::timestamptz else responded_at end,
-      foto_url       = case when p_patch ? 'foto_url' then p_patch->>'foto_url' else foto_url end,
+      foto_path      = case when p_patch ? 'foto_path' then p_patch->>'foto_path' else foto_path end,
       foto_disetujui = case when p_patch ? 'foto_disetujui' then (p_patch->>'foto_disetujui')::boolean else foto_disetujui end
     where id = v_id::uuid;
   elsif v_type = 'project' then

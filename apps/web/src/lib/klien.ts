@@ -2,6 +2,7 @@
 
 import type { ApiError, Peran } from "@indramaju/engine/types";
 import { useCallback, useEffect, useState } from "react";
+import { idPerangkat } from "./perangkat";
 
 // Klien API untuk halaman aplikasi. Selalu ke /api asli (packages/server lewat route Next);
 // tidak ada data cadangan di sini. Kalau server belum tersambung, halaman menampilkan galat + coba lagi.
@@ -37,10 +38,15 @@ export async function ambil<T>(path: string, init?: RequestInit): Promise<T> {
   return (await res.json()) as T;
 }
 
+/** Peran demo. Dinas juga mengirim id perangkat: foto yang belum disetujui hanya terbuka di perangkat pengirimnya. */
+function kepalaPeran(peran?: Peran): Record<string, string> {
+  if (!peran) return {};
+  return { "x-demo-role": peran, ...(peran === "dinas" ? { "x-device-id": idPerangkat() } : {}) };
+}
+
 /** POST multipart/JSON dengan header peran demo (x-demo-role) bila perlu */
 export function kirim<T>(path: string, body: FormData | object, peran?: Peran) {
-  const headers: Record<string, string> = {};
-  if (peran) headers["x-demo-role"] = peran;
+  const headers = kepalaPeran(peran);
   const isForm = body instanceof FormData;
   if (!isForm) headers["content-type"] = "application/json";
   return ambil<T>(path, { method: "POST", headers, body: isForm ? body : JSON.stringify(body) });
@@ -65,7 +71,7 @@ export function usePermintaan<T>(path: string | null, peran?: Peran): Permintaan
   useEffect(() => {
     if (!path || !kunci) return;
     let batal = false;
-    ambil<T>(path, peran ? { headers: { "x-demo-role": peran } } : undefined)
+    ambil<T>(path, { headers: kepalaPeran(peran) })
       .then((data) => !batal && setHasil({ path: kunci, data }))
       .catch((e: unknown) => {
         if (batal) return;

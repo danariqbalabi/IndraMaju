@@ -292,7 +292,7 @@ export interface Report {
   titik: LngLat;
   jenis: JenisDugaan;
   deskripsi: string;
-  /** URL foto yang sudah diburamkan dan bebas EXIF. Publik: null sampai disetujui Dinas. */
+  /** Tautan sementara (1 jam) ke foto yang sudah diburamkan dan bebas EXIF. Publik: null sampai disetujui Dinas. */
   foto_url: string | null;
   status: StatusKasus;
   /** Proyek terdekat dalam radius 250 m saat laporan masuk */
@@ -305,6 +305,8 @@ export interface Report {
   created_at: string;
   /** Hanya di antrean Dinas: foto sudah lolos moderasi */
   foto_disetujui?: boolean;
+  /** Hanya di antrean Dinas: ada foto yang belum disetujui, tetapi pengirimnya perangkat lain (peran demo terbuka untuk siapa saja) */
+  foto_terkunci?: boolean;
 }
 
 /** Tabel right_of_reply */
@@ -313,6 +315,7 @@ export interface RightOfReply {
   project_id: string;
   peran: Extract<Peran, "dinas" | "pengembang">;
   jenis_dokumen: "pbg_sah" | "kajian_drainase" | "surat_teguran" | "revisi" | "lainnya";
+  /** Tautan sementara (1 jam) */
   dokumen_url: string | null;
   ringkasan: string;
   created_at: string;

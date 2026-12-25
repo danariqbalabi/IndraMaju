@@ -94,13 +94,13 @@ describe("skema dan data contoh di Postgres", () => {
   });
 
   it("view publik menyembunyikan foto sebelum disetujui dan tidak membocorkan device_hash", async () => {
-    await db.query("insert into reports (kode_lacak, titik, jenis, device_hash, foto_url, foto_disetujui) values ('IM-UJI4-0004', '[108.3,-6.3]'::jsonb, 'lainnya', 'rahasia', 'https://x/foto.jpeg', false)");
+    await db.query("insert into reports (kode_lacak, titik, jenis, device_hash, foto_path, foto_disetujui) values ('IM-UJI4-0004', '[108.3,-6.3]'::jsonb, 'lainnya', 'rahasia', '2026-12-25/x.jpeg', false)");
     const r = await db.query<Record<string, unknown>>("select * from reports_public where kode_lacak = 'IM-UJI4-0004'");
-    expect(r.rows[0]!.foto_url).toBeNull();
+    expect(r.rows[0]!.foto_path).toBeNull();
     expect(Object.keys(r.rows[0]!)).not.toContain("device_hash");
     await db.query("update reports set foto_disetujui = true where kode_lacak = 'IM-UJI4-0004'");
-    const s = await db.query<{ foto_url: string }>("select foto_url from reports_public where kode_lacak = 'IM-UJI4-0004'");
-    expect(s.rows[0]!.foto_url).toBe("https://x/foto.jpeg");
+    const s = await db.query<{ foto_path: string }>("select foto_path from reports_public where kode_lacak = 'IM-UJI4-0004'");
+    expect(s.rows[0]!.foto_path).toBe("2026-12-25/x.jpeg");
   });
 });
 
@@ -121,6 +121,10 @@ describe("hak akses peran (proyek Supabase baru tidak memberi hak otomatis)", ()
     await expect(sebagai("anon", "select * from rate_hits")).rejects.toThrow(/permission denied/);
     await expect(sebagai("anon", "delete from status_events")).rejects.toThrow(/permission denied/);
     await expect(sebagai("anon", "select terapkan_event('{}'::jsonb)")).rejects.toThrow(/permission denied/);
+  });
+
+  it("bucket berkas privat: foto dan dokumen tidak bisa dibuka tanpa tautan dari API", async () => {
+    expect((await db.query<{ public: boolean }>("select public from storage.buckets")).rows.map((b) => b.public)).toEqual([false, false]);
   });
 
   it("server (service_role) bisa membaca dan menulis yang dipakai API", async () => {

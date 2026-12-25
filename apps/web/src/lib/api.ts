@@ -12,6 +12,9 @@ export function kirim<T>(r: Hasil<T>): Response {
 
 export const peranDemo = (req: Request) => req.headers.get("x-demo-role");
 
+/** ID acak perangkat (localStorage), untuk mencocokkan foto yang belum dimoderasi dengan pengirimnya. */
+export const idPerangkat = (req: Request) => req.headers.get("x-device-id");
+
 /** IP klien dari header proxy Vercel, untuk rate limit tulis (disimpan sebagai hash di server). */
 export const ipKlien = (req: Request) => req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || null;
 

@@ -34,7 +34,7 @@ const FINAL: StatusKasus[] = ["selesai", "ditindaklanjuti"];
 /** urutan antrean: yang dikejar SLA dulu, lalu yang menunggu jawaban, lalu yang belum diambil */
 const PRIORITAS: Record<StatusKasus, number> = { verifikasi_dinas: 0, klarifikasi: 1, sinyal_anomali: 2, terpantau: 3, ditindaklanjuti: 4, selesai: 5 };
 
-const fotoMenunggu = (r: LaporanDinas) => !!r.foto_url && r.foto_disetujui === false;
+const fotoMenunggu = (r: LaporanDinas) => r.foto_disetujui === false && (!!r.foto_url || !!r.foto_terkunci);
 const labelJenis = (j: string) => JENIS.find((x) => x.nilai === j)?.label ?? j;
 
 export function PortalDinas() {
@@ -277,6 +277,13 @@ function DetailLaporan({ laporan, onBerubah }: { laporan: LaporanDinas; onBeruba
       {laporan.status === "verifikasi_dinas" && laporan.sla_deadline && <HitungMundurSLA tenggat={laporan.sla_deadline} />}
 
       {laporan.foto_url && <ModerasiFoto laporan={laporan} aksi={aksi} />}
+      {laporan.foto_terkunci && (
+        <p className="flex items-start gap-2 border-t border-line pt-5 text-body-s text-ink-2">
+          <Ikon nama="camera" ukuran={16} className="mt-0.5 shrink-0 text-ink-3" />
+          Ada foto yang menunggu diperiksa. Karena peran Dinas di demo terbuka untuk siapa saja, foto hanya bisa dibuka dari perangkat yang mengirimnya;
+          foto lain diperiksa tim.
+        </p>
+      )}
 
       {bisaAmbil && (
         <div className="flex flex-col gap-2 border-t border-line pt-5">

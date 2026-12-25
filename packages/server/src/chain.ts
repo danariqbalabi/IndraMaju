@@ -13,7 +13,7 @@ export type PatchStatus = Partial<{
   status_kasus: string;
   sla_deadline: string | null;
   responded_at: string | null;
-  foto_url: string | null;
+  foto_path: string | null;
   foto_disetujui: boolean;
 }>;
 

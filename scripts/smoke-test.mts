@@ -124,12 +124,19 @@ if (!TULIS) {
     const b1 = ambil<{ kode_lacak: string; status: string }>(r1);
     cek("lapor 3 langkah → 201 + kode lacak", r1.status === 201 && /^IM-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/.test(b1.kode_lacak), r1);
     cek("laporan dekat 2 laporan lain dari perangkat berbeda → Sinyal Anomali", b1.status === "sinyal_anomali", b1);
-    const { data: row } = await ctx.db.from("reports").select("id, foto_url, device_hash").eq("kode_lacak", b1.kode_lacak).single();
+    const { data: row } = await ctx.db.from("reports").select("id, foto_path, device_hash, hasil_cek").eq("kode_lacak", b1.kode_lacak).single();
     if (row) dibuat.laporan.push(row.id);
     cek("device_hash tersimpan sebagai hash, bukan id mentah", !!row && row.device_hash !== device && row.device_hash.length === 64, row?.device_hash?.length);
-    if (row?.foto_url) {
-      dibuat.foto.push(row.foto_url.split("/bukti/")[1]!);
-      const res = await fetch(row.foto_url);
+    cek("hasil cek otomatis tersimpan (sawah lindung P-1)", row?.hasil_cek?.status === "indikasi_pelanggaran" && row.hasil_cek.pemeriksaan.some((p: { nilai: unknown }) => p.nilai === "P-1"), row?.hasil_cek);
+    if (row?.foto_path) {
+      dibuat.foto.push(row.foto_path);
+      const terbuka = await fetch(ctx.db.storage.from("bukti").getPublicUrl(row.foto_path).data.publicUrl);
+      cek("foto tidak bisa dibuka lewat URL publik (bucket privat)", !terbuka.ok, terbuka.status);
+      const antrean = async (d?: string) => ambil<{ id: string; foto_url: string | null; foto_terkunci?: boolean; device_hash?: string }[]>(await daftarLaporan(ctx, "dinas", {}, d)).find((x) => x.id === row.id)!;
+      const [milik, lain, tanpa] = await Promise.all([antrean(device), antrean(`${device}-lain`), antrean()]);
+      cek("Dinas demo dari perangkat lain: foto terkunci", !lain.foto_url && lain.foto_terkunci === true && !tanpa.foto_url && tanpa.foto_terkunci === true, { lain, tanpa });
+      cek("Dinas demo dari perangkat pengirim: tautan sementara, tanpa device_hash", !!milik.foto_url && !milik.foto_terkunci && !("device_hash" in milik), milik);
+      const res = await fetch(milik.foto_url!);
       const bytes = new Uint8Array(await res.arrayBuffer());
       cek("file foto tersimpan (nama acak)", res.ok, res.status);
       cek("EXIF (APP1) sudah dibuang dari file tersimpan", !bytes.some((b, i) => b === 0xff && bytes[i + 1] === 0xe1), bytes.length);
@@ -156,10 +163,11 @@ if (!TULIS) {
 
     const id = row!.id;
     cek("moderasi foto oleh warga ditolak (403)", (await moderasiFoto(ctx, id, "warga", { setujui: true })).status === 403);
-    const mf = await moderasiFoto(ctx, id, "dinas", { setujui: true });
+    cek("moderasi dari perangkat lain ditolak (403)", (await moderasiFoto(ctx, id, "dinas", { setujui: true }, null, `${device}-lain`)).status === 403);
+    const mf = await moderasiFoto(ctx, id, "dinas", { setujui: true }, null, device);
     cek("Dinas menyetujui foto → 200", mf.status === 200 && ambil<{ foto_disetujui: boolean }>(mf).foto_disetujui === true, mf);
     const lacak2 = ambil<{ foto_url: string | null }>(await lacakLaporan(ctx, b1.kode_lacak));
-    cek("foto yang disetujui tampil di data publik", !!lacak2.foto_url, lacak2);
+    cek("foto yang disetujui tampil di data publik", !!lacak2.foto_url && (await fetch(lacak2.foto_url)).ok, lacak2);
     cek("klaim oleh warga ditolak (403)", (await mulaiVerifikasi(ctx, id, "warga")).status === 403);
     const k = await mulaiVerifikasi(ctx, id, "dinas");
     const kb = ambil<{ status: string; sla_deadline: string | null }>(k);
@@ -184,7 +192,7 @@ if (!TULIS) {
     const hb = ambil<{ id: string; dokumen_url: string | null }>(h1);
     cek("hak jawab Pengembang → 201 + dokumen tersimpan", h1.status === 201 && !!hb.dokumen_url, h1);
     if (hb.id) dibuat.balasan.push(hb.id);
-    if (hb.dokumen_url) dibuat.foto.push(`dokumen:${hb.dokumen_url.split("/dokumen/")[1]}`);
+    if (hb.dokumen_url) dibuat.foto.push(`dokumen:${new URL(hb.dokumen_url).pathname.split("/dokumen/")[1]}`);
 
     cek("keputusan kasus oleh warga ditolak (403)", (await keputusanProyek(ctx, "proyek-c", "warga", { keputusan: "selesai", catatan: "x" })).status === 403);
     const kp = await keputusanProyek(ctx, "proyek-c", "dinas", { keputusan: "selesai", catatan: "uji smoke test: kasus ditutup" });

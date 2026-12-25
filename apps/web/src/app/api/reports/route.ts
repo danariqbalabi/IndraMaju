@@ -1,13 +1,13 @@
 import type { JenisDugaan } from "@indramaju/engine";
 import { ctxDefault, daftarLaporan, kirimLaporan } from "@indramaju/server";
-import { bacaBerkas, ipKlien, kirim, peranDemo, teks } from "@/lib/api";
+import { bacaBerkas, idPerangkat, ipKlien, kirim, peranDemo, teks } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
 // query status?, project_id?. Header x-demo-role: dinas → antrean verifikasi (termasuk foto menunggu moderasi)
 export async function GET(req: Request) {
   const u = new URL(req.url).searchParams;
-  return kirim(await daftarLaporan(ctxDefault(), peranDemo(req), { status: u.get("status") ?? undefined, project_id: u.get("project_id") ?? undefined }));
+  return kirim(await daftarLaporan(ctxDefault(), peranDemo(req), { status: u.get("status") ?? undefined, project_id: u.get("project_id") ?? undefined }, idPerangkat(req)));
 }
 
 // multipart: titik ("[lng,lat]" JSON), jenis, deskripsi, device_id, foto?
