@@ -10,9 +10,9 @@ export type Basemap = "jalan" | "satelit";
 export type AksiPeta = { ke: LngLat; zoom?: number; id: number } | null;
 
 export const WARNA_ZONA: Record<string, string> = {
-  lindung: "#7fb685",
-  resapan: "#6ccbcf",
-  rawan_bencana: "#ebc064",
+  sawah_lindung: "#7fb685",
+  perlindungan_setempat: "#6ccbcf",
+  rawan_banjir: "#ebc064",
   permukiman: "#9daaae",
   perdagangan_jasa: "#9db0f5",
 };

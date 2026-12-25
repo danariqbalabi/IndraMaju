@@ -4,9 +4,8 @@ import {
   BATAS_LAPORAN_HARIAN,
   DASAR,
   GS,
-  HIDRO,
-  HUJAN_RENCANA,
-  LERENG,
+  PANTAI,
+  SAWAH,
   SLA_HARI_KERJA,
   TOLERANSI_KDB,
   type DasarHukum,
@@ -24,7 +23,7 @@ export const metadata: Metadata = { title: "Data terbuka · SEMARuANG" };
 // Open data (M6) + tabel aturan beserta sumbernya. Angka diambil langsung dari engine (rules.ts),
 // jadi tabel ini selalu sama dengan yang dipakai menghitung.
 
-const REPO = "https://github.com/danariqbalabi/SEMARuANG";
+const REPO = "https://github.com/danariqbalabi/IndraMaju";
 
 const UNDUHAN = [
   { jenis: "proyek" as const, judul: "Proyek terpantau", isi: "Nama rekaan, kecamatan, koordinat, status indikasi, skor, alasan" },
@@ -35,8 +34,8 @@ const UNDUHAN = [
 const SPASIAL = [
   { href: "/data/zona.geojson", judul: "Zona RDTR (simulasi)", format: "GeoJSON" },
   { href: "/data/sungai.geojson", judul: "Ruas sungai + kedalaman, tanggul, offset", format: "GeoJSON" },
-  { href: "/data/kecamatan.geojson", judul: "Batas kecamatan", format: "GeoJSON" },
-  { href: "/data/slope/manifest.json", judul: "Grid lereng DEMNAS (indeks tile)", format: "JSON" },
+  { href: "/data/pantai.geojson", judul: "Garis pantai OpenStreetMap (bukan garis pasang tertinggi)", format: "GeoJSON" },
+  { href: "/data/pusat-kecamatan.json", judul: "Titik pusat kecamatan", format: "JSON" },
 ];
 
 const ATURAN: { aturan: string; nilai: string; dasar: DasarHukum }[] = [
@@ -45,12 +44,12 @@ const ATURAN: { aturan: string; nilai: string; dasar: DasarHukum }[] = [
     nilai: `bertanggul ${GS.bertanggul} m; tak bertanggul ≤ 3 m dalam ${GS.dangkal} m, 3–20 m ${GS.sedang} m, > 20 m ${GS.dalam} m`,
     dasar: DASAR.sempadan,
   },
-  { aturan: "Lereng kawasan lindung", nilai: `≥ ${LERENG.lindung}% (mulai menambah skor ${LERENG.mulai}%)`, dasar: DASAR.lereng },
+  { aturan: "Sawah lindung", nilai: "dilarang dibangun; alih fungsi hanya untuk kepentingan umum", dasar: DASAR.sawah_lindung },
+  { aturan: "Sempadan pantai", nilai: `minimal ${PANTAI.sempadan_m} m dari titik pasang tertinggi (indikasi kasar)`, dasar: DASAR.pantai },
   { aturan: "Zona RDTR dan KDB maksimum", nilai: "per poligon zona; nilai contoh", dasar: DASAR.zona },
-  { aturan: "Toleransi KDB izin vs terukur", nilai: `${TOLERANSI_KDB} poin persen`, dasar: DASAR.kdb },
-  { aturan: "Koefisien limpasan", nilai: `kedap ${String(HIDRO.c_kedap).replace(".", ",")}, lolos air ${String(HIDRO.c_lolos).replace(".", ",")}`, dasar: DASAR.hidrologi },
-  { aturan: "Hujan rencana R24", nilai: Object.entries(HUJAN_RENCANA.r24_mm).map(([t, mm]) => `${t} th ${mm} mm`).join(", "), dasar: { rujukan: HUJAN_RENCANA.label, status_verifikasi: "cek" } },
-  { aturan: "Retribusi PBG", nilai: "LLt × (Ilo × SHST) × It × Ibg", dasar: DASAR.retribusi },
+  { aturan: "Toleransi KDB izin vs terukur", nilai: `${TOLERANSI_KDB} poin persen`, dasar: DASAR.kdb_rdtr_permukiman },
+  { aturan: "Simulator sawah hilang", nilai: `${SAWAH.produksi_gkg_ton.toLocaleString("id-ID")} ton GKG / ${SAWAH.luas_baku_ha.toLocaleString("id-ID")} ha, ${SAWAH.konsumsi_kg_per_orang} kg beras per orang`, dasar: { rujukan: "BPS, Kementan, pemberitaan (lihat PRD bagian 6.4)", status_verifikasi: "terverifikasi" } },
+  { aturan: "Retribusi PBG", nilai: "mengikuti Perda Kabupaten Indramayu (tanpa angka)", dasar: DASAR.retribusi },
   { aturan: "Syarat dan tahapan PBG", nilai: "checklist per fungsi, konsultasi TPA/TPT", dasar: DASAR.pbg },
 ];
 

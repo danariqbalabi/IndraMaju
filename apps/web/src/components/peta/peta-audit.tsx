@@ -9,12 +9,11 @@ import {
   type Project,
   type ProjectDetail,
   type Report,
-  type SlopeResult,
 } from "@indramaju/engine";
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { lerengDi, lerengProyek, muatDataEngine, muatKecamatan, type KecamatanCollection } from "@/lib/data-peta";
+import { muatDataEngine, muatKecamatan, type KecamatanCollection } from "@/lib/data-peta";
 import { usePermintaan } from "@/lib/klien";
 import { cn } from "@/lib/utils";
 import { Ikon } from "../ikon";
@@ -87,7 +86,6 @@ export function PetaAudit() {
   const [tapak, setTapak] = useState<Polygon | null>(null);
   const [luasLahan, setLuasLahan] = useState("");
   const [simpul, setSimpul] = useState<LngLat[] | null>(null);
-  const [lereng, setLereng] = useState<{ titik: LngLat; nilai: SlopeResult | null } | null>(null);
 
   const tulisUrl = useCallback(
     (qs: string) => router.replace(qs ? `/peta?${qs}` : "/peta", { scroll: false }),
@@ -117,22 +115,11 @@ export function PetaAudit() {
     if (p) setAksi({ ke: p.titik, zoom: 17, id: 1 });
   }
 
-  // lereng untuk titik bebas (DEMNAS, cadangan Open-Meteo)
   const titikPilih = pilih?.jenis === "titik" ? pilih.titik : null;
-  useEffect(() => {
-    if (!titikPilih) return;
-    let batal = false;
-    lerengDi(titikPilih)
-      .then((nilai) => !batal && setLereng({ titik: titikPilih, nilai }))
-      .catch(() => !batal && setLereng({ titik: titikPilih, nilai: null }));
-    return () => {
-      batal = true;
-    };
-  }, [titikPilih]);
 
   const luasAngka = Number(luasLahan.replace(",", "."));
   const hasilTitik: CheckResult | null = useMemo(() => {
-    if (!data || !titikPilih || lereng?.titik !== titikPilih) return null;
+    if (!data || !titikPilih) return null;
     return cekKepatuhan(
       {
         titik: titikPilih,
@@ -141,9 +128,8 @@ export function PetaAudit() {
         pbg: null,
       },
       data,
-      lereng.nilai,
     );
-  }, [data, titikPilih, lereng, tapak, luasAngka]);
+  }, [data, titikPilih, tapak, luasAngka]);
 
   const idProyek = pilih?.jenis === "proyek" ? pilih.id : null;
 
@@ -177,9 +163,8 @@ export function PetaAudit() {
     const d = detail.data;
     if (!data || !d) return null;
     return cekKepatuhan(
-      { titik: d.titik, tapak: d.tapak ?? undefined, luas_lahan_m2: d.luas_lahan_m2 ?? undefined, pbg: d.pbg },
+      { titik: d.titik, tapak: d.tapak ?? undefined, luas_lahan_m2: d.luas_lahan_m2 ?? undefined, hunian_lama: d.hunian_lama, pbg: d.pbg },
       data,
-      lerengProyek(d.lereng_persen),
     );
   }, [data, detail.data]);
 
@@ -405,9 +390,9 @@ export function PetaAudit() {
 
 function Legenda() {
   const zona: [string, string][] = [
-    ["lindung", "Lindung"],
-    ["resapan", "Resapan air"],
-    ["rawan_bencana", "Rawan bencana"],
+    ["sawah_lindung", "Sawah lindung"],
+    ["perlindungan_setempat", "Perlindungan setempat"],
+    ["rawan_banjir", "Rawan banjir"],
     ["permukiman", "Permukiman"],
     ["perdagangan_jasa", "Perdagangan & jasa"],
   ];

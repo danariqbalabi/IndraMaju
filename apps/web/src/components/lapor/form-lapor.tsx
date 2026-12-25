@@ -25,7 +25,8 @@ const LANGKAH = ["Titik", "Bukti", "Kode lacak"];
 export const JENIS: { nilai: JenisDugaan; label: string }[] = [
   { nilai: "bangunan_dekat_sungai", label: "Bangunan dekat sungai" },
   { nilai: "tanpa_izin", label: "Bangunan tanpa izin" },
-  { nilai: "alih_fungsi_lahan", label: "Alih fungsi lahan" },
+  { nilai: "alih_fungsi_sawah", label: "Alih fungsi sawah" },
+  { nilai: "relokasi_belum_jelas", label: "Relokasi atau kompensasi belum jelas" },
   { nilai: "pungutan_tidak_resmi", label: "Pungutan tidak resmi" },
   { nilai: "lainnya", label: "Lainnya" },
 ];

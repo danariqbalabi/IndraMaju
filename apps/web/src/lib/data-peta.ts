@@ -1,14 +1,11 @@
 "use client";
 
 import {
-  ambilLereng,
   type EngineData,
   type LngLat,
   type Polygon,
+  type CoastCollection,
   type RiverCollection,
-  type SlopeManifest,
-  type SlopeResult,
-  type SlopeTile,
   type ZoneCollection,
 } from "@indramaju/engine";
 
@@ -39,24 +36,13 @@ export const muatZona = () => json<ZoneCollection>("/data/zona.geojson");
 export const muatSungai = () => json<RiverCollection>("/data/sungai.geojson");
 export const muatKecamatan = () => json<KecamatanCollection>("/data/kecamatan.geojson");
 
+export const muatPantai = () => json<CoastCollection>("/data/pantai.geojson");
+
 export async function muatDataEngine(): Promise<EngineData> {
-  const [zona, sungai] = await Promise.all([muatZona(), muatSungai()]);
-  return { zona, sungai };
+  const [zona, sungai, pantai] = await Promise.all([muatZona(), muatSungai(), muatPantai()]);
+  return { zona, sungai, pantai };
 }
 
-/** Lereng di titik: grid DEMNAS dulu, cadangan Open-Meteo (berlabel indikasi kasar). */
-export async function lerengDi(titik: LngLat): Promise<SlopeResult | null> {
-  const manifest = await json<SlopeManifest>("/data/slope/manifest.json").catch(() => null);
-  return ambilLereng(titik, {
-    manifest,
-    muatTile: (id) => json<SlopeTile>(`/data/slope/${id}.json`).catch(() => null),
-  });
-}
-
-/** Lereng proyek seed sudah diambil dari grid DEMNAS saat build seed (scripts/build-seed.mts). */
-export const lerengProyek = (persen: number | null): SlopeResult | null =>
-  persen === null ? null : { persen, sumber: "demnas", indikasi_kasar: false };
-
-/** Batas kotak Kota Semarang, dipakai geocoder dan batas peta */
-export const KOTAK_SEMARANG = { barat: 110.27, selatan: -7.15, timur: 110.52, utara: -6.93 } as const;
-export const PUSAT_PETA: LngLat = [110.45, -7.05];
+/** Batas kotak Kabupaten Indramayu, dipakai geocoder dan batas peta */
+export const KOTAK_INDRAMAYU = { barat: 107.75, selatan: -6.75, timur: 108.65, utara: -6.1 } as const;
+export const PUSAT_PETA: LngLat = [108.3229, -6.3265];

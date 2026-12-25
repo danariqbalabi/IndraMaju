@@ -20,11 +20,11 @@ import { AngkaNaik } from "./gerak";
 export const NAMA_PEMERIKSAAN: Record<JenisPemeriksaan, string> = {
   zona: "Zona RDTR",
   sempadan: "Sempadan sungai",
-  lereng: "Kemiringan lereng",
+  pantai: "Sempadan pantai",
   kdb: "KDB",
 };
 
-const HURUF: Record<JenisPemeriksaan, "z" | "s" | "l" | "k"> = { zona: "z", sempadan: "s", lereng: "l", kdb: "k" };
+const HURUF: Record<JenisPemeriksaan, "z" | "s" | "p" | "k"> = { zona: "z", sempadan: "s", pantai: "p", kdb: "k" };
 
 function nadaItem(p: CheckItem) {
   if (!p.dihitung) return "netral";
@@ -49,16 +49,16 @@ function batasItem(p: CheckItem) {
   if (p.batas === null) return null;
   const b = `${angka(p.batas)}${p.satuan === "%" ? "%" : ` ${p.satuan ?? ""}`}`;
   if (p.jenis === "sempadan") return `wajib ≥ ${b}`;
-  if (p.jenis === "lereng") return `lindung ≥ ${b}`;
+  if (p.jenis === "pantai") return `wajib ≥ ${b}`;
   return `maks ${b}`;
 }
 
 export function SkorRisiko({ hasil, ringkas = false }: { hasil: CheckResult; ringkas?: boolean }) {
   const { skor } = hasil;
-  const seg: { h: "z" | "s" | "l" | "k"; label: string }[] = [
+  const seg: { h: "z" | "s" | "p" | "k"; label: string }[] = [
     { h: "z", label: "Zona" },
     { h: "s", label: "Sempadan" },
-    { h: "l", label: "Lereng" },
+    { h: "p", label: "Pantai" },
     { h: "k", label: "KDB" },
   ];
   return (
@@ -100,9 +100,9 @@ export function RumusSkor({ hasil }: { hasil: CheckResult }) {
   const { skor } = hasil;
   return (
     <div className="flex flex-col gap-1.5 rounded-[14px] bg-inset/60 px-4 py-3 tabular-nums text-data-s text-ink-2">
-      <span>R = 35z + 30s + 20l + 15k</span>
+      <span>R = 35z + 30s + 20p + 15k</span>
       <span className="text-ink">
-        = 35·{angka(skor.z, 2)} + 30·{angka(skor.s, 2)} + 20·{angka(skor.l, 2)} + 15·{angka(skor.k, 2)} = {angka(skor.total)}
+        = 35·{angka(skor.z, 2)} + 30·{angka(skor.s, 2)} + 20·{angka(skor.p, 2)} + 15·{angka(skor.k, 2)} = {angka(skor.total)}
       </span>
       <span className="font-sans text-label-s text-ink-3">
         Skor hanya mengurutkan. Status ditentukan aturan keras dan status izin; ambang perlu verifikasi R ≥ {AMBANG_SKOR}.

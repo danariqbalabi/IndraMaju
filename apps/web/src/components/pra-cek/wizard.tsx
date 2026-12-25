@@ -8,13 +8,12 @@ import {
   type KelayakanAwal,
   type LngLat,
   type PreCheckResult,
-  type SlopeResult,
 } from "@indramaju/engine";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { angka, koordinat, rupiah } from "@/lib/format";
-import { lerengDi, muatDataEngine } from "@/lib/data-peta";
+import { muatDataEngine } from "@/lib/data-peta";
 import { cn } from "@/lib/utils";
 import { Dasar, HasilCek } from "../app/hasil-cek";
 import { ChipCek, KotakGalat, Memuat } from "../app/keadaan";
@@ -58,24 +57,12 @@ export function WizardPraCek() {
 
   const [data, setData] = useState<EngineData | null>(null);
   const [galat, setGalat] = useState<string | null>(null);
-  const [lereng, setLereng] = useState<{ titik: LngLat; nilai: SlopeResult | null } | null>(null);
 
   useEffect(() => {
     muatDataEngine()
       .then(setData)
       .catch(() => setGalat("Data zona dan sungai gagal dimuat. Muat ulang halaman."));
   }, []);
-
-  useEffect(() => {
-    if (!titik) return;
-    let batal = false;
-    lerengDi(titik)
-      .then((nilai) => !batal && setLereng({ titik, nilai }))
-      .catch(() => !batal && setLereng({ titik, nilai: null }));
-    return () => {
-      batal = true;
-    };
-  }, [titik]);
 
   const lahan = angkaDari(luasLahan);
   const dasar = angkaDari(luasDasar);
@@ -84,13 +71,12 @@ export function WizardPraCek() {
   const kdbRencana = rencanaLengkap ? (dasar / lahan) * 100 : null;
 
   const hasil: PreCheckResult | null = useMemo(() => {
-    if (!data || !titik || !rencanaLengkap || lereng?.titik !== titik) return null;
+    if (!data || !titik || !rencanaLengkap) return null;
     return praCekPBG(
       { titik, fungsi, luas_lahan_m2: lahan, luas_lantai_dasar_m2: dasar, jumlah_lantai: lantai, kompleksitas, permanen },
       data,
-      lereng.nilai,
     );
-  }, [data, titik, rencanaLengkap, lereng, fungsi, lahan, dasar, lantai, kompleksitas, permanen]);
+  }, [data, titik, rencanaLengkap, fungsi, lahan, dasar, lantai, kompleksitas, permanen]);
 
   function cetak() {
     // cetak selalu terang, lalu kembalikan tema
@@ -333,19 +319,10 @@ function HasilPraCek({
         <div className="flex flex-col gap-10">
           <section aria-labelledby="judul-retribusi" className="kaca flex flex-col gap-4 rounded-[20px] p-6 print:border print:shadow-none">
             <h2 id="judul-retribusi" className="text-h3 text-ink">
-              Estimasi retribusi resmi
+              Retribusi
             </h2>
-            <p className="tabular-nums text-data-xl tracking-[-0.03em] text-ink">{rupiah(hasil.retribusi.total_rp)}</p>
-            <p className="rounded-[12px] bg-inset/60 px-3.5 py-2.5 tabular-nums text-data-s text-ink-2">{hasil.retribusi.rumus}</p>
-            <dl className="flex flex-col">
-              {hasil.retribusi.parameter.map((p) => (
-                <div key={p.nama} className="flex items-baseline justify-between gap-4 border-t border-line py-2 first:border-t-0">
-                  <dt className="text-body-s text-ink-2">{p.nama}</dt>
-                  <dd className="shrink-0 tabular-nums text-data-s text-ink">{angka(p.nilai, 6)}</dd>
-                </div>
-              ))}
-            </dl>
-            <Dasar dasar={hasil.retribusi.parameter[0]!.sumber} />
+            <p className="text-body-m text-ink">{hasil.retribusi.teks}</p>
+            <Dasar dasar={hasil.retribusi.dasar_hukum} />
           </section>
 
           <section aria-labelledby="judul-checklist" className="flex flex-col gap-4">

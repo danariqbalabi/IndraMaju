@@ -3,7 +3,7 @@
 import type { LngLat } from "@indramaju/engine/types";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
-import { KOTAK_SEMARANG } from "@/lib/data-peta";
+import { KOTAK_INDRAMAYU } from "@/lib/data-peta";
 import { cn } from "@/lib/utils";
 import { Ikon } from "../ikon";
 
@@ -16,7 +16,7 @@ export const POLA_KODE = /^SR-[A-Z]{4}-[A-Z0-9]{4}$/i;
 export const POLA_KOORD = /^\s*(-?\d{1,2}\.\d+)\s*[,\s]\s*(\d{2,3}\.\d+)\s*$/;
 
 export async function cariPhoton(q: string, sinyal?: AbortSignal): Promise<HasilTempat[]> {
-  const { barat, selatan, timur, utara } = KOTAK_SEMARANG;
+  const { barat, selatan, timur, utara } = KOTAK_INDRAMAYU;
   const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=5&bbox=${barat},${selatan},${timur},${utara}`;
   const res = await fetch(url, { signal: sinyal });
   if (!res.ok) throw new Error("photon");
