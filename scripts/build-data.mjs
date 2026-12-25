@@ -1,94 +1,96 @@
-// Ubah data mentah OSM (scripts/.cache/osm) menjadi GeoJSON ringan di public/data.
-// Pakai: node scripts/build-data.mjs   (jalankan fetch-osm.mjs dulu)
-import { readFile, writeFile, mkdir } from "node:fs/promises";
+// Ubah data mentah OSM (scripts/.cache/osm, dari fetch-osm.mjs) jadi berkas GeoJSON yang dipakai mesin dan peta:
+//   public/data/sungai.geojson, public/data/pantai.geojson, public/data/pusat-kecamatan.json, public/data/area-demo.json
+// Geometri disederhanakan (Douglas-Peucker) supaya ringan. Sumber: OpenStreetMap contributors (ODbL).
+// Pakai: node scripts/build-data.mjs
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
-const CACHE = new URL("./.cache/osm/", import.meta.url);
+const baca = (f) => JSON.parse(readFileSync(new URL(`./.cache/osm/${f}.json`, import.meta.url), "utf8"));
 const OUT = new URL("../public/data/", import.meta.url);
-const ATRIBUT = JSON.parse(await readFile(new URL("./data/atribut-ruas.json", import.meta.url), "utf8"));
-const ATRIBUSI = "© OpenStreetMap contributors, ODbL";
+mkdirSync(OUT, { recursive: true });
+const tulis = (f, v) => writeFileSync(new URL(f, OUT), JSON.stringify(v) + "\n");
 
-const bulat = (c) => [Math.round(c[0] * 1e5) / 1e5, Math.round(c[1] * 1e5) / 1e5];
-
-/** Douglas–Peucker sederhana di ruang derajat (toleransi ±2 m) */
-function sederhanakan(pts, tol = 0.00002) {
-  if (pts.length <= 2) return pts;
-  const [a, b] = [pts[0], pts.at(-1)];
-  let maks = 0;
-  let idx = 0;
-  for (let i = 1; i < pts.length - 1; i++) {
-    const p = pts[i];
-    const dx = b[0] - a[0];
-    const dy = b[1] - a[1];
-    const len = Math.hypot(dx, dy) || 1e-12;
-    const d = Math.abs(dy * p[0] - dx * p[1] + b[0] * a[1] - b[1] * a[0]) / len;
-    if (d > maks) [maks, idx] = [d, i];
+const M_LAT = 111320;
+/** Jarak titik ke segmen (m), proyeksi lokal */
+function jarakSegmen(p, a, b) {
+  const k = Math.cos((p[1] * Math.PI) / 180);
+  const px = (p[0] - a[0]) * M_LAT * k, py = (p[1] - a[1]) * M_LAT;
+  const bx = (b[0] - a[0]) * M_LAT * k, by = (b[1] - a[1]) * M_LAT;
+  const l2 = bx * bx + by * by;
+  const t = l2 === 0 ? 0 : Math.max(0, Math.min(1, (px * bx + py * by) / l2));
+  return Math.hypot(px - t * bx, py - t * by);
+}
+function sederhana(pts, tol_m) {
+  if (pts.length < 3) return pts;
+  const keep = new Uint8Array(pts.length);
+  keep[0] = keep[pts.length - 1] = 1;
+  const stack = [[0, pts.length - 1]];
+  while (stack.length) {
+    const [i, j] = stack.pop();
+    let dm = 0, im = -1;
+    for (let k = i + 1; k < j; k++) {
+      const d = jarakSegmen(pts[k], pts[i], pts[j]);
+      if (d > dm) { dm = d; im = k; }
+    }
+    if (dm > tol_m && im > 0) { keep[im] = 1; stack.push([i, im], [im, j]); }
   }
-  if (maks <= tol) return [a, b];
-  return [...sederhanakan(pts.slice(0, idx + 1), tol).slice(0, -1), ...sederhanakan(pts.slice(idx), tol)];
+  return pts.filter((_, i) => keep[i]);
 }
+const bulat = (n) => Math.round(n * 1e5) / 1e5;
+const koord = (g, tol) => sederhana(g.map((p) => [p.lon, p.lat]), tol).map(([x, y]) => [bulat(x), bulat(y)]);
 
-function gs({ bertanggul, kedalaman_m }) {
-  if (bertanggul) return 3;
-  if (kedalaman_m <= 3) return 10;
-  if (kedalaman_m <= 20) return 15;
-  return 30;
+// --- Sungai ------------------------------------------------------------------
+// OSM tidak memuat kedalaman, tanggul, atau jarak tepi palung. Nilai di bawah ADALAH ASUMSI SIMULASI
+// per jenis alur (sungai besar vs saluran), ditulis di docs/SUMBER-ATURAN.md. Ganti per ruas bila ada ukur lapangan.
+const ASUMSI = {
+  river: { bertanggul: false, kedalaman_m: 4, offset_m: 3 }, // > 3-20 m → sempadan 15 m
+  canal: { bertanggul: false, kedalaman_m: 2, offset_m: 2 }, // ≤ 3 m → sempadan 10 m
+  stream: { bertanggul: false, kedalaman_m: 2, offset_m: 2 },
+};
+const sungai = {
+  type: "FeatureCollection",
+  features: baca("sungai").elements
+    .filter((e) => e.geometry?.length >= 2)
+    .map((e) => {
+      const a = ASUMSI[e.tags.waterway] ?? ASUMSI.river;
+      return {
+        type: "Feature",
+        geometry: { type: "LineString", coordinates: koord(e.geometry, 4) },
+        properties: { id: `osm-${e.id}`, nama_sungai: e.tags.name, ...a },
+      };
+    }),
+};
+tulis("sungai.geojson", sungai);
+
+// --- Garis pantai --------------------------------------------------------------
+// Garis OSM BUKAN garis pasang tertinggi: hasil sempadan pantai selalu berlabel indikasi kasar.
+const pantai = {
+  type: "FeatureCollection",
+  features: baca("pantai").elements
+    .filter((e) => e.geometry?.length >= 2)
+    .map((e) => ({
+      type: "Feature",
+      geometry: { type: "LineString", coordinates: koord(e.geometry, 8) },
+      properties: { id: `osm-${e.id}` },
+    })),
+};
+tulis("pantai.geojson", pantai);
+
+// --- Pusat kecamatan -------------------------------------------------------------
+const rank = { city: 0, town: 1, suburb: 2, village: 3 };
+const terbaik = new Map();
+for (const e of baca("pusat").elements) {
+  const n = e.tags.name, r = rank[e.tags.place] ?? 9;
+  if (!terbaik.has(n) || r < terbaik.get(n).r) terbaik.set(n, { r, titik: [bulat(e.lon), bulat(e.lat)] });
 }
+const pusat = [...terbaik.entries()].map(([nama, v]) => ({ nama, titik: v.titik })).sort((a, b) => a.nama.localeCompare(b.nama));
+tulis("pusat-kecamatan.json", pusat);
 
-await mkdir(OUT, { recursive: true });
+// --- Dua area demo (PRD F1) -----------------------------------------------------------
+// bbox = [barat, selatan, timur, utara]
+tulis("area-demo.json", [
+  { id: "perkotaan-indramayu", nama: "Perkotaan Indramayu", untuk: "sawah lindung dan zona", pusat: [108.3229, -6.3265], bbox: [108.27, -6.4, 108.46, -6.27] },
+  { id: "pesisir-kandanghaur", nama: "Pesisir Kandanghaur", untuk: "sempadan pantai dan sungai", pusat: [108.0882, -6.3212], bbox: [108.03, -6.36, 108.15, -6.28] },
+]);
 
-// --- Sungai ---
-const mentah = JSON.parse(await readFile(new URL("sungai-mentah.json", CACHE), "utf8"));
-const POLA = { babon: /babon/i, garang: /garang/i, kripik: /kripik/i };
-const fiturSungai = [];
-const semua = new Map(Object.values(mentah).flat().map((w) => [w.id, w]));
-{
-  for (const w of semua.values()) {
-    if (w.coords.length < 2) continue;
-    const kunci = Object.keys(POLA).find((k) => POLA[k].test(w.tags?.name ?? "")) ?? "lain";
-    const cfg = { ...ATRIBUT[kunci] };
-    if (kunci === "lain" && w.tags?.name) cfg.nama_sungai = w.tags.name;
-    const coords = sederhanakan(w.coords.map(bulat));
-    const tengah = w.coords[Math.floor(w.coords.length / 2)];
-    const ruas = cfg.ruas.find((r) => tengah[1] >= r.lat_min && tengah[1] < r.lat_max) ?? cfg.ruas[0];
-    const props = {
-      id: `${kunci}-${ruas.id}-${w.id}`,
-      nama_sungai: cfg.nama_sungai,
-      bertanggul: ruas.bertanggul,
-      kedalaman_m: ruas.kedalaman_m,
-      offset_m: ruas.offset_m,
-      gs_m: gs(ruas),
-      ruas: ruas.id,
-      osm_way: w.id,
-    };
-    fiturSungai.push({ type: "Feature", geometry: { type: "LineString", coordinates: coords }, properties: props });
-  }
-}
-await writeFile(
-  new URL("sungai.geojson", OUT),
-  JSON.stringify({ type: "FeatureCollection", attribution: ATRIBUSI, catatan: ATRIBUT._catatan, features: fiturSungai }),
-);
-
-// --- Kecamatan ---
-const kec = JSON.parse(await readFile(new URL("kecamatan-mentah.json", CACHE), "utf8"));
-const fiturKec = kec.map((k) => {
-  const g = k.geojson;
-  const ring = (r) => {
-    // Ring tertutup: pecah dua supaya Douglas–Peucker tidak melihat garis nol (awal = akhir)
-    const pts = r.map(bulat);
-    const mid = Math.floor(pts.length / 2);
-    const s = [...sederhanakan(pts.slice(0, mid + 1), 0.00003).slice(0, -1), ...sederhanakan(pts.slice(mid), 0.00003)];
-    if (s[0][0] !== s.at(-1)[0] || s[0][1] !== s.at(-1)[1]) s.push(s[0]);
-    return s;
-  };
-  const geometry =
-    g.type === "Polygon"
-      ? { type: "Polygon", coordinates: g.coordinates.map(ring) }
-      : { type: "MultiPolygon", coordinates: g.coordinates.map((p) => p.map(ring)) };
-  return { type: "Feature", geometry, properties: { nama: k.nama, osm_relation: k.osm_id } };
-});
-await writeFile(new URL("kecamatan.geojson", OUT), JSON.stringify({ type: "FeatureCollection", attribution: ATRIBUSI, features: fiturKec }));
-
-for (const f of ["sungai.geojson", "kecamatan.geojson"]) {
-  const s = (await readFile(new URL(f, OUT))).length;
-  console.log(`${f}: ${(s / 1024).toFixed(0)} KB`);
-}
+const total = sungai.features.reduce((a, f) => a + f.geometry.coordinates.length, 0);
+console.log(`sungai: ${sungai.features.length} ruas, ${total} titik; pantai: ${pantai.features.length} ruas; pusat kecamatan: ${pusat.length}`);
