@@ -3,7 +3,7 @@ import { Halaman, KepalaHalaman } from "@/components/app/halaman";
 import { DaftarIzinJanggal } from "@/components/izin-janggal/daftar";
 import { LangkahBerikut } from "@/components/app/langkah-berikut";
 
-export const metadata: Metadata = { title: "Izin janggal · SEMARuANG" };
+export const metadata: Metadata = { title: "Izin janggal · IndraMaju" };
 
 export default function IzinJanggal() {
   return (

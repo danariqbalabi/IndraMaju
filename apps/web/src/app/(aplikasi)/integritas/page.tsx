@@ -3,7 +3,7 @@ import { Halaman, KepalaHalaman } from "@/components/app/halaman";
 import { Integritas } from "@/components/integritas/integritas";
 import { LangkahBerikut } from "@/components/app/langkah-berikut";
 
-export const metadata: Metadata = { title: "Integritas log · SEMARuANG" };
+export const metadata: Metadata = { title: "Integritas log · IndraMaju" };
 
 export default function HalamanIntegritas() {
   return (

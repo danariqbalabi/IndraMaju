@@ -52,7 +52,7 @@ export function KepalaAplikasi() {
       </div>
       <div className="px-3 pt-3">
         <div className={cn("mx-auto flex h-16 max-w-[1360px] items-center justify-between gap-3 rounded-full pr-3 pl-4 sm:pl-6", kelasPil)}>
-          <Link href="/" aria-label="SEMARuANG, ke beranda" className="shrink-0 rounded">
+          <Link href="/" aria-label="IndraMaju, ke beranda" className="shrink-0 rounded">
             <Logo tinggi={54} prioritas className="max-sm:!h-[42px]" />
           </Link>
           <div className="flex items-center gap-1.5">

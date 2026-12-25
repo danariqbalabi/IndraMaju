@@ -7,7 +7,7 @@ import { StatusBadge, StatusPin, type NadaStatus } from "@/components/status";
 import { Tombol } from "@/components/tombol";
 
 // Halaman cek visual komponen vs Figma "Fondasi & Komponen". Bukan untuk pengguna.
-export const metadata: Metadata = { title: "Komponen · SEMARuANG", robots: { index: false } };
+export const metadata: Metadata = { title: "Komponen · IndraMaju", robots: { index: false } };
 
 const ikon: NamaIkon[] = [
   "check-circle", "clock", "alert", "file-alert", "not-equal", "check", "search", "layers",

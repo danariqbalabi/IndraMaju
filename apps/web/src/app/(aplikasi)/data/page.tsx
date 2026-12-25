@@ -18,7 +18,7 @@ import { ChipCek } from "@/components/app/keadaan";
 import { Ikon } from "@/components/ikon";
 import { LangkahBerikut } from "@/components/app/langkah-berikut";
 
-export const metadata: Metadata = { title: "Data terbuka · SEMARuANG" };
+export const metadata: Metadata = { title: "Data terbuka · IndraMaju" };
 
 // Open data (M6) + tabel aturan beserta sumbernya. Angka diambil langsung dari engine (rules.ts),
 // jadi tabel ini selalu sama dengan yang dipakai menghitung.
@@ -48,7 +48,7 @@ const ATURAN: { aturan: string; nilai: string; dasar: DasarHukum }[] = [
   { aturan: "Sempadan pantai", nilai: `minimal ${PANTAI.sempadan_m} m dari titik pasang tertinggi (indikasi kasar)`, dasar: DASAR.pantai },
   { aturan: "Zona RDTR dan KDB maksimum", nilai: "per poligon zona; nilai contoh", dasar: DASAR.zona },
   { aturan: "Toleransi KDB izin vs terukur", nilai: `${TOLERANSI_KDB} poin persen`, dasar: DASAR.kdb_rdtr_permukiman },
-  { aturan: "Simulator sawah hilang", nilai: `${SAWAH.produksi_gkg_ton.toLocaleString("id-ID")} ton GKG / ${SAWAH.luas_baku_ha.toLocaleString("id-ID")} ha, ${SAWAH.konsumsi_kg_per_orang} kg beras per orang`, dasar: { rujukan: "BPS, Kementan, pemberitaan (lihat PRD bagian 6.4)", status_verifikasi: "terverifikasi" } },
+  { aturan: "Simulator sawah hilang", nilai: `${SAWAH.produksi_gkg_ton.toLocaleString("id-ID")} ton GKG / ${SAWAH.luas_baku_ha.toLocaleString("id-ID")} ha, ${SAWAH.konsumsi_kg_per_orang} kg beras per orang`, dasar: { rujukan: "BPS, Kementan, pemberitaan (lihat PRD bagian 6.4)", status_verifikasi: "cek" } },
   { aturan: "Retribusi PBG", nilai: "mengikuti Perda Kabupaten Indramayu (tanpa angka)", dasar: DASAR.retribusi },
   { aturan: "Syarat dan tahapan PBG", nilai: "checklist per fungsi, konsultasi TPA/TPT", dasar: DASAR.pbg },
 ];
@@ -177,7 +177,7 @@ export default function DataTerbuka() {
             Lisensi dan atribusi
           </h2>
           <p className="max-w-[720px] text-body-s text-ink-2">
-            Data SEMARuANG: CC BY 4.0. Data turunan: peta dasar © OpenStreetMap contributors (ODbL), DEMNAS © Badan Informasi Geospasial, citra
+            Data IndraMaju: CC BY 4.0. Data turunan: peta dasar © OpenStreetMap contributors (ODbL), citra
             satelit © Esri. Kode sumber terbuka di{" "}
             <a href={REPO} target="_blank" rel="noreferrer" className="text-accent-ink hover:underline">
               GitHub

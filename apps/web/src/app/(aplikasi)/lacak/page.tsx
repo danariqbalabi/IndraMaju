@@ -3,7 +3,7 @@ import { Halaman, KepalaHalaman } from "@/components/app/halaman";
 import { CariKode } from "@/components/lacak/lacak";
 import { LangkahBerikut } from "@/components/app/langkah-berikut";
 
-export const metadata: Metadata = { title: "Lacak laporan · SEMARuANG" };
+export const metadata: Metadata = { title: "Lacak laporan · IndraMaju" };
 
 export default function Lacak() {
   return (

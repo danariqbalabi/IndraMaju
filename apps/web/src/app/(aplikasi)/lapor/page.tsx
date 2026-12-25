@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { Halaman, KepalaHalaman } from "@/components/app/halaman";
 import { FormLapor } from "@/components/lapor/form-lapor";
 
-export const metadata: Metadata = { title: "Lapor · SEMARuANG" };
+export const metadata: Metadata = { title: "Lapor · IndraMaju" };
 
 export default function Lapor() {
   return (

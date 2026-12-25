@@ -18,9 +18,9 @@ const serif = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
-  title: "SEMARuANG — audit tata ruang dan PBG Kota Semarang",
+  title: "IndraMaju: cek lokasi, sawah lindung, dan izin bangunan di Indramayu",
   description:
-    "Cek indikasi kesesuaian bangunan dengan aturan tata ruang Kota Semarang. Dataset simulasi; status adalah indikasi, bukan putusan hukum.",
+    "Cek indikasi kesesuaian bangunan dengan aturan tata ruang Kabupaten Indramayu. Dataset simulasi; status adalah indikasi, bukan putusan hukum.",
 };
 
 export const viewport: Viewport = {

@@ -43,7 +43,7 @@ function unduhCsv(events: StatusEvent[]) {
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const isi = [
-    "# Lisensi: CC BY 4.0. Sumber: SEMARuANG (dataset simulasi). Log status ber-hash; verifikasi ulang dengan rumus di README.",
+    "# Lisensi: CC BY 4.0. Sumber: IndraMaju (dataset simulasi). Log status ber-hash; verifikasi ulang dengan rumus di README.",
     kolom.join(","),
     ...events.map((e) => kolom.map((k) => sel(e[k])).join(",")),
   ].join("\n");

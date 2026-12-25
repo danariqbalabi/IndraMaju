@@ -4,7 +4,7 @@ import { Halaman, KepalaHalaman } from "@/components/app/halaman";
 import { DasborInstansi } from "@/components/instansi/dasbor";
 import { LangkahBerikut } from "@/components/app/langkah-berikut";
 
-export const metadata: Metadata = { title: "Kinerja instansi · SEMARuANG" };
+export const metadata: Metadata = { title: "Kinerja instansi · IndraMaju" };
 
 export default function Instansi() {
   return (

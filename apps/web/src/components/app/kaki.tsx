@@ -5,7 +5,7 @@ import { Logo } from "../logo";
 // Kaki situs: panel kaca yang sama di landing (lengkap) dan layar kerja (ringkas).
 // Pola kontur/grid di belakangnya ikut terlihat samar lewat kaca.
 
-const REPO = "https://github.com/danariqbalabi/SEMARuANG";
+const REPO = "https://github.com/danariqbalabi/IndraMaju";
 
 type Tautan = { href: string; label: string; luar?: boolean };
 
@@ -78,7 +78,7 @@ export function KakiSitus({ ringkas = false }: { ringkas?: boolean }) {
       <footer className="px-3 pt-6 pb-28 sm:px-6 print:hidden">
         <div className={cn(kaca, "mx-auto flex max-w-[1200px] flex-col gap-4 rounded-[22px] px-5 py-4 sm:flex-row sm:items-center sm:justify-between")}>
           <Cahaya />
-          <Link href="/" aria-label="SEMARuANG, ke beranda" className="relative w-fit rounded">
+          <Link href="/" aria-label="IndraMaju, ke beranda" className="relative w-fit rounded">
             <Logo tinggi={30} />
           </Link>
           <nav aria-label="Tautan kaki" className="relative">
@@ -103,7 +103,7 @@ export function KakiSitus({ ringkas = false }: { ringkas?: boolean }) {
         <div className="relative grid grid-cols-[minmax(0,1fr)] gap-10 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
           <div className="max-w-[360px]">
             <Logo tinggi={52} />
-            <p className="mt-4 text-body-s text-white/55">Audit publik perizinan bangunan dan tata ruang Kota Semarang.</p>
+            <p className="mt-4 text-body-s text-white/55">Audit publik perizinan bangunan dan tata ruang Kabupaten Indramayu.</p>
             <p className="mt-5 inline-flex rounded-full bg-[var(--color-status-verifikasi-bg)] px-2.5 py-1 text-[12px] text-[var(--color-status-verifikasi-fg)]">
               Dataset simulasi
             </p>

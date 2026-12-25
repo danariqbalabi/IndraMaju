@@ -3,7 +3,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 // Tombol kaca diadaptasi dari "liquid glass button" di 21st.dev (komponen komunitas).
-// Perubahan: warna ikut token SEMARuANG, cuma varian yang dipakai yang disimpan,
+// Perubahan: warna ikut token IndraMaju, cuma varian yang dipakai yang disimpan,
 // asChild beneran jalan (pakai Slottable, jadi bisa membungkus <Link>),
 // dan filter SVG dipasang sekali di layout (bukan per tombol).
 // Tombol pil utama dibuat sendiri.

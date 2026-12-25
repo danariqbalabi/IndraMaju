@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { Halaman, KepalaHalaman } from "@/components/app/halaman";
 import { Portal } from "@/components/portal/portal";
 
-export const metadata: Metadata = { title: "Portal hak jawab · SEMARuANG" };
+export const metadata: Metadata = { title: "Portal hak jawab · IndraMaju" };
 
 export default function HalamanPortal() {
   return (
