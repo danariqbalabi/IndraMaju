@@ -116,6 +116,10 @@ Kunci privat hanya ada di variabel lingkungan Vercel dan penyimpanan tim.
 
 Asisten pemrograman AI (Claude Code) dipakai untuk membantu menulis kode, tes, dan dokumen. Seluruh keputusan produk, aturan, dan angka ditetapkan tim, dan setiap anggota bisa menjelaskan mesin aturan, simulator, dan log audit. AI tidak pernah menentukan status kepatuhan di dalam aplikasi.
 
+## Status frontend
+
+Tampilan di cabang `frontend` masih sketsa lo-fi abu-abu. Cara membacanya, pembagian tugas, dan warna dari brief ada di [docs/SKETSA-LOFI.md](docs/SKETSA-LOFI.md).
+
 ## Tim
 
 Danar (backend), Kwien (frontend), Universitas Indonesia.
