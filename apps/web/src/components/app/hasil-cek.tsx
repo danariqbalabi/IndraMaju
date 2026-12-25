@@ -1,10 +1,12 @@
 import {
   AMBANG_SKOR,
   BOBOT,
+  KALIMAT_PENDAMPINGAN,
   LABEL_FLAG,
   type CheckItem,
   type CheckResult,
   type DasarHukum,
+  type HasilCekLaporan,
   type JenisPemeriksaan,
 } from "@indramaju/engine";
 import { angka } from "@/lib/format";
@@ -40,7 +42,7 @@ const warnaNada = {
   netral: "var(--color-text-muted)",
 } as const;
 
-export function nilaiItem(p: CheckItem) {
+export function nilaiItem(p: Pick<CheckItem, "nilai" | "satuan">) {
   if (p.nilai === null) return "–";
   return typeof p.nilai === "number" ? `${angka(p.nilai)}${p.satuan === "%" ? "%" : p.satuan ? ` ${p.satuan}` : ""}` : p.nilai;
 }
@@ -184,10 +186,50 @@ export function DaftarPemeriksaan({ hasil }: { hasil: CheckResult }) {
   );
 }
 
+/** Rumah lama di area berisiko: bahasa pendampingan tampil lebih dulu daripada status teknis (PRD 6.3) */
+function Pendampingan() {
+  return (
+    <p role="note" className="flex items-start gap-2 rounded-[14px] border border-line p-3.5 text-body-s text-ink">
+      <Ikon nama="info" ukuran={16} className="mt-0.5 shrink-0 text-ink-3" />
+      <span>{KALIMAT_PENDAMPINGAN}. Penghuni berhak atas penjelasan dan hak jawab; status di bawah hanya hasil aturan jarak dan zona.</span>
+    </p>
+  );
+}
+
+/** Cek otomatis yang tersimpan bersama laporan. Izin tidak ikut diperiksa, jadi hanya menyebut temuan lokasi. */
+export function RingkasCek({ cek }: { cek: HasilCekLaporan }) {
+  const temuan = cek.pemeriksaan.filter((p) => p.aturan_keras);
+  const zona = cek.pemeriksaan.find((p) => p.jenis === "zona");
+  return (
+    <div className="flex flex-col gap-2 border-t border-line pt-5">
+      <p className="flex items-baseline justify-between gap-3 text-label-s text-ink-2">
+        Cek otomatis di titik laporan
+        <span className="tabular-nums text-data-s text-ink">skor {angka(cek.skor)}</span>
+      </p>
+      {cek.pendampingan && <Pendampingan />}
+      {temuan.length > 0 ? (
+        <ul className="flex flex-col gap-1 text-body-s text-ink">
+          {temuan.map((p) => (
+            <li key={p.jenis}>
+              {NAMA_PEMERIKSAAN[p.jenis]}: <span className="tabular-nums">{nilaiItem(p)}</span>
+              {p.batas !== null && p.satuan === "m" && ` (minimal ${angka(p.batas)} m)`}
+              {p.indikasi_kasar && ", indikasi kasar"}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-body-s text-ink-2">Tidak ada aturan lokasi yang terlanggar di titik ini.</p>
+      )}
+      {!zona?.dihitung && <p className="text-label-s text-ink-3">Status sawah lindung di titik ini belum terpetakan.</p>}
+    </div>
+  );
+}
+
 /** Ringkasan lengkap: status + flag + skor + daftar pemeriksaan + rumus */
 export function HasilCek({ hasil, className }: { hasil: CheckResult; className?: string }) {
   return (
     <div className={cn("flex flex-col gap-5", className)}>
+      {hasil.pendampingan && <Pendampingan />}
       <div className="flex flex-wrap gap-2">
         <StatusBadge status={hasil.status} />
         {hasil.flags

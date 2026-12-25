@@ -15,6 +15,7 @@ import { koordinat, waktu } from "@/lib/format";
 import { GalatApi, kirim, type Permintaan, usePermintaan } from "@/lib/klien";
 import { cn } from "@/lib/utils";
 import { AngkaNaik } from "../app/gerak";
+import { RingkasCek } from "../app/hasil-cek";
 import { AlurKasus, ChipKasus, HitungMundurSLA } from "../app/kasus";
 import { Kerangka, Kosong, KotakGalat } from "../app/keadaan";
 import { kelasSekunder, Segmen } from "../app/kontrol";
@@ -275,6 +276,8 @@ function DetailLaporan({ laporan, onBerubah }: { laporan: LaporanDinas; onBeruba
         )}
       </dl>
       {laporan.status === "verifikasi_dinas" && laporan.sla_deadline && <HitungMundurSLA tenggat={laporan.sla_deadline} />}
+
+      {laporan.hasil_cek && <RingkasCek cek={laporan.hasil_cek} />}
 
       {laporan.foto_url && <ModerasiFoto laporan={laporan} aksi={aksi} />}
       {laporan.foto_terkunci && (

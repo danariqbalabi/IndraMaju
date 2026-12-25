@@ -2,11 +2,13 @@
 
 import {
   LABEL_KELAYAKAN,
+  peringatanLokasi,
   praCekPBG,
   type EngineData,
   type FungsiBangunan,
   type KelayakanAwal,
   type LngLat,
+  type PeringatanLokasi,
   type PreCheckResult,
 } from "@indramaju/engine";
 import Link from "next/link";
@@ -64,6 +66,9 @@ export function WizardPraCek() {
       .catch(() => setGalat("Data zona dan sungai gagal dimuat. Muat ulang halaman."));
   }, []);
 
+  // status sawah tampil begitu titik dipilih, sebelum pengguna mengisi rencana (PRD F7)
+  const peringatan = useMemo(() => (data && titik ? peringatanLokasi(titik, data) : null), [data, titik]);
+
   const lahan = angkaDari(luasLahan);
   const dasar = angkaDari(luasDasar);
   const galatDasar = lahan > 0 && dasar > lahan ? "Luas lantai dasar lebih besar dari luas lahan." : null;
@@ -117,6 +122,7 @@ export function WizardPraCek() {
             ) : (
               <p className="text-body-s text-ink-2">Cari alamat atau klik langsung di peta. Zona dan koridor sungai ikut tampil.</p>
             )}
+            {peringatan && <StatusSawah p={peringatan} />}
             <PilButton type="button" disabled={!titik} onClick={() => setLangkah(1)} className="h-12 w-fit px-6">
               Lanjut ke rencana
               <Ikon nama="arrow-right" ukuran={16} />
@@ -143,6 +149,7 @@ export function WizardPraCek() {
                 </p>
               )}
             </div>
+            {peringatan && <StatusSawah p={peringatan} />}
             <Segmen
               label="Fungsi bangunan"
               nilai={fungsi}
@@ -219,6 +226,33 @@ export function WizardPraCek() {
 
 /* ------------------------------------------------------------------ */
 
+/** Langkah 1: status sawah lindung di titik yang dipilih, beserta pasalnya */
+function StatusSawah({ p }: { p: PeringatanLokasi }) {
+  const token = p.sawah_lindung ? "pelanggaran" : p.terpetakan ? "patuh" : "verifikasi";
+  return (
+    <div
+      role={p.sawah_lindung ? "alert" : "status"}
+      className="flex items-start gap-3 rounded-[16px] border p-4"
+      style={{
+        borderColor: `color-mix(in oklab, var(--color-status-${token}-fg) 35%, transparent)`,
+        background: `color-mix(in oklab, var(--color-status-${token}-bg) 60%, transparent)`,
+      }}
+    >
+      <Ikon nama={p.sawah_lindung ? "alert" : p.terpetakan ? "check-circle" : "info"} ukuran={18} className={cn("mt-0.5 shrink-0", KELAS_TOKEN[token])} />
+      <div className="flex flex-col gap-2">
+        <p className="text-body-s text-ink">{p.pesan}</p>
+        {p.dasar_hukum && <Dasar dasar={p.dasar_hukum} />}
+      </div>
+    </div>
+  );
+}
+
+const KELAS_TOKEN = {
+  pelanggaran: "text-[var(--color-status-pelanggaran-fg)]",
+  patuh: "text-[var(--color-status-patuh-fg)]",
+  verifikasi: "text-[var(--color-status-verifikasi-fg)]",
+} as const;
+
 function HasilPraCek({
   hasil,
   titik,
@@ -238,7 +272,7 @@ function HasilPraCek({
   return (
     <div className="flex flex-col gap-10">
       <div className="hidden flex-col gap-1 print:flex">
-        <p className="text-h2">Ringkasan pra-cek PBG · SEMARuANG</p>
+        <p className="text-h2">Ringkasan pra-cek PBG · IndraMaju</p>
         <p className="text-body-s">Dataset simulasi. Status adalah indikasi, bukan putusan hukum. Dicetak {new Date().toLocaleDateString("id-ID")}.</p>
       </div>
       {/* kepala hasil: kelayakan tegas + konteks */}
@@ -272,9 +306,9 @@ function HasilPraCek({
       >
         <Ikon nama="shield-check" ukuran={20} className="mt-0.5 shrink-0 text-[var(--color-status-ketidaksesuaian-fg)]" />
         <span>
-          Biaya resmi hanya retribusi yang tercantum. Pungutan lain dapat dilaporkan lewat{" "}
+          Biaya resmi hanya retribusi sesuai Perda. Pungutan lain dapat dilaporkan lewat{" "}
           <Link href="/lapor?jenis=pungutan_tidak_resmi" className="underline underline-offset-2">
-            SEMARuANG
+            IndraMaju
           </Link>{" "}
           atau kanal pengaduan resmi{" "}
           <a href="https://www.lapor.go.id" target="_blank" rel="noreferrer" className="underline underline-offset-2">
@@ -291,7 +325,9 @@ function HasilPraCek({
               Potensi penolakan
             </h2>
             {hasil.potensi_penolakan.length === 0 ? (
-              <p className="text-body-s text-ink-2">Tidak ada aturan tata ruang yang terlanggar oleh rencana ini.</p>
+              <p className="text-body-s text-ink-2">{hasil.peringatan_lokasi.terpetakan
+                  ? "Tidak ada aturan tata ruang yang terlanggar oleh rencana ini."
+                  : "Tidak ada temuan dari sungai, pantai, dan KDB. Status sawah lindungnya belum terpetakan, jadi tetap harus ditanyakan ke instansi."}</p>
             ) : (
               <ul className="flex flex-col gap-3">
                 {hasil.potensi_penolakan.map((p) => (
