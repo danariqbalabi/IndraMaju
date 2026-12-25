@@ -69,8 +69,8 @@ const tD = cari("R-3", [108.3150, -6.3330], 150);
 
 /**
  * E: rumah di bantaran dekat muara sungai, 40 m dari pantai dan jarak efektif 4 m dari sungai.
- * Telusuri ruas sungai yang ujungnya menyentuh garis pantai, geser tegak lurus 7 m dari garis tengah
- * (offset tepi palung 3 m, jadi jarak efektif 4 m), lalu pilih yang jaraknya ke pantai paling dekat 40 m.
+ * Telusuri ruas sungai yang ujungnya menyentuh garis pantai, geser tegak lurus dari garis tengah
+ * sejauh offset tepi palung + 4 m, lalu pilih yang jaraknya ke pantai paling dekat 40 m.
  */
 function titikE(): LngLat {
   let terbaik: { t: LngLat; selisih: number } | null = null;
@@ -78,14 +78,15 @@ function titikE(): LngLat {
     const c = f.geometry.coordinates;
     const ujung = [c[0]!, c[c.length - 1]!].map((u) => jarakPantaiTerdekat(u, data)!);
     if (Math.min(...ujung) > 50 || f.properties.nama_sungai !== "Kali Eretan") continue;
+    const dGaris = f.properties.offset_m + 4;
     for (let i = 0; i < c.length - 1; i++) {
       const arah = bearing(c[i]!, c[i + 1]!);
       const panjang = jarakTitik(c[i]!, c[i + 1]!);
       for (let m = 0; m < panjang; m += 5) {
         const dasar = geser(c[i]!, m, arah);
         for (const sisi of [90, -90]) {
-          const t = geser(dasar, 7, arah + sisi);
-          if (Math.abs(jarakKeGaris(t, f.geometry) - 7) > 0.8) continue;
+          const t = geser(dasar, dGaris, arah + sisi);
+          if (Math.abs(jarakKeGaris(t, f.geometry) - dGaris) > 0.8) continue;
           const sel = Math.abs((jarakPantaiTerdekat(t, data) ?? 1e9) - 40);
           if (!terbaik || sel < terbaik.selisih) terbaik = { t, selisih: sel };
         }
@@ -324,13 +325,14 @@ const arr = (a: string[]) => (a.length ? `array[${a.map(q).join(",")}]::text[]` 
 const ins = (tabel: string, kolom: string[], baris: string[][]) =>
   baris.length ? `insert into ${tabel} (${kolom.join(", ")}) values\n${baris.map((b) => `  (${b.join(", ")})`).join(",\n")};\n` : "";
 
+const TABEL = "status_events, checkpoints, right_of_reply, reports, projects, pbg_registry, river_segments, zoning_rules";
 let sql = `-- DATA CONTOH IndraMaju. Dibuat otomatis oleh scripts/build-seed.mts, jangan edit tangan.
 -- Semua proyek REKAAN dan koordinatnya digeser (dataset simulasi). Jalankan SETELAH migrasi.
 -- Hanya untuk tabel KOSONG (tidak ada perintah hapus). Mengulang tanpa mengosongkan tabel akan gagal karena duplikat.
--- Untuk mengosongkan ulang di database demo, jalankan manual (hapus tanda -- di depan baris ini):
--- truncate status_events, checkpoints, right_of_reply, reports, projects, pbg_registry, river_segments, zoning_rules cascade;
+-- Untuk mengembalikan database demo yang sudah terisi ke kondisi awal, pakai supabase/reset-demo.sql.
 
 `;
+const kepala = sql.length;
 sql += ins(
   "zoning_rules",
   ["kode_zona", "nama", "kategori", "kdb_maks", "dasar_hukum", "nilai_contoh"],
@@ -353,8 +355,8 @@ sql += ins(
 );
 sql += ins(
   "reports",
-  ["id", "kode_lacak", "titik", "jenis", "deskripsi", "foto_path", "status", "project_id", "hasil_cek", "device_hash", "sla_deadline", "instansi", "created_at", "responded_at"],
-  laporan.map((r) => [q(r.id), q(r.kode_lacak), jb(r.titik), q(r.jenis), q(r.deskripsi), "null", q(r.status), q(r.project_id), jb(r.hasil_cek), q(r.device_hash), q(r.sla_deadline), q(r.instansi), q(r.created_at), q(r.responded_at)]),
+  ["id", "kode_lacak", "titik", "jenis", "deskripsi", "deskripsi_disetujui", "foto_path", "status", "project_id", "hasil_cek", "device_hash", "sla_deadline", "instansi", "created_at", "responded_at"],
+  laporan.map((r) => [q(r.id), q(r.kode_lacak), jb(r.titik), q(r.jenis), q(r.deskripsi), "true", "null", q(r.status), q(r.project_id), jb(r.hasil_cek), q(r.device_hash), q(r.sla_deadline), q(r.instansi), q(r.created_at), q(r.responded_at)]),
 );
 sql += ins(
   "right_of_reply",
@@ -368,6 +370,21 @@ sql += ins(
 );
 mkdirSync(new URL("../supabase/", import.meta.url), { recursive: true });
 writeFileSync(new URL("../supabase/seed.sql", import.meta.url), sql);
+writeFileSync(
+  new URL("../supabase/reset-demo.sql", import.meta.url),
+  `-- KEMBALIKAN DATABASE DEMO KE KONDISI AWAL. Dibuat otomatis oleh scripts/build-seed.mts, jangan edit tangan.
+-- MENGHAPUS semua laporan, hak jawab, keputusan, log audit, dan titik simpan, lalu mengisi ulang data contoh.
+-- Satu transaksi: bila ada galat, tidak ada yang berubah. Jalankan utuh di SQL editor Supabase.
+-- Berkas di Storage tidak ikut terhapus (privat dan tidak lagi dirujuk). Titik simpan lama di branch
+-- audit-anchors sengaja dibiarkan sebagai jejak bahwa data pernah di-reset.
+
+begin;
+truncate ${TABEL}, rate_hits;
+
+${sql.slice(kepala)}
+commit;
+`,
+);
 
 console.log("status dihitung engine:");
 for (const p of proyek) console.log(`  ${p.id} (${p.kecamatan}): ${p.status_kepatuhan}, skor ${p.skor}, kasus ${p.status_kasus}, flags [${p.flags.join(", ")}], pantai ${p.jarak_pantai_m} m`);

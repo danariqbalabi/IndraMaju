@@ -171,6 +171,12 @@ export function DetailLacak({ kode }: { kode: string }) {
               <dd className="text-ink">{waktu(r.created_at)}</dd>
               <dt className="text-ink-3">Titik</dt>
               <dd className="tabular-nums text-data-s text-ink">{koordinat(r.titik)}</dd>
+              {r.deskripsi_menunggu && (
+                <>
+                  <dt className="text-ink-3">Keterangan</dt>
+                  <dd className="text-ink-3">Belum ditampilkan, menunggu diperiksa.</dd>
+                </>
+              )}
               {r.deskripsi && (
                 <>
                   <dt className="text-ink-3">Keterangan</dt>

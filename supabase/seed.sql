@@ -1,8 +1,7 @@
 -- DATA CONTOH IndraMaju. Dibuat otomatis oleh scripts/build-seed.mts, jangan edit tangan.
 -- Semua proyek REKAAN dan koordinatnya digeser (dataset simulasi). Jalankan SETELAH migrasi.
 -- Hanya untuk tabel KOSONG (tidak ada perintah hapus). Mengulang tanpa mengosongkan tabel akan gagal karena duplikat.
--- Untuk mengosongkan ulang di database demo, jalankan manual (hapus tanda -- di depan baris ini):
--- truncate status_events, checkpoints, right_of_reply, reports, projects, pbg_registry, river_segments, zoning_rules cascade;
+-- Untuk mengembalikan database demo yang sudah terisi ke kondisi awal, pakai supabase/reset-demo.sql.
 
 insert into zoning_rules (kode_zona, nama, kategori, kdb_maks, dasar_hukum, nilai_contoh) values
   ('R-2', 'Perumahan kepadatan tinggi', 'permukiman', 80, '{"rujukan":"Perbup Indramayu 50/2023 (RDTR Perkotaan Indramayu), Lampiran VI: KDB maksimum zona perumahan dan perdagangan jasa","status_verifikasi":"terverifikasi"}'::jsonb, false),
@@ -16,13 +15,13 @@ insert into zoning_rules (kode_zona, nama, kategori, kdb_maks, dasar_hukum, nila
   ('RTRW-IND', 'Peruntukan industri di luar RDTR', 'industri', 60, '{"rujukan":"Perda Kabupaten Indramayu 9/2024 (RTRW 2024-2044): Pasal 152 ayat (3) huruf d (permukiman perdesaan) dan Pasal 150 huruf d (peruntukan industri), untuk lokasi di luar area RDTR","status_verifikasi":"terverifikasi"}'::jsonb, false),
   ('RB-1', 'Rawan banjir pesisir (simulasi)', 'rawan_banjir', 70, '{"rujukan":"Perda Kabupaten Indramayu 9/2024 tentang RTRW 2024-2044 dan Perbup Indramayu 50/2023 tentang RDTR Kawasan Perkotaan Indramayu 2023-2043, ketentuan kegiatan per zona di Lampiran V. Poligon sawah lindung dan zona digambar tim sebagai SIMULASI: poligon LP2B resmi belum ditemukan dalam versi terbuka","status_verifikasi":"terverifikasi"}'::jsonb, true);
 insert into river_segments (id, nama_sungai, bertanggul, kedalaman_m, offset_m) values
-  ('osm-51393487', 'Cimanuk', false, 4, 3),
+  ('osm-51393487', 'Cimanuk', false, 4, 27),
   ('osm-51393734', 'Cimanuk Lawas', false, 4, 3),
-  ('osm-229497833', 'Cipancuh (baru)', false, 4, 3),
+  ('osm-229497833', 'Cipancuh (baru)', false, 4, 8),
   ('osm-229520764', 'Cipancuh', false, 4, 3),
   ('osm-229635883', 'Cipancuh', false, 4, 3),
-  ('osm-229637866', 'Cipancuh', false, 4, 3),
-  ('osm-229638182', 'Kali Menir', false, 4, 3),
+  ('osm-229637866', 'Cipancuh', false, 4, 7),
+  ('osm-229638182', 'Kali Menir', false, 4, 15),
   ('osm-229734122', 'Cipancuh', false, 4, 3),
   ('osm-230067424', 'Cipancuh', false, 4, 3),
   ('osm-230092486', 'Saluran Irigasi Kandanghaur', false, 2, 2),
@@ -40,11 +39,11 @@ insert into river_segments (id, nama_sungai, bertanggul, kedalaman_m, offset_m) 
   ('osm-231899763', 'Saluran Irigasi Kandanghaur', false, 2, 2),
   ('osm-231899765', 'Saluran Irigasi Kandanghaur', false, 2, 2),
   ('osm-231899766', 'Cilalanang', false, 4, 3),
-  ('osm-231900989', 'Kali Eretan', false, 4, 3),
-  ('osm-231991376', 'Cimanuk Anyar', false, 4, 3),
-  ('osm-233459583', 'Cimanuk Lawas', false, 2, 2),
-  ('osm-234083559', 'Terusan Cimanuk (drainase)', false, 4, 3),
-  ('osm-234083560', 'Cimanuk Lawas', false, 4, 3),
+  ('osm-231900989', 'Kali Eretan', false, 4, 16),
+  ('osm-231991376', 'Cimanuk Anyar', false, 4, 40),
+  ('osm-233459583', 'Cimanuk Lawas', false, 2, 12),
+  ('osm-234083559', 'Terusan Cimanuk (drainase)', false, 4, 6),
+  ('osm-234083560', 'Cimanuk Lawas', false, 4, 13),
   ('osm-285489386', 'Saluran Irigasi Sindupraja', false, 2, 2),
   ('osm-354060973', 'Sindu Praja', false, 2, 2),
   ('osm-358455956', 'Sindu Praja', false, 2, 2),
@@ -58,7 +57,7 @@ insert into river_segments (id, nama_sungai, bertanggul, kedalaman_m, offset_m) 
   ('osm-540367221', 'Kali Pangkalan', false, 4, 3),
   ('osm-540373303', 'Kali Pangkalan', false, 4, 3),
   ('osm-540378843', 'Kali Pangkalan', false, 4, 3),
-  ('osm-610151990', 'Walungan Cimanuk', false, 4, 3),
+  ('osm-610151990', 'Walungan Cimanuk', false, 4, 27),
   ('osm-1078714632', 'SUNGAI PANGGANG WELUT', false, 2, 2),
   ('osm-1078714633', 'SUNGAI PANGGANG WELUT', false, 2, 2),
   ('osm-1219467345', 'Cipanas', false, 4, 3),
@@ -75,10 +74,10 @@ insert into river_segments (id, nama_sungai, bertanggul, kedalaman_m, offset_m) 
   ('osm-1470200072', 'Saluran Irigasi Salamdarma', false, 2, 2),
   ('osm-1470212719', 'Cipancuh', false, 4, 3),
   ('osm-1470212720', 'Cipancuh', false, 4, 3),
-  ('osm-1470438641', 'Cilalanang', false, 4, 3),
+  ('osm-1470438641', 'Cilalanang', false, 4, 16),
   ('osm-1470438642', 'Cilalanang', false, 4, 3),
   ('osm-1470438648', 'Saluran Irigasi Kandanghaur', false, 2, 2),
-  ('osm-1470438800', 'Kali Menir', false, 4, 3),
+  ('osm-1470438800', 'Kali Menir', false, 4, 9),
   ('osm-1470438801', 'Kali Menir', false, 4, 3),
   ('osm-1473488957', 'Kali Mangsetan', false, 4, 3),
   ('osm-1473488958', 'Kali Mangsetan', false, 4, 3),
@@ -104,12 +103,12 @@ insert into projects (id, nama_fiktif, kecamatan, titik, tapak, luas_lahan_m2, p
   ('proyek-b', 'Proyek B: gudang berizin di sawah lindung', 'Juntinyuat', '[108.427743,-6.443426]'::jsonb, '{"type":"Polygon","coordinates":[[[108.42764711401395,-6.443330719711482],[108.42783888598606,-6.443330719711482],[108.42783888598606,-6.443521280288517],[108.42764711401395,-6.443521280288517],[108.42764711401395,-6.443330719711482]]]}'::jsonb, 1000, 'pbg-sim-0002', 'indikasi_maladministrasi', 'terpantau', array['maladministrasi']::text[], array['PBG aktif, tetapi lokasi berada di sawah lindung (P-1). UU 41/2009 Pasal 50 (izin alih fungsi LP2B batal demi hukum, kecuali kepentingan umum) dan Pasal 73 (pejabat penerbit izin dapat dipidana). Indikasi yang perlu diverifikasi instansi.','PBG aktif, tetapi KDB terukur 44.9% melebihi batas zona 20%. Indikasi yang perlu diverifikasi instansi.']::text[], 50, 2617, false, null, 'Dinas Pertanian Kabupaten Indramayu'),
   ('proyek-c', 'Proyek C: ruko di perkotaan', 'Indramayu', '[108.3295,-6.3265]'::jsonb, '{"type":"Polygon","coordinates":[[[108.32937378905862,-6.326374557671184],[108.32962621094137,-6.326374557671184],[108.32962621094137,-6.326625442328816],[108.32937378905862,-6.326625442328816],[108.32937378905862,-6.326374557671184]]]}'::jsonb, 1000, 'pbg-sim-0003', 'perlu_verifikasi', 'klarifikasi', array['ketidaksesuaian_izin']::text[], array['KDB di dokumen PBG 60%, KDB terukur dari poligon tapak 77.8% (selisih 17.8 poin, toleransi 10). Indikasi yang perlu diverifikasi instansi.']::text[], 0, 4561, false, null, 'DPUPR Kabupaten Indramayu'),
   ('proyek-d', 'Proyek D: rumah tinggal berizin', 'Sindang', '[108.315,-6.333]'::jsonb, '{"type":"Polygon","coordinates":[[[108.31489116485336,-6.332891829010252],[108.31510883514663,-6.332891829010252],[108.31510883514663,-6.333108170989749],[108.31489116485336,-6.333108170989749],[108.31489116485336,-6.332891829010252]]]}'::jsonb, 1000, 'pbg-sim-0004', 'patuh', 'terpantau', '{}'::text[], '{}'::text[], 0, 6296, false, null, 'DPUPR Kabupaten Indramayu'),
-  ('proyek-e', 'Proyek E: rumah di bantaran dan pesisir', 'Kandanghaur', '[108.088075,-6.321555]'::jsonb, null, null, null, 'indikasi_pelanggaran', 'selesai', '{}'::text[], '{}'::text[], 71, 41, true, null, 'DPUPR Kabupaten Indramayu');
-insert into reports (id, kode_lacak, titik, jenis, deskripsi, foto_path, status, project_id, hasil_cek, device_hash, sla_deadline, instansi, created_at, responded_at) values
-  ('22895610-daf2-cacb-393b-2191bea9ced6', 'IM-A7K2-3B8M', '[108.425,-6.44464]'::jsonb, 'alih_fungsi_sawah', 'Petak sawah di sini mulai diurug dan dipatok untuk deretan rumah (data simulasi)', null, 'terpantau', 'proyek-a', '{"status":"indikasi_pelanggaran","skor":35,"pendampingan":false,"pemeriksaan":[{"jenis":"zona","nilai":"P-1","batas":null,"satuan":null,"aturan_keras":true,"indikasi_kasar":false,"dihitung":true},{"jenis":"sempadan","nilai":9901.7,"batas":15,"satuan":"m","aturan_keras":false,"indikasi_kasar":false,"dihitung":true},{"jenis":"pantai","nilai":2939.5,"batas":100,"satuan":"m","aturan_keras":false,"indikasi_kasar":true,"dihitung":true},{"jenis":"kdb","nilai":null,"batas":20,"satuan":"%","aturan_keras":false,"indikasi_kasar":false,"dihitung":false}]}'::jsonb, '999b47d748c345092d5f1ff547c4a5ecf9551beccf468a6f3b12bc0824d464a5', null, 'Dinas Pertanian Kabupaten Indramayu', '2026-12-02T03:10:00.000Z', null),
-  ('5d22edf1-e594-937b-3649-c2831aa330de', 'IM-C9N4-5D2P', '[108.425815,-6.445]'::jsonb, 'alih_fungsi_sawah', 'Pondasi baru berdiri di tengah hamparan sawah, belum ada papan izin (data simulasi)', null, 'verifikasi_dinas', 'proyek-a', '{"status":"indikasi_pelanggaran","skor":35,"pendampingan":false,"pemeriksaan":[{"jenis":"zona","nilai":"P-1","batas":null,"satuan":null,"aturan_keras":true,"indikasi_kasar":false,"dihitung":true},{"jenis":"sempadan","nilai":9993.1,"batas":15,"satuan":"m","aturan_keras":false,"indikasi_kasar":false,"dihitung":true},{"jenis":"pantai","nilai":2893,"batas":100,"satuan":"m","aturan_keras":false,"indikasi_kasar":true,"dihitung":true},{"jenis":"kdb","nilai":null,"batas":20,"satuan":"%","aturan_keras":false,"indikasi_kasar":false,"dihitung":false}]}'::jsonb, 'f8ac6cbbe3b7ca58a833ce901a5e6eae7537fc1ae0f2c7c6b5ad7fb2a7187118', '2026-12-17T02:00:00.000Z', 'Dinas Pertanian Kabupaten Indramayu', '2026-12-03T08:40:00.000Z', null),
-  ('6f93890a-5373-f13e-4510-ff84c1542fe5', 'IM-E4R6-7F3Q', '[108.088459,-6.321173]'::jsonb, 'relokasi_belum_jelas', 'Rumah di tepi sungai masuk daftar penertiban, belum jelas relokasi dan kompensasinya (data simulasi)', null, 'selesai', 'proyek-e', '{"status":"indikasi_pelanggaran","skor":41,"pendampingan":true,"pemeriksaan":[{"jenis":"zona","nilai":"RB-1","batas":null,"satuan":null,"aturan_keras":false,"indikasi_kasar":false,"dihitung":true},{"jenis":"sempadan","nilai":30,"batas":15,"satuan":"m","aturan_keras":false,"indikasi_kasar":false,"dihitung":true},{"jenis":"pantai","nilai":17.7,"batas":100,"satuan":"m","aturan_keras":true,"indikasi_kasar":true,"dihitung":true},{"jenis":"kdb","nilai":null,"batas":70,"satuan":"%","aturan_keras":false,"indikasi_kasar":false,"dihitung":false}]}'::jsonb, '4742e68ff748ff67384ff81d2e8e13b0e547152b2e38eb5ad9fafd45d705342c', '2026-12-11T02:00:00.000Z', 'DPUPR Kabupaten Indramayu', '2026-12-04T02:00:00.000Z', '2026-12-08T06:00:00.000Z'),
-  ('7b2858ad-d752-6417-32f3-2c66ba189702', 'IM-H2T8-9G5S', '[108.329229,-6.3265]'::jsonb, 'lainnya', 'Bangunan ruko terlihat lebih luas dari informasi awal (data simulasi)', null, 'klarifikasi', 'proyek-c', '{"status":"perlu_verifikasi","skor":0,"pendampingan":false,"pemeriksaan":[{"jenis":"zona","nilai":"R-2","batas":null,"satuan":null,"aturan_keras":false,"indikasi_kasar":false,"dihitung":true},{"jenis":"sempadan","nilai":807.9,"batas":10,"satuan":"m","aturan_keras":false,"indikasi_kasar":false,"dihitung":true},{"jenis":"pantai","nilai":4589.5,"batas":100,"satuan":"m","aturan_keras":false,"indikasi_kasar":true,"dihitung":true},{"jenis":"kdb","nilai":null,"batas":80,"satuan":"%","aturan_keras":false,"indikasi_kasar":false,"dihitung":false}]}'::jsonb, 'a7cf69194dc7e2451641b4b41208596d0cc4b8234c84b0d177714517ceb7f0c4', '2026-11-30T02:00:00.000Z', 'DPUPR Kabupaten Indramayu', '2026-11-20T04:00:00.000Z', '2026-11-26T07:00:00.000Z');
+  ('proyek-e', 'Proyek E: rumah di bantaran dan pesisir', 'Kandanghaur', '[108.088177,-6.321615]'::jsonb, null, null, null, 'indikasi_pelanggaran', 'selesai', '{}'::text[], '{}'::text[], 71, 40, true, null, 'DPUPR Kabupaten Indramayu');
+insert into reports (id, kode_lacak, titik, jenis, deskripsi, deskripsi_disetujui, foto_path, status, project_id, hasil_cek, device_hash, sla_deadline, instansi, created_at, responded_at) values
+  ('22895610-daf2-cacb-393b-2191bea9ced6', 'IM-A7K2-3B8M', '[108.425,-6.44464]'::jsonb, 'alih_fungsi_sawah', 'Petak sawah di sini mulai diurug dan dipatok untuk deretan rumah (data simulasi)', true, null, 'terpantau', 'proyek-a', '{"status":"indikasi_pelanggaran","skor":35,"pendampingan":false,"pemeriksaan":[{"jenis":"zona","nilai":"P-1","batas":null,"satuan":null,"aturan_keras":true,"indikasi_kasar":false,"dihitung":true},{"jenis":"sempadan","nilai":9901.7,"batas":15,"satuan":"m","aturan_keras":false,"indikasi_kasar":false,"dihitung":true},{"jenis":"pantai","nilai":2939.5,"batas":100,"satuan":"m","aturan_keras":false,"indikasi_kasar":true,"dihitung":true},{"jenis":"kdb","nilai":null,"batas":20,"satuan":"%","aturan_keras":false,"indikasi_kasar":false,"dihitung":false}]}'::jsonb, '999b47d748c345092d5f1ff547c4a5ecf9551beccf468a6f3b12bc0824d464a5', null, 'Dinas Pertanian Kabupaten Indramayu', '2026-12-02T03:10:00.000Z', null),
+  ('5d22edf1-e594-937b-3649-c2831aa330de', 'IM-C9N4-5D2P', '[108.425815,-6.445]'::jsonb, 'alih_fungsi_sawah', 'Pondasi baru berdiri di tengah hamparan sawah, belum ada papan izin (data simulasi)', true, null, 'verifikasi_dinas', 'proyek-a', '{"status":"indikasi_pelanggaran","skor":35,"pendampingan":false,"pemeriksaan":[{"jenis":"zona","nilai":"P-1","batas":null,"satuan":null,"aturan_keras":true,"indikasi_kasar":false,"dihitung":true},{"jenis":"sempadan","nilai":9993.1,"batas":15,"satuan":"m","aturan_keras":false,"indikasi_kasar":false,"dihitung":true},{"jenis":"pantai","nilai":2893,"batas":100,"satuan":"m","aturan_keras":false,"indikasi_kasar":true,"dihitung":true},{"jenis":"kdb","nilai":null,"batas":20,"satuan":"%","aturan_keras":false,"indikasi_kasar":false,"dihitung":false}]}'::jsonb, 'f8ac6cbbe3b7ca58a833ce901a5e6eae7537fc1ae0f2c7c6b5ad7fb2a7187118', '2026-12-17T02:00:00.000Z', 'Dinas Pertanian Kabupaten Indramayu', '2026-12-03T08:40:00.000Z', null),
+  ('6f93890a-5373-f13e-4510-ff84c1542fe5', 'IM-E4R6-7F3Q', '[108.088561,-6.321233]'::jsonb, 'relokasi_belum_jelas', 'Rumah di tepi sungai masuk daftar penertiban, belum jelas relokasi dan kompensasinya (data simulasi)', true, null, 'selesai', 'proyek-e', '{"status":"indikasi_pelanggaran","skor":41,"pendampingan":true,"pemeriksaan":[{"jenis":"zona","nilai":"RB-1","batas":null,"satuan":null,"aturan_keras":false,"indikasi_kasar":false,"dihitung":true},{"jenis":"sempadan","nilai":28.9,"batas":15,"satuan":"m","aturan_keras":false,"indikasi_kasar":false,"dihitung":true},{"jenis":"pantai","nilai":18.6,"batas":100,"satuan":"m","aturan_keras":true,"indikasi_kasar":true,"dihitung":true},{"jenis":"kdb","nilai":null,"batas":70,"satuan":"%","aturan_keras":false,"indikasi_kasar":false,"dihitung":false}]}'::jsonb, '4742e68ff748ff67384ff81d2e8e13b0e547152b2e38eb5ad9fafd45d705342c', '2026-12-11T02:00:00.000Z', 'DPUPR Kabupaten Indramayu', '2026-12-04T02:00:00.000Z', '2026-12-08T06:00:00.000Z'),
+  ('7b2858ad-d752-6417-32f3-2c66ba189702', 'IM-H2T8-9G5S', '[108.329229,-6.3265]'::jsonb, 'lainnya', 'Bangunan ruko terlihat lebih luas dari informasi awal (data simulasi)', true, null, 'klarifikasi', 'proyek-c', '{"status":"perlu_verifikasi","skor":0,"pendampingan":false,"pemeriksaan":[{"jenis":"zona","nilai":"R-2","batas":null,"satuan":null,"aturan_keras":false,"indikasi_kasar":false,"dihitung":true},{"jenis":"sempadan","nilai":797.9,"batas":10,"satuan":"m","aturan_keras":false,"indikasi_kasar":false,"dihitung":true},{"jenis":"pantai","nilai":4589.5,"batas":100,"satuan":"m","aturan_keras":false,"indikasi_kasar":true,"dihitung":true},{"jenis":"kdb","nilai":null,"batas":80,"satuan":"%","aturan_keras":false,"indikasi_kasar":false,"dihitung":false}]}'::jsonb, 'a7cf69194dc7e2451641b4b41208596d0cc4b8234c84b0d177714517ceb7f0c4', '2026-11-30T02:00:00.000Z', 'DPUPR Kabupaten Indramayu', '2026-11-20T04:00:00.000Z', '2026-11-26T07:00:00.000Z');
 insert into right_of_reply (id, project_id, peran, jenis_dokumen, dokumen_path, ringkasan, created_at) values
   ('86146cb1-e226-a5dc-e491-9dffe307aecf', 'proyek-c', 'dinas', 'surat_teguran', null, 'Dinas meminta klarifikasi: KDB di dokumen izin 60% sedangkan hasil ukur dari poligon tapak sekitar 78%. Mohon bukti revisi izin atau gambar terbangun. (data simulasi)', '2026-11-26T07:00:00.000Z'),
   ('119a84b7-488e-5c25-ba57-05d200d7f081', 'proyek-e', 'dinas', 'lainnya', null, 'Keluarga di lokasi ini sudah didampingi untuk pindah, dengan penjelasan tertulis soal relokasi dan instansi yang bertanggung jawab. (data simulasi)', '2026-12-08T06:00:00.000Z');

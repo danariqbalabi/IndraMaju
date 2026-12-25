@@ -144,7 +144,7 @@ export function FormHakJawab({ peran }: { peran: PeranHakJawab }) {
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <span className="text-label-s text-ink-2">Dokumen (PDF/JPEG/PNG, maks 5 MB, opsional)</span>
+          <span className="text-label-s text-ink-2">Dokumen (PDF/JPEG/PNG, maks 4 MB, opsional)</span>
           <div className="flex flex-wrap items-center gap-3">
             <button type="button" onClick={() => inputDok.current?.click()} className={kelasSekunder}>
               <Ikon nama="upload" ukuran={16} />
@@ -163,7 +163,7 @@ export function FormHakJawab({ peran }: { peran: PeranHakJawab }) {
               setGalatDok(null);
               if (!f) return;
               if (!["application/pdf", "image/jpeg", "image/png"].includes(f.type)) return setGalatDok("Dokumen harus PDF, JPEG, atau PNG.");
-              if (f.size > 5 * 1024 * 1024) return setGalatDok("Ukuran dokumen maksimal 5 MB.");
+              if (f.size > 4 * 1024 * 1024) return setGalatDok("Ukuran dokumen maksimal 4 MB.");
               setDokumen(f);
             }}
           />

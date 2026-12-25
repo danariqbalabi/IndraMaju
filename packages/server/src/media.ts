@@ -4,6 +4,8 @@
 // baru tampil publik setelah disetujui Dinas (moderasi manual).
 
 export const BATAS_UKURAN_FOTO = 3 * 1024 * 1024;
+/** Vercel menolak body di atas 4,5 MB sebelum sampai ke server, jadi batas dokumen harus di bawahnya */
+export const BATAS_UKURAN_DOKUMEN = 4 * 1024 * 1024;
 const JENIS_FOTO = ["image/jpeg"];
 const JENIS_DOKUMEN = ["application/pdf", "image/jpeg", "image/png"];
 
@@ -12,6 +14,16 @@ export function jenisFotoValid(tipe: string) {
 }
 export function jenisDokumenValid(tipe: string) {
   return JENIS_DOKUMEN.includes(tipe);
+}
+
+const AWALAN: Record<string, number[]> = {
+  "image/jpeg": [0xff, 0xd8, 0xff],
+  "image/png": [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
+  "application/pdf": [0x25, 0x50, 0x44, 0x46, 0x2d], // %PDF-
+};
+/** Tipe dari browser bisa dipalsukan, jadi byte awal berkas dicocokkan juga */
+export function isiSesuaiTipe(bytes: Uint8Array, tipe: string): boolean {
+  return AWALAN[tipe]?.every((b, i) => bytes[i] === b) ?? false;
 }
 
 /** Buang segmen APP1 (EXIF/XMP, termasuk GPS) dan APP13 dari JPEG. File non-JPEG dikembalikan apa adanya. */

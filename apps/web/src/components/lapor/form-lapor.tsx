@@ -189,7 +189,7 @@ export function FormLapor() {
               <p className="text-right tabular-nums text-data-s text-ink-3">
                 {deskripsi.length}/{BATAS_DESKRIPSI}
               </p>
-              <p className="text-label-s text-ink-3">Jangan tulis nama orang atau data pribadi.</p>
+              <p className="text-label-s text-ink-3">Jangan tulis nama orang atau data pribadi. Keterangan tampil publik setelah diperiksa.</p>
             </div>
           </div>
 
@@ -299,7 +299,7 @@ function KodeLacak({ hasil }: { hasil: CreateReportResponse }) {
         <h2 id="judul-kode" className="text-h3 text-ink">
           Laporan tercatat di log publik.
         </h2>
-        <p className="text-body-m text-ink-2">Simpan kode ini untuk melacak statusnya. Tanpa akun, kode ini satu-satunya kunci.</p>
+        <p className="text-body-m text-ink-2">Simpan kode ini untuk melacak statusnya. Siapa pun yang punya kode bisa melihat status laporan, tanpa identitas pengirimnya.</p>
       </div>
       <div className="kotak flex flex-wrap items-center justify-between gap-4 rounded-sm px-6 py-5">
           <span className="tabular-nums text-[32px] leading-none font-medium tracking-[0.04em] text-ink sm:text-[40px]">{hasil.kode_lacak}</span>

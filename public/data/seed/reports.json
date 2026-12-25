@@ -121,8 +121,8 @@
     "id": "6f93890a-5373-f13e-4510-ff84c1542fe5",
     "kode_lacak": "IM-E4R6-7F3Q",
     "titik": [
-      108.088459,
-      -6.321173
+      108.088561,
+      -6.321233
     ],
     "jenis": "relokasi_belum_jelas",
     "deskripsi": "Rumah di tepi sungai masuk daftar penertiban, belum jelas relokasi dan kompensasinya (data simulasi)",
@@ -145,7 +145,7 @@
         },
         {
           "jenis": "sempadan",
-          "nilai": 30,
+          "nilai": 28.9,
           "batas": 15,
           "satuan": "m",
           "aturan_keras": false,
@@ -154,7 +154,7 @@
         },
         {
           "jenis": "pantai",
-          "nilai": 17.7,
+          "nilai": 18.6,
           "batas": 100,
           "satuan": "m",
           "aturan_keras": true,
@@ -204,7 +204,7 @@
         },
         {
           "jenis": "sempadan",
-          "nilai": 807.9,
+          "nilai": 797.9,
           "batas": 10,
           "satuan": "m",
           "aturan_keras": false,

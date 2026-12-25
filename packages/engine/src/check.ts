@@ -32,12 +32,19 @@ export function komponenSempadan(d_eff: number, gs: number): number {
 }
 
 export function cekSempadan(input: CheckInput, data: EngineData): CheckItem {
-  let terdekat: { d_garis: number; ruas: EngineData["sungai"]["features"][number]["properties"] } | null = null;
+  // Lebar dan sempadan tiap ruas berbeda, jadi yang dipakai ruas paling menentukan, bukan garis tengah terdekat:
+  // komponen s terbesar, lalu sisa jarak ke sempadan (d_eff - GS) terkecil.
+  type Ruas = EngineData["sungai"]["features"][number]["properties"];
+  let penentu: { d_garis: number; d_eff: number; gs: number; s: number; ruas: Ruas } | null = null;
   for (const f of data.sungai.features) {
-    const d = jarakKeGaris(input.titik, f.geometry);
-    if (!terdekat || d < terdekat.d_garis) terdekat = { d_garis: d, ruas: f.properties };
+    const ruas = f.properties;
+    const d_garis = jarakKeGaris(input.titik, f.geometry);
+    const d_eff = d_garis - ruas.offset_m;
+    const gs = ruas.gs_m ?? hitungGS(ruas);
+    const s = komponenSempadan(d_eff, gs);
+    if (!penentu || s > penentu.s || (s === penentu.s && d_eff - gs < penentu.d_eff - penentu.gs)) penentu = { d_garis, d_eff, gs, s, ruas };
   }
-  if (!terdekat) {
+  if (!penentu) {
     return {
       jenis: "sempadan",
       nilai: null,
@@ -51,10 +58,8 @@ export function cekSempadan(input: CheckInput, data: EngineData): CheckItem {
       dihitung: false,
     };
   }
-  const { ruas, d_garis } = terdekat;
-  const gs = ruas.gs_m ?? hitungGS(ruas);
-  const d_eff = d_garis - ruas.offset_m;
-  const s = komponenSempadan(d_eff, gs);
+  const { ruas, d_garis, d_eff, gs, s } = penentu;
+  const asalOffset = ruas.offset_sumber === "osm" ? " (diukur dari poligon air OpenStreetMap)" : ruas.offset_sumber === "asumsi" ? " (asumsi)" : "";
   const kondisi = ruas.bertanggul
     ? "bertanggul (diukur dari tepi luar kaki tanggul)"
     : `tidak bertanggul, kedalaman ${ruas.kedalaman_m} m (diukur dari tepi palung)`;
@@ -66,8 +71,8 @@ export function cekSempadan(input: CheckInput, data: EngineData): CheckItem {
     komponen: bulat(s, 3),
     aturan_keras: d_eff < gs,
     penjelasan:
-      `Ruas terdekat ${ruas.nama_sungai}, ${kondisi}: sempadan minimum ${gs} m. ` +
-      `Jarak ke garis tengah ${bulat(d_garis)} m dikurangi offset ${ruas.offset_m} m = jarak efektif ${bulat(d_eff)} m. ` +
+      `Ruas penentu ${ruas.nama_sungai}, ${kondisi}: sempadan minimum ${gs} m. ` +
+      `Jarak ke garis tengah ${bulat(d_garis)} m dikurangi offset ke tepi ${ruas.offset_m} m${asalOffset} = jarak efektif ${bulat(d_eff)} m. ` +
       (d_eff < gs
         ? `Jarak efektif kurang dari ${gs} m: indikasi berada di dalam garis sempadan.`
         : d_eff < FAKTOR_PITA_SEMPADAN * gs

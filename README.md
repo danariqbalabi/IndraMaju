@@ -32,7 +32,7 @@ Butuh Node.js 20 atau lebih baru.
 git clone https://github.com/danariqbalabi/IndraMaju.git
 cd IndraMaju
 npm install
-npm test            # 88 tes: mesin aturan, simulator, data contoh, server, dan SQL di Postgres
+npm test            # 103 tes: mesin aturan, simulator, data contoh, server, dan SQL di Postgres
 npm run lint
 npm run build
 npm run dev --workspace @indramaju/web     # http://localhost:3000
@@ -43,10 +43,14 @@ Tanpa Supabase pun, mesin aturan, peta, dan simulator sudah jalan di browser kar
 ### Menyalakan penyimpanan (Supabase)
 
 1. Buat proyek Supabase baru.
-2. Di SQL editor jalankan berurutan: `supabase/migrations/20261225000000_skema_awal.sql`, `supabase/migrations/20261225010000_rantai_dan_batas.sql`, lalu `supabase/seed.sql`.
+2. Di SQL editor jalankan berurutan: `supabase/migrations/20261225000000_skema_awal.sql`, `supabase/migrations/20261225010000_rantai_dan_batas.sql`, `supabase/migrations/20261226000000_moderasi_dan_kunci_status.sql`, lalu `supabase/seed.sql`.
 3. Salin `.env.example` menjadi `.env` dan isi nilainya (petunjuk ada di berkasnya). Kunci penanda tangan dibuat dengan `npm run keygen`.
 4. Di Vercel, masukkan variabel yang sama. Cron harian di `apps/web/vercel.json` memanggil `/api/audit/checkpoint`.
 5. Uji end to end: `node --env-file=.env --import tsx scripts/smoke-test.mts` (tambah `--tulis` untuk uji tulis; data uji dihapus lagi).
+
+### Mengembalikan data demo
+
+Peran demo terbuka untuk siapa saja, jadi kasus contoh bisa ditutup pengunjung. Untuk kembali ke kondisi awal, jalankan seluruh isi `supabase/reset-demo.sql` di SQL editor. Semua laporan, keputusan, log, dan titik simpan di database dihapus lalu diisi ulang. Titik simpan lama di branch `audit-anchors` tidak dihapus, jadi reset tetap terlihat dari luar.
 
 ### Membangun ulang data
 
@@ -54,7 +58,7 @@ Data di `public/data` sudah ikut di repo. Untuk membuatnya lagi:
 
 ```bash
 npm run data:osm      # ambil sungai, garis pantai, pusat kecamatan dari OpenStreetMap (butuh internet)
-npm run data:build    # GeoJSON ringan, zona simulasi, lima kasus contoh, supabase/seed.sql
+npm run data:build    # GeoJSON ringan, zona simulasi, lima kasus contoh, supabase/seed.sql dan reset-demo.sql
 ```
 
 `data:build` berhenti dengan galat bila kasus A sampai E menghasilkan status yang berbeda dari tabel PRD bagian 7.
@@ -91,12 +95,12 @@ Angka ada di [packages/engine/src/rules.ts](packages/engine/src/rules.ts), sumbe
 - **Di luar poligon zona**, layar menulis "belum terpetakan", bukan aman. KDB-nya dibandingkan dengan batas RTRW 60% sebagai indikasi kasar.
 - **Nilai bertanda "cek"** di layar belum dicocokkan dengan dokumen aslinya. Yang tersisa: tarif retribusi dan data simulator sawah.
 - **Garis pantai dari OpenStreetMap bukan garis pasang tertinggi.** Hasil sempadan pantai selalu berlabel indikasi kasar.
-- **Atribut sungai (kedalaman, tanggul) adalah asumsi simulasi** per jenis alur, karena OpenStreetMap tidak memuatnya.
+- **Kedalaman dan tanggul sungai adalah asumsi simulasi** per jenis alur, karena OpenStreetMap tidak memuatnya. Lebar sungai diukur dari poligon air OpenStreetMap bila ada (Cimanuk, Kali Eretan, dan lainnya); ruas tanpa poligon memakai asumsi yang disebut di hasil cek, jadi jaraknya bisa meleset di sungai yang lebar.
 - **Kecamatan:** OpenStreetMap hanya punya 5 dari 31 batas kecamatan Indramayu, jadi aplikasi memakai titik pusat kecamatan.
 - **Proyek, izin, dan laporan awal adalah rekaan**, koordinatnya digeser, tanpa nama pengembang atau warga.
 - **Tarif retribusi PBG tidak ditampilkan** sampai lampiran Perda 1/2025 terbaca; layar hanya menulis "Tarif resmi mengikuti Perda Kabupaten Indramayu".
 - **Log audit** hanya terlindungi sampai titik simpan terakhir. Entri setelahnya sudah berantai tetapi belum tertanda tangan.
-- **Peran demo terbuka untuk siapa saja**, jadi peran Dinas hanya bisa membuka dan memoderasi foto yang dikirim dari perangkat yang sama. Foto lain diperiksa tim lewat dasbor Supabase.
+- **Peran demo terbuka untuk siapa saja**, jadi peran Dinas hanya bisa memoderasi foto dan keterangan yang dikirim dari perangkat yang sama. Kiriman lain dan dokumen hak jawab diperiksa tim lewat dasbor Supabase sebelum tampil.
 - Libur nasional belum dihitung pada tenggat 5 hari kerja.
 - Tidak terhubung ke SIMBG, OSS, atau basis data BPN, dan tidak memberi putusan hukum.
 

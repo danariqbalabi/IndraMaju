@@ -11,12 +11,16 @@ Ringkas, dengan alasannya. Perubahan rumus atau angka harus lewat Danar.
 7. **Kecamatan lewat titik pusat.** OpenStreetMap hanya memuat 5 dari 31 batas kecamatan Indramayu; menggambar batas sendiri berisiko dianggap fakta.
 8. **Log audit tidak dikunci dengan trigger.** Pemegang service role tetap bisa mengubah tabel; yang dijamin adalah deteksi lewat checkpoint Ed25519 di repo publik. Trigger hanya akan memberi rasa aman palsu dan mempersulit pembersihan uji.
 9. **Browser memverifikasi dengan kunci publik yang tertanam di kode**, bukan kunci kiriman server.
-10. **Satu migrasi bersih, bukan tambalan.** Seluruh tabel ada di satu berkas supaya mudah dipasang di proyek Supabase baru.
+10. **Migrasi ditambah, bukan disunting.** Berkas yang sudah dijalankan di produksi tidak diubah; perubahan skema masuk berkas baru.
 11. **Kunci Ed25519 khusus proyek ini.** Tidak dipakai di tempat lain.
 12. **Karena waktu:** F8 (kinerja instansi) sudah jalan; F9 (simulator genangan pasang laut) belum dikerjakan; F10 (retribusi) ditahan.
 13. **Di luar poligon zona tidak pernah disebut aman.** Status sawah lindung ditulis "belum terpetakan" dan pra-cek paling baik "perlu kajian". KDB dibandingkan dengan RTRW 60% sebagai indikasi kasar, bukan aturan keras, karena zona sebenarnya tidak diketahui.
-14. **Foto yang belum disetujui terikat ke perangkat pengirim.** Peran Dinas di demo tanpa login, jadi tanpa batas ini siapa pun bisa membuka dan menyetujui foto orang lain. Juri tetap bisa mencoba alur penuh dengan mengirim laporan sendiri.
-15. **Dokumen pemilik rumah tidak dibuka ke publik.** Isinya bisa sertifikat atau KTP. Ringkasannya tetap publik.
+14. **Foto dan keterangan yang belum disetujui terikat ke perangkat pengirim.** Peran Dinas di demo tanpa login, jadi tanpa batas ini siapa pun bisa membuka dan menyetujui kiriman orang lain. Juri tetap bisa mencoba alur penuh dengan mengirim laporan sendiri.
+15. **Dokumen hak jawab tertutup sampai diperiksa tim.** Tanpa login, siapa pun bisa mengunggah atas nama Pengembang atau Dinas. Dokumen pemilik rumah tidak pernah dibuka karena isinya bisa sertifikat atau KTP. Ringkasannya tetap publik, disaring dari tautan, data pribadi, dan kata kasar.
 16. **Hasil cek laporan dihitung server**, memakai salinan data yang sama dengan browser (dijaga tes), supaya pelapor tidak bisa mengirim hasil palsu.
 17. **Titik simpan terbit di branch `audit-anchors`.** Branch terpisah tidak memicu deploy ulang produksi.
 18. **Hak akses tabel ditulis eksplisit di migrasi.** Proyek Supabase baru tidak lagi memberikannya otomatis.
+19. **Perubahan status memeriksa status asal di dalam transaksi.** Dua petugas yang menekan tombol bersamaan menghasilkan satu entri log; yang kalah cepat mendapat 409.
+20. **Offset sungai diukur dari poligon air OpenStreetMap** (median per ruas), bukan satu angka untuk semua sungai. Yang dipakai ruas paling menentukan, bukan garis tengah terdekat.
+21. **Nama berkas titik simpan memuat potongan tanda tangan.** Setelah data demo di-reset, nomor urut yang sama terbit sebagai berkas baru dan tidak menimpa atau bentrok dengan bukti lama.
+22. **Laporan yang dibiarkan tetap dihitung terlambat.** Kalau hanya yang diambil yang dihitung, instansi yang mengabaikan laporan justru terlihat bagus.

@@ -53,13 +53,14 @@ Sebagian berita dibaca lewat ringkasan hasil pencarian: buka ulang tautannya seb
 - [ ] Ganti tautan `DASAR.retribusi` (sekarang beranda peraturan.bpk.go.id) dengan tautan langsung ke Perda.
 - [ ] Jalankan ulang skrip hujan rencana di koordinat Indramayu bila F9 dikerjakan (belum ada kode F9).
 - [ ] Cari poligon LP2B resmi (belum ditemukan versi terbuka). Bila ada, ganti poligon P-1 di `scripts/build-zona.ts`.
-- [ ] Verifikasi asumsi atribut sungai (kedalaman, tanggul) pada ruas yang dipakai demo.
+- [ ] Verifikasi asumsi atribut sungai (kedalaman, tanggul) pada ruas yang dipakai demo. Tepi air dari poligon OSM belum tentu sama dengan tepi palung di lapangan.
 
 ## Data spasial
 
 | Data | Sumber | Sifat |
 |---|---|---|
 | Sungai, garis pantai, pusat kecamatan | OpenStreetMap contributors (ODbL), diambil lewat Overpass, disederhanakan | asli, disederhanakan |
-| Atribut sungai (kedalaman, tanggul, offset) | asumsi per jenis alur di `scripts/build-data.mjs` | **simulasi** |
+| Jarak garis tengah ke tepi sungai (offset) | median terukur dari poligon permukaan air OpenStreetMap per ruas (`offset_sumber: osm`): Cimanuk 27-40 m, Kali Eretan 16 m. Ruas tanpa poligon air memakai asumsi 2-3 m (`offset_sumber: asumsi`) | terukur sebagian, sisanya **simulasi** |
+| Kedalaman dan tanggul sungai | asumsi per jenis alur di `scripts/build-data.mjs` | **simulasi** |
 | Poligon zona dan sawah lindung | digambar tim di `scripts/build-zona.ts` | **simulasi** |
 | Izin, proyek, laporan awal | rekaan tim di `scripts/build-seed.mts` | **simulasi** |

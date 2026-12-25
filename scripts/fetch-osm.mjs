@@ -26,6 +26,8 @@ const KUERI = {
   // OSM hanya punya 5 dari 31 batas kecamatan Indramayu, jadi yang diambil titik pusat (place) tiap kecamatan.
   pusat: `[out:json][timeout:120];${AREA}node(area.kab)["place"~"^(town|city|village|suburb)$"]["name"~"^(${KECAMATAN.join("|")})$"];out;`,
   sungai: `[out:json][timeout:120];${AREA}way(area.kab)["waterway"~"^(river|canal)$"]["name"];out geom;`,
+  // Poligon permukaan air: dipakai mengukur jarak garis tengah sungai ke tepi air (offset), lihat build-data.mjs
+  air: `[out:json][timeout:120];${AREA}(way(area.kab)["natural"="water"]["water"~"^(river|canal|stream)$"];way(area.kab)["waterway"="riverbank"];relation(area.kab)["natural"="water"]["water"~"^(river|canal|stream)$"];way(area.kab)["natural"="water"][!"water"];);out geom;`,
   pantai: `[out:json][timeout:120];${AREA}way(-6.6,107.7,-6.0,108.7)["natural"="coastline"];out geom;`,
 };
 

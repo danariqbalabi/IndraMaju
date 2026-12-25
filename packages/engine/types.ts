@@ -57,8 +57,10 @@ export interface RiverSegment {
   nama_sungai: string;
   bertanggul: boolean;
   kedalaman_m: number;
-  /** Jarak garis tengah ke tepi palung / tepi luar kaki tanggul (m), diisi manual */
+  /** Jarak garis tengah ke tepi palung / tepi luar kaki tanggul (m) */
   offset_m: number;
+  /** "osm" = median terukur dari poligon permukaan air OpenStreetMap, "asumsi" = nilai cadangan per jenis alur */
+  offset_sumber?: "osm" | "asumsi";
   /** Garis sempadan minimum hasil aturan (m) */
   gs_m: number;
 }
@@ -291,7 +293,10 @@ export interface Report {
   kode_lacak: string;
   titik: LngLat;
   jenis: JenisDugaan;
+  /** Kosong selama deskripsi_menunggu, kecuali di antrean Dinas pada perangkat pengirimnya */
   deskripsi: string;
+  /** true = ada keterangan yang belum disetujui untuk tampil publik */
+  deskripsi_menunggu?: boolean;
   /** Tautan sementara (1 jam) ke foto yang sudah diburamkan dan bebas EXIF. Publik: null sampai disetujui Dinas. */
   foto_url: string | null;
   status: StatusKasus;
@@ -327,7 +332,7 @@ export interface RightOfReply {
   jenis_dokumen: "pbg_sah" | "bukti_hunian" | "kajian_drainase" | "surat_teguran" | "revisi" | "lainnya";
   /** Tautan sementara (1 jam) */
   dokumen_url: string | null;
-  /** true bila ada dokumen dari pemilik rumah: tidak dibuka ke publik karena bisa memuat data pribadi */
+  /** true bila ada dokumen yang tidak dibuka ke publik: belum diperiksa tim, atau milik pemilik rumah (bisa memuat data pribadi) */
   dokumen_tertutup?: boolean;
   ringkasan: string;
   created_at: string;
@@ -370,8 +375,10 @@ export type IntegrityResult =
 export interface AgencyStats {
   instansi: string;
   jumlah_laporan: number;
-  persen_tepat_sla: number;
-  rata_waktu_tanggap_jam: number;
+  /** null = belum ada laporan yang dijawab atau lewat tenggat */
+  persen_tepat_sla: number | null;
+  /** null = belum ada laporan yang dijawab */
+  rata_waktu_tanggap_jam: number | null;
   jumlah_hak_jawab: number;
   tren_mingguan: { minggu: string; laporan: number; selesai: number }[];
 }
@@ -423,8 +430,8 @@ export interface VerifyProjectRequest {
   catatan: string;
 }
 
-/** Dinas memoderasi foto laporan sebelum tampil publik */
-export interface ModerateFotoRequest {
+/** Dinas memoderasi foto atau keterangan laporan sebelum tampil publik */
+export interface ModerasiRequest {
   setujui: boolean;
 }
 
