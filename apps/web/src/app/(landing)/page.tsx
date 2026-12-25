@@ -1,165 +1,117 @@
 import Link from "next/link";
-import { Ikon } from "@/components/ikon";
-import { LatarAurora } from "@/components/landing/aurora";
-import { KonturHero } from "@/components/landing/kontur-hero";
-import { LatarPola } from "@/components/landing/latar-pola";
 import { KakiSitus } from "@/components/app/kaki";
-import { CariLokasi } from "@/components/landing/cari-lokasi";
-import { KasusSampel } from "@/components/landing/sampel";
-import { StatusPin } from "@/components/status";
-import { SaatTerlihat } from "@/components/landing/saat-terlihat";
-import { BagianPerangkat } from "@/components/landing/bagian-perangkat";
-import { Masalah } from "@/components/landing/masalah";
-import { RoadmapSungai } from "@/components/landing/roadmap-sungai";
-import { CobaPeran } from "@/components/landing/coba-peran";
-import { LiquidButton, PilButton } from "@/components/ui/liquid-glass-button";
+import { CobaPeran } from "@/components/beranda/coba-peran";
+import { SawahJadiAtap } from "@/components/beranda/sawah-jadi-atap";
+import { Hamparan } from "@/components/sawah/hamparan";
+import { Catatan, KotakGambar } from "@/components/sketsa/kotak-gambar";
+import { Tombol, TautanTombol } from "@/components/tombol";
 
-// Beranda: satu cerita dari atas ke bawah.
-// 1 apa ini (hero) → 2 kenapa perlu (masalah) → 3 cara kerja (roadmap sungai, 6 langkah)
-// → 4 satu aplikasi di laptop dan HP → 5 coba sebagai Warga/Dinas/Pengembang → 6 penutup.
-// Referensi gaya: section fitur Plasmic + komponen 21st.dev (lihat README); isi, ilustrasi,
-// dan adegan 3D-nya buatan sendiri.
+// Sketsa beranda: enam adegan dari brief desain, urutannya sudah tetap.
+// Kotak berarsir = gambar atau animasi yang belum dibuat.
 
-const SUMBER = ["UU 41/2009", "Perda 9/2024", "Perbup 50/2023", "Permen PUPR 28/2015", "Perpres 51/2016", "OpenStreetMap"];
+const PERHENTIAN = [
+  { judul: "Cek lokasi", ket: "Pilih titik, lihat masuk sawah lindung atau tidak.", href: "/peta?proyek=a" },
+  { judul: "Lihat pasalnya", ket: "Setiap hasil menyebut aturan dan ambangnya.", href: "/peta?proyek=e" },
+  { judul: "Hitung sawahnya", ket: "Berapa orang kehilangan beras kalau dibangun.", href: "/simulator" },
+  { judul: "Temukan yang janggal", ket: "Izin terbit, tapi lokasinya bertentangan.", href: "/izin-janggal" },
+  { judul: "Lapor dan lacak", ket: "Tanpa akun, dipantau dengan kode lacak.", href: "/lapor" },
+  { judul: "Periksa catatannya", ket: "Log berantai yang bisa dicek siapa saja.", href: "/integritas" },
+];
 
-const JUDUL = ["Cek", "dulu", "tanahnya,", "sebelum"];
-
-/** urutan muncul hero: blur → tajam sambil naik sedikit */
-function masuk(tunda: number): React.CSSProperties {
-  return { animation: `masuk-kabur 800ms var(--ease-out) ${tunda}ms both` };
+function Adegan({ no, nama, judul, id, children }: { no: number; nama: string; judul: string; id?: string; children: React.ReactNode }) {
+  return (
+    <section id={id} aria-labelledby={`adegan-${no}`} className="border-t-[1.5px] border-line-strong px-4 py-14 sm:px-6 lg:py-20">
+      <div className="mx-auto max-w-[1080px]">
+        <p className="text-label-s text-ink-3">
+          Adegan {no}: {nama}
+        </p>
+        <h2 id={`adegan-${no}`} className="mt-1 mb-7 max-w-[24ch] text-h2 font-semibold text-balance">
+          {judul}
+        </h2>
+        {children}
+      </div>
+    </section>
+  );
 }
-
-const judulBesar = "text-[38px] leading-[1.05] font-medium tracking-[-0.03em] text-balance md:text-[56px]";
 
 export default function Beranda() {
   return (
-    // -mt = tinggi header: hero (aurora + kontur) menembus ke belakang header kaca
-    <main id="beranda" className="relative isolate -mt-[68px] overflow-x-clip text-white">
-      <LatarAurora />
-      <LatarPola />
+    <>
+      <main id="isi">
+        <section aria-labelledby="adegan-1" className="px-4 pt-10 pb-14 sm:px-6 lg:pt-16">
+          <div className="mx-auto max-w-[1080px]">
+            <p className="text-label-s text-ink-3">Adegan 1: pagi di sawah</p>
+            <h1 id="adegan-1" className="mt-1 max-w-[18ch] text-h1 font-semibold text-balance md:text-display-l">
+              Cek dulu tanahnya, sebelum sawahnya hilang.
+            </h1>
+            <form action="/peta" role="search" className="mt-7 flex max-w-[560px] flex-col gap-2 sm:flex-row">
+              <input
+                name="cari"
+                type="search"
+                required
+                minLength={3}
+                aria-label="Cari desa atau alamat"
+                placeholder="Cari desa atau alamat"
+                className="kotak h-12 w-full min-w-0 rounded-sm sm:flex-1 px-4 text-body-m placeholder:text-ink-3"
+              />
+              <Tombol type="submit" ikon={null} className="h-12">
+                Cek lokasi
+              </Tombol>
+            </form>
+            <KotakGambar className="mt-9 h-56 md:h-72">Hamparan sawah sampai cakrawala, matahari berbentuk mangga naik di belakangnya</KotakGambar>
+            <Catatan tugas="K2" className="mt-4">
+              Teks dan kotak cari ada di atas gambar sawah, bukan terpisah seperti di sketsa. Motif lokal paling banyak dua per layar.
+            </Catatan>
+          </div>
+        </section>
 
-      {/* 1. hero: apa ini, dalam satu kalimat */}
-      <section className="relative flex items-center px-5 pt-[136px] pb-16 md:pt-[168px] lg:min-h-[calc(100svh-150px)] lg:pt-[124px] lg:pb-10">
-        <KonturHero />
-        <div className="relative z-10 mx-auto flex max-w-[920px] flex-col items-center text-center">
-          <p
-            style={masuk(0)}
-            className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-[13px] text-white/70 backdrop-blur-md"
-          >
-            <span className="size-1.5 rounded-full bg-[#6ccbcf] shadow-[0_0_10px_#6ccbcf]" />
-            Cek lahan dan izin bangunan · Kabupaten Indramayu
-          </p>
-          <h1 className="text-[40px] leading-[1.04] font-medium tracking-[-0.035em] text-balance sm:text-[52px] md:text-[66px]">
-            {JUDUL.map((k, i) => (
-              <span key={i} className="inline-block" style={masuk(80 + i * 60)}>
-                {k}&nbsp;
-              </span>
+        <Adegan no={2} nama="sawah jadi atap" judul="Yang hilang bukan cuma petaknya.">
+          <SawahJadiAtap />
+          <Catatan tugas="K3" className="mt-5">
+            Versi jadi digerakkan gulir: 0, lalu 5 ha, lalu 12 ha. Penggeser tetap ada untuk keyboard dan gerak dikurangi.
+          </Catatan>
+        </Adegan>
+
+        <Adegan no={3} id="cara-kerja" nama="perahu Cimanuk" judul="Enam perhentian, dari cek sampai tuntas.">
+          <KotakGambar className="h-20">Sungai Cimanuk mengalir melewati keenam perhentian, perahu ikut maju saat digulir</KotakGambar>
+          <ol className="mt-3 grid gap-x-4 gap-y-6 sm:grid-cols-2 lg:grid-cols-6">
+            {PERHENTIAN.map((p, i) => (
+              <li key={p.href} className="border-l-[1.5px] border-line-strong pl-3">
+                <span className="text-label-s text-ink-3">Perhentian {i + 1}</span>
+                <Link href={p.href} className="block text-label-m text-ink underline underline-offset-4">
+                  {p.judul}
+                </Link>
+                <span className="mt-1 block text-body-s text-ink-2">{p.ket}</span>
+              </li>
             ))}
-            <span className="teks-aurora inline-block" style={masuk(80 + JUDUL.length * 60)}>
-              sawahnya
-            </span>{" "}
-            <span className="inline-block" style={masuk(140 + JUDUL.length * 60)}>
-              hilang.
-            </span>
-          </h1>
-          <p style={masuk(620)} className="mt-6 max-w-[600px] text-[17px] leading-relaxed text-white/60 md:text-[18px]">
-            Pilih lokasi di Indramayu, lihat apakah masuk sawah lindung, sempadan sungai, atau sempadan pantai. Laporkan yang janggal, lalu pantau
-            sampai instansi menindaklanjuti.
-          </p>
-          <div style={masuk(740)} className="mt-9 flex w-full justify-center">
-            <CariLokasi />
+          </ol>
+          <Catatan tugas="K4" className="mt-7">
+            Di HP sungainya tegak lurus dan perhentian berurutan ke bawah. Tiap perhentian membuka kasus contoh.
+          </Catatan>
+        </Adegan>
+
+        <Adegan no={4} id="fitur" nama="satu aplikasi, dua layar" judul="Di laptop dan HP, datanya sama.">
+          <div className="flex items-end gap-4 sm:gap-8">
+            <KotakGambar className="aspect-[16/10] flex-1">Laptop: peta dan jendela hasil Kasus A</KotakGambar>
+            <KotakGambar className="aspect-[9/18] w-[26%] max-w-[190px] p-2">HP: hasil yang sama sebagai lembar bawah</KotakGambar>
           </div>
-          {/* satu ajakan utama (kasus contoh A, paling lengkap untuk demo) + satu sekunder */}
-          <div style={masuk(860)} className="mt-7 flex flex-col items-center gap-3 sm:flex-row sm:gap-4">
-            <PilButton asChild className="group h-12 px-6">
-              <Link href="/peta?proyek=a">
-                <StatusPin status="indikasi_pelanggaran" className="-ml-1 scale-[0.85]" />
-                Coba kasus contoh
-                <Ikon nama="arrow-right" ukuran={17} className="transition-transform duration-300 group-hover:translate-x-0.5" />
-              </Link>
-            </PilButton>
-            <LiquidButton asChild>
-              <a href="#alur">
-                Lihat cara kerjanya
-                <Ikon nama="chevron-down" ukuran={16} />
-              </a>
-            </LiquidButton>
-          </div>
-          <div style={masuk(960)} className="mt-7">
-            <KasusSampel />
-          </div>
-        </div>
-      </section>
+          <Catatan tugas="K2" className="mt-5">
+            Isi layarnya tangkapan aplikasi yang sudah jadi, diambil terakhir.
+          </Catatan>
+        </Adegan>
 
-      {/* sumber aturan & data */}
-      <section aria-label="Sumber aturan dan data" className="px-5 pt-6 pb-2">
-        <p className="text-center text-label-s text-white/40">Dihitung dari aturan dan data terbuka</p>
-        <ul className="mx-auto mt-5 flex max-w-[980px] flex-wrap items-center justify-center gap-x-9 gap-y-3 text-white/55">
-          {SUMBER.map((s, i) => (
-            <li key={s} style={masuk(1000 + i * 70)} className="font-serif text-[18px] tracking-[0.01em] italic">
-              {s}
-            </li>
-          ))}
-        </ul>
-      </section>
+        <Adegan no={5} nama="coba tiga peran" judul="Satu kasus, tiga sudut pandang.">
+          <CobaPeran />
+        </Adegan>
 
-      {/* 2. kenapa perlu */}
-      <Masalah />
-
-      {/* 3. cara kerja: enam langkah di sepanjang aliran sungai */}
-      <RoadmapSungai />
-
-      {/* 4. satu aplikasi, laptop dan HP */}
-      <BagianPerangkat
-        judul={
-          <>
-            <h2 className={judulBesar}>
-              Satu aplikasi, <span className="teks-aurora">di laptop dan HP</span>
-            </h2>
-            <p className="mx-auto mt-4 max-w-[460px] text-[17px] leading-relaxed text-white/55">
-              Tanpa unduhan, tanpa akun. Tampilannya menyesuaikan layar, kasus dan datanya tetap sama.
-            </p>
-          </>
-        }
-      />
-
-      {/* 5. coba sebagai warga, dinas, atau pengembang */}
-      <CobaPeran />
-
-      {/* 6. penutup */}
-      <section className="relative px-5 pt-20 pb-28">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 -bottom-40 -z-10 h-[720px] bg-[radial-gradient(45%_45%_at_50%_50%,rgb(108_203_207/0.14),transparent_100%)]"
-        />
-        <SaatTerlihat className="mx-auto flex max-w-[760px] flex-col items-center text-center">
-          <h2 className={judulBesar} style={{ animation: "naik 700ms var(--ease-out) both" }}>
-            Peta dan aturannya <span className="teks-aurora">terbuka</span>.
-          </h2>
-          <p
-            className="mt-4 max-w-[440px] text-[17px] leading-relaxed text-white/55"
-            style={{ animation: "naik 700ms var(--ease-out) 100ms both" }}
-          >
-            Mulai dari satu alamat, atau unduh datanya dan periksa sendiri.
-          </p>
-          <div
-            className="mt-9 flex flex-wrap items-center justify-center gap-4"
-            style={{ animation: "naik 700ms var(--ease-out) 200ms both" }}
-          >
-            <PilButton asChild className="h-12 px-7">
-              <Link href="/peta">
-                Buka peta audit
-                <Ikon nama="arrow-right" ukuran={18} />
-              </Link>
-            </PilButton>
-            <LiquidButton asChild ukuran="lg">
-              <Link href="/data">Lihat data terbuka</Link>
-            </LiquidButton>
-          </div>
-        </SaatTerlihat>
-      </section>
-
+        <Adegan no={6} nama="sawah kembali" judul="Mulai dari satu titik.">
+          <Hamparan bagianAtap={0} />
+          <TautanTombol href="/peta" className="mt-6 h-12">
+            Cek lokasi
+          </TautanTombol>
+        </Adegan>
+      </main>
       <KakiSitus />
-    </main>
+    </>
   );
 }

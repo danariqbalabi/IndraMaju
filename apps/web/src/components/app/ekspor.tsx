@@ -36,7 +36,7 @@ export function TombolEkspor({ jenis, label = "Unduh CSV", className }: { jenis:
         onClick={unduh}
         disabled={status === "memuat"}
         className={cn(
-          "inline-flex h-10 items-center gap-2 rounded-full border border-line-strong px-4 text-label-m text-ink transition-colors hover:border-ink-3 disabled:opacity-60",
+          "inline-flex h-10 items-center gap-2 rounded-sm border border-line-strong px-4 text-label-m text-ink transition-colors hover:border-ink-3 disabled:opacity-60",
           className,
         )}
       >

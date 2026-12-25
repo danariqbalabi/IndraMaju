@@ -55,6 +55,20 @@ function batasItem(p: CheckItem) {
   return `maks ${b}`;
 }
 
+/** Skor sebagai mangga yang terisi. Bentuk jadinya menyusul (K5); angkanya selalu tertulis di sebelahnya. */
+function Mangga({ isi }: { isi: number }) {
+  const h = 36 * Math.min(1, Math.max(0, isi));
+  return (
+    <svg aria-hidden width="30" height="40" viewBox="0 0 30 40" className="shrink-0 text-ink-2">
+      <clipPath id="bentuk-mangga">
+        <ellipse cx="15" cy="20" rx="12" ry="18" />
+      </clipPath>
+      <rect x="0" y={38 - h} width="30" height={h} fill="var(--color-border-strong)" clipPath="url(#bentuk-mangga)" />
+      <ellipse cx="15" cy="20" rx="12" ry="18" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
+  );
+}
+
 export function SkorRisiko({ hasil, ringkas = false }: { hasil: CheckResult; ringkas?: boolean }) {
   const { skor } = hasil;
   const seg: { h: "z" | "s" | "p" | "k"; label: string }[] = [
@@ -65,11 +79,12 @@ export function SkorRisiko({ hasil, ringkas = false }: { hasil: CheckResult; rin
   ];
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-baseline gap-2">
+      <div className="flex items-center gap-2">
+        <Mangga isi={skor.total / 100} />
         <AngkaNaik
           nilai={skor.total}
           desimal={1}
-          className={cn("tabular-nums tracking-[-0.03em] text-ink", ringkas ? "text-data-l" : "text-data-xl")}
+          className={cn("tabular-nums text-ink", ringkas ? "text-data-l" : "text-data-xl")}
         />
         <span className="tabular-nums text-data-s text-ink-3">/100 skor risiko</span>
       </div>
@@ -79,7 +94,7 @@ export function SkorRisiko({ hasil, ringkas = false }: { hasil: CheckResult; rin
           <div key={h} className="flex flex-col gap-1.5" style={{ flex: BOBOT[h] }}>
             <div className="h-1.5 overflow-hidden rounded-full bg-[color-mix(in_oklab,var(--color-text-primary)_10%,transparent)]">
               <div
-                className="h-full origin-left animate-[tumbuh-x_700ms_var(--ease-out)_both] rounded-full transition-[width,background-color] duration-700 ease-out"
+                className="h-full rounded-sm transition-[width,background-color] duration-700 ease-out"
                 style={{
                   width: `${skor[h] * 100}%`,
                   background: skor[h] >= 1 ? warnaNada.keras : warnaNada.waspada,
@@ -101,7 +116,7 @@ export function SkorRisiko({ hasil, ringkas = false }: { hasil: CheckResult; rin
 export function RumusSkor({ hasil }: { hasil: CheckResult }) {
   const { skor } = hasil;
   return (
-    <div className="flex flex-col gap-1.5 rounded-[14px] bg-inset/60 px-4 py-3 tabular-nums text-data-s text-ink-2">
+    <div className="flex flex-col gap-1.5 rounded-sm bg-inset/60 px-4 py-3 tabular-nums text-data-s text-ink-2">
       <span>R = 35z + 30s + 20p + 15k</span>
       <span className="text-ink">
         = 35·{angka(skor.z, 2)} + 30·{angka(skor.s, 2)} + 20·{angka(skor.p, 2)} + 15·{angka(skor.k, 2)} = {angka(skor.total)}
@@ -189,7 +204,7 @@ export function DaftarPemeriksaan({ hasil }: { hasil: CheckResult }) {
 /** Rumah lama di area berisiko: bahasa pendampingan tampil lebih dulu daripada status teknis (PRD 6.3) */
 function Pendampingan() {
   return (
-    <p role="note" className="flex items-start gap-2 rounded-[14px] border border-line p-3.5 text-body-s text-ink">
+    <p role="note" className="flex items-start gap-2 rounded-sm border border-line p-3.5 text-body-s text-ink">
       <Ikon nama="info" ukuran={16} className="mt-0.5 shrink-0 text-ink-3" />
       <span>{KALIMAT_PENDAMPINGAN}. Penghuni berhak atas penjelasan dan hak jawab; status di bawah hanya hasil aturan jarak dan zona.</span>
     </p>

@@ -15,16 +15,15 @@ type Baris = {
   label: string;
   detail?: string;
   ikon: NamaIkon;
-  warna?: string;
   href: string;
 };
 
-export type HalamanPalet = { href: string; label: string; ikon: NamaIkon; warna: string; kata?: string };
+export type HalamanPalet = { href: string; label: string; ikon: NamaIkon; kata?: string };
 
 const EKSTRA: HalamanPalet[] = [
-  { href: "/lapor", label: "Lapor dugaan", ikon: "camera", warna: "from-[#eef0ea] to-[#a9b3ad]", kata: "laporan foto kirim" },
-  { href: "/instansi", label: "Kinerja instansi", ikon: "chart", warna: "from-[#7fc6d6] to-[#2e7387]", kata: "sla dinas statistik dasbor" },
-  { href: "/", label: "Beranda", ikon: "arrow-left", warna: "from-[#9aa6a1] to-[#55615c]", kata: "landing awal home" },
+  { href: "/lapor", label: "Lapor dugaan", ikon: "camera", kata: "laporan foto kirim" },
+  { href: "/instansi", label: "Kinerja instansi", ikon: "chart", kata: "sla dinas statistik dasbor" },
+  { href: "/", label: "Beranda", ikon: "arrow-left", kata: "landing awal home" },
 ];
 
 const KATA: Record<string, string> = {
@@ -105,7 +104,7 @@ export function PaletPerintah({
   for (const h of semuaHalaman) {
     const kata = h.kata ?? KATA[h.href] ?? "";
     if (!n || normal(`${h.label} ${kata}`).includes(n))
-      baris.push({ kunci: h.href, label: h.label, detail: "Halaman", ikon: h.ikon, warna: h.warna, href: h.href });
+      baris.push({ kunci: h.href, label: h.label, detail: "Halaman", ikon: h.ikon, href: h.href });
   }
   const tempatKini = tempat && tempat.q === teks && !kode && !koord ? tempat : null;
   const unik = new Map((tempatKini?.hasil ?? []).map((h) => [`${h.nama}|${h.detail}`, h]));
@@ -158,9 +157,9 @@ export function PaletPerintah({
       ref={dialog}
       onClick={(e) => e.target === e.currentTarget && dialog.current?.close()}
       aria-label="Cari halaman, alamat, atau kode lacak"
-      className="palet kaca-pekat m-0 mx-auto mt-[12vh] w-[calc(100%-24px)] max-w-[600px] overflow-hidden rounded-[22px] p-0 text-ink backdrop:bg-transparent"
+      className="kotak m-0 mx-auto mt-[12vh] w-[calc(100%-24px)] max-w-[600px] overflow-hidden rounded-sm p-0 text-ink backdrop:bg-black/30"
     >
-      <div className="flex h-14 items-center gap-3 border-b border-[var(--kaca-garis)] px-5">
+      <div className="flex h-14 items-center gap-3 border-b border-line px-5">
         <Ikon nama="search" ukuran={18} className="shrink-0 text-ink-3" />
         <input
           type="text"
@@ -178,7 +177,7 @@ export function PaletPerintah({
           onKeyDown={onKey}
           className="h-full min-w-0 flex-1 bg-transparent text-body-m text-ink outline-none placeholder:text-ink-3"
         />
-        <kbd className="rounded-md border border-[var(--kaca-garis)] px-1.5 py-0.5 font-sans text-label-s text-ink-3">Esc</kbd>
+        <kbd className="rounded-md border border-line px-1.5 py-0.5 font-sans text-label-s text-ink-3">Esc</kbd>
       </div>
 
       <ul id={`${id}-daftar`} role="listbox" aria-label="Hasil" className="max-h-[min(420px,55vh)] overflow-y-auto overscroll-contain p-2">
@@ -191,19 +190,11 @@ export function PaletPerintah({
             onPointerMove={() => i !== aktif && setSorot(i)}
             onClick={() => jalankan(b)}
             className={cn(
-              "flex cursor-pointer items-center gap-3 rounded-[14px] px-3 py-2.5 transition-colors duration-instant",
+              "flex cursor-pointer items-center gap-3 rounded-sm px-3 py-2.5 transition-colors duration-instant",
               i === aktif ? "bg-[color-mix(in_oklab,var(--color-text-primary)_8%,transparent)]" : "",
             )}
           >
-            <span
-              className={cn(
-                "relative flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-[10px] border border-white/15 text-white",
-                b.warna ? `bg-gradient-to-b ${b.warna}` : "bg-[color-mix(in_oklab,var(--color-text-primary)_8%,transparent)] text-ink-2",
-              )}
-            >
-              <span aria-hidden className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/20 to-transparent" />
-              <Ikon nama={b.ikon} ukuran={16} className="relative" />
-            </span>
+            <Ikon nama={b.ikon} ukuran={18} className="shrink-0 text-ink-2" />
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="truncate text-label-m text-ink">{b.label}</span>
               {b.detail && <span className="truncate text-label-s text-ink-3">{b.detail}</span>}
@@ -218,7 +209,7 @@ export function PaletPerintah({
         )}
       </ul>
 
-      <p className="flex items-center gap-4 border-t border-[var(--kaca-garis)] px-5 py-2.5 text-label-s text-ink-3">
+      <p className="flex items-center gap-4 border-t border-line px-5 py-2.5 text-label-s text-ink-3">
         <span>↑↓ pilih</span>
         <span>Enter buka</span>
         <span className="ml-auto">Alamat dari Photon, © OpenStreetMap</span>

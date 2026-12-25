@@ -1,5 +1,4 @@
-// Ikon dari Figma (halaman "Fondasi & Komponen", 24 px, stroke 1.75).
-// File ini di-generate dari SVG ekspor Figma; warna ikut currentColor biar jalan di tema gelap/terang.
+// Ikon garis 24 px, tebal 1.75. Warnanya ikut currentColor.
 import type { SVGProps } from "react";
 
 const paths = {
@@ -183,7 +182,6 @@ const paths = {
       <path d="M6 6L18 18M18 6L6 18" />
     </>
   ),
-  // --- tambahan (di luar Figma), gaya sama: 24 px, stroke 1.75 ---
   "sawah": (
     <>
       <path d="M12 21V8M12 12C12 9 9.8 7 6.5 7C6.5 10 8.7 12 12 12ZM12 12C12 9 14.2 7 17.5 7C17.5 10 15.3 12 12 12ZM12 8C10.4 6.6 10.4 4.4 12 3C13.6 4.4 13.6 6.6 12 8Z" />
