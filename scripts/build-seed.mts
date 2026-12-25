@@ -354,8 +354,8 @@ sql += ins(
 );
 sql += ins(
   "reports",
-  ["id", "kode_lacak", "titik", "jenis", "deskripsi", "foto_path", "status", "project_id", "hasil_cek", "device_hash", "sla_deadline", "instansi", "created_at", "responded_at"],
-  laporan.map((r) => [q(r.id), q(r.kode_lacak), jb(r.titik), q(r.jenis), q(r.deskripsi), "null", q(r.status), q(r.project_id), jb(r.hasil_cek), q(r.device_hash), q(r.sla_deadline), q(r.instansi), q(r.created_at), q(r.responded_at)]),
+  ["id", "kode_lacak", "titik", "jenis", "deskripsi", "deskripsi_disetujui", "foto_path", "status", "project_id", "hasil_cek", "device_hash", "sla_deadline", "instansi", "created_at", "responded_at"],
+  laporan.map((r) => [q(r.id), q(r.kode_lacak), jb(r.titik), q(r.jenis), q(r.deskripsi), "true", "null", q(r.status), q(r.project_id), jb(r.hasil_cek), q(r.device_hash), q(r.sla_deadline), q(r.instansi), q(r.created_at), q(r.responded_at)]),
 );
 sql += ins(
   "right_of_reply",

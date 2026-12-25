@@ -142,11 +142,19 @@ describe("foto laporan", () => {
     expect((await bentukLaporan(ctx, [baris({ foto_path: null })]))[0]).toEqual({ id: "1", foto_url: null });
   });
 
-  it("dokumen pemilik rumah tidak dibuka, dokumen Pengembang dibuka", async () => {
-    const h = (peran: string) => ({ id: "1", peran, dokumen_path: "d.pdf" }) as BarisHakJawab;
-    const [warga, pengembang] = await bentukHakJawab(ctx, [h("pemilik_rumah"), h("pengembang")]);
+  it("dokumen dibuka hanya setelah diperiksa tim, dokumen pemilik rumah tidak pernah", async () => {
+    const h = (peran: string, dokumen_disetujui: boolean) => ({ id: "1", peran, dokumen_path: "d.pdf", dokumen_disetujui }) as BarisHakJawab;
+    const [warga, baru, diperiksa] = await bentukHakJawab(ctx, [h("pemilik_rumah", true), h("pengembang", false), h("pengembang", true)]);
     expect(warga).toEqual({ id: "1", peran: "pemilik_rumah", dokumen_url: null, dokumen_tertutup: true });
-    expect(pengembang!.dokumen_url).toContain("d.pdf");
+    expect(baru).toEqual({ id: "1", peran: "pengembang", dokumen_url: null, dokumen_tertutup: true });
+    expect(diperiksa).toEqual({ id: "1", peran: "pengembang", dokumen_url: "https://x/d.pdf?token=t" });
+  });
+
+  it("keterangan yang belum disetujui hanya terbaca di perangkat pengirim", async () => {
+    const r = baris({ foto_path: null, deskripsi: "isi", deskripsi_disetujui: false, device_hash: "h1" });
+    expect((await bentukLaporan(ctx, [r], "h1"))[0]).toEqual({ id: "1", foto_url: null, deskripsi: "isi", deskripsi_menunggu: true });
+    for (const h of ["h2", null]) expect((await bentukLaporan(ctx, [r], h))[0]).toEqual({ id: "1", foto_url: null, deskripsi: "", deskripsi_menunggu: true });
+    expect((await bentukLaporan(ctx, [{ ...r, deskripsi_disetujui: true }]))[0]).toEqual({ id: "1", foto_url: null, deskripsi: "isi" });
   });
 
   it("hak jawab memakai pihak yang sesuai peran", async () => {

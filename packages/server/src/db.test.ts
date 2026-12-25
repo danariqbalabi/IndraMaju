@@ -20,6 +20,7 @@ beforeAll(async () => {
   await db.exec(TIRUAN_SUPABASE);
   await db.exec(sql("migrations/20261225000000_skema_awal.sql"));
   await db.exec(sql("migrations/20261225010000_rantai_dan_batas.sql"));
+  await db.exec(sql("migrations/20261226000000_moderasi_dan_kunci_status.sql"));
   await db.exec(sql("seed.sql"));
 });
 
@@ -83,6 +84,33 @@ describe("skema dan data contoh di Postgres", () => {
     const ev = await buatEvent({ seq: Number(rows[0]!.seq), hash: rows[0]!.hash }, { entity_type: "project", entity_id: "tidak-ada", from_status: null, to_status: "terpantau", payload: {} });
     await expect(db.query("select terapkan_event($1::jsonb, $2::jsonb)", [JSON.stringify(ev), JSON.stringify({ status_kasus: "terpantau" })])).rejects.toThrow(/tidak ditemukan/);
     expect(await hitung("status_events")).toBe(23);
+  });
+
+  it("status asal yang sudah berubah ditolak (PT409) dan tidak meninggalkan entri log", async () => {
+    const { rows } = await db.query<{ seq: number; hash: string }>("select seq, hash from status_events order by seq desc limit 1");
+    // proyek-b sudah verifikasi_dinas; petugas kedua masih mengira terpantau
+    const ev = await buatEvent({ seq: Number(rows[0]!.seq), hash: rows[0]!.hash }, { entity_type: "project", entity_id: "proyek-b", from_status: "terpantau", to_status: "verifikasi_dinas", payload: {} });
+    await expect(db.query("select terapkan_event($1::jsonb, $2::jsonb)", [JSON.stringify(ev), JSON.stringify({ status_kasus: "verifikasi_dinas" })])).rejects.toMatchObject({ code: "PT409" });
+    expect(await hitung("status_events")).toBe(23);
+  });
+
+  it("keterangan laporan baru disembunyikan dari publik sampai disetujui, laporan contoh tetap tampil", async () => {
+    await db.query("insert into reports (kode_lacak, titik, jenis, device_hash, deskripsi) values ('IM-UJI5-0005', '[108.3,-6.3]'::jsonb, 'lainnya', 'h', 'rahasia')");
+    const baca = async () => (await db.query<{ deskripsi: string; deskripsi_menunggu: boolean }>("select deskripsi, deskripsi_menunggu from reports_public where kode_lacak = 'IM-UJI5-0005'")).rows[0];
+    expect(await baca()).toEqual({ deskripsi: "", deskripsi_menunggu: true });
+    await db.query("update reports set deskripsi_disetujui = true where kode_lacak = 'IM-UJI5-0005'");
+    expect(await baca()).toEqual({ deskripsi: "rahasia", deskripsi_menunggu: false });
+    expect(await hitung("reports_public where deskripsi like '%(data simulasi)'")).toBe(4);
+  });
+
+  it("migrasi moderasi di database yang sudah berisi laporan contoh: laporannya langsung disetujui", async () => {
+    const lama = new PGlite();
+    await lama.exec(TIRUAN_SUPABASE);
+    for (const f of ["20261225000000_skema_awal", "20261225010000_rantai_dan_batas"]) await lama.exec(sql(`migrations/${f}.sql`));
+    await lama.query("insert into reports (kode_lacak, titik, jenis, device_hash, deskripsi) values ('IM-A7K2-3B8M', '[108.3,-6.3]'::jsonb, 'lainnya', 'h', 'contoh'), ('IM-UJI6-0006', '[108.3,-6.3]'::jsonb, 'lainnya', 'h', 'kiriman')");
+    await lama.exec(sql("migrations/20261226000000_moderasi_dan_kunci_status.sql"));
+    expect((await lama.query("select deskripsi from reports_public order by kode_lacak")).rows).toEqual([{ deskripsi: "contoh" }, { deskripsi: "" }]);
+    await lama.close();
   });
 
   it("jenis laporan di luar daftar ditolak, jenis sawah dan relokasi diterima", async () => {

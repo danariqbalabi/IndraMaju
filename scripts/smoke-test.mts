@@ -20,6 +20,7 @@ import {
   kirimLaporan,
   lacakLaporan,
   logAudit,
+  moderasiDeskripsi,
   moderasiFoto,
   mulaiVerifikasi,
   pubkeyDariEnv,
@@ -168,12 +169,22 @@ if (!TULIS) {
     cek("Dinas menyetujui foto → 200", mf.status === 200 && ambil<{ foto_disetujui: boolean }>(mf).foto_disetujui === true, mf);
     const lacak2 = ambil<{ foto_url: string | null }>(await lacakLaporan(ctx, b1.kode_lacak));
     cek("foto yang disetujui tampil di data publik", !!lacak2.foto_url && (await fetch(lacak2.foto_url)).ok, lacak2);
+    const lacakTeks = async () => ambil<{ deskripsi: string; deskripsi_menunggu?: boolean }>(await lacakLaporan(ctx, b1.kode_lacak));
+    const t1 = await lacakTeks();
+    cek("keterangan belum diperiksa TIDAK tampil di data publik", t1.deskripsi === "" && t1.deskripsi_menunggu === true, t1);
+    cek("moderasi keterangan dari perangkat lain ditolak (403)", (await moderasiDeskripsi(ctx, id, "dinas", { setujui: true }, null, `${device}-lain`)).status === 403);
+    cek("Dinas menyetujui keterangan → 200", (await moderasiDeskripsi(ctx, id, "dinas", { setujui: true }, null, device)).status === 200);
+    cek("keterangan yang disetujui tampil publik", (await lacakTeks()).deskripsi === "uji smoke test", await lacakTeks());
+    cek("memutuskan laporan yang belum diverifikasi → 409", (await verifikasiLaporan(ctx, id, "dinas", { keputusan: "selesai", catatan: "uji" })).status === 409);
     cek("klaim oleh warga ditolak (403)", (await mulaiVerifikasi(ctx, id, "warga")).status === 403);
     const k = await mulaiVerifikasi(ctx, id, "dinas");
     const kb = ambil<{ status: string; sla_deadline: string | null }>(k);
     cek("klaim oleh Dinas → verifikasi_dinas", k.status === 200 && kb.status === "verifikasi_dinas", k);
     const { data: sla } = await ctx.db.from("reports").select("sla_deadline").eq("id", id).single();
     cek("SLA 5 hari kerja terisi", !!sla?.sla_deadline && new Date(sla.sla_deadline).getTime() > Date.now(), sla);
+    const balapan = await Promise.all([1, 2].map(() => mulaiVerifikasi(ctx, dibuat.laporan[1]!, "dinas")));
+    const { data: evBalapan } = await ctx.db.from("status_events").select("seq").eq("entity_id", dibuat.laporan[1]!).eq("to_status", "verifikasi_dinas");
+    cek("dua klaim bersamaan: satu 200, satu 409, satu entri log", balapan.map((r) => r.status).sort().join() === "200,409" && evBalapan?.length === 1, { balapan, evBalapan });
     cek("klaim ulang → 409", (await mulaiVerifikasi(ctx, id, "dinas")).status === 409);
     cek("verifikasi tanpa catatan → 400", (await verifikasiLaporan(ctx, id, "dinas", { keputusan: "selesai", catatan: " " })).status === 400);
     const v = await verifikasiLaporan(ctx, id, "dinas", { keputusan: "selesai", catatan: "uji smoke test" });
@@ -204,9 +215,13 @@ if (!TULIS) {
       dokumen: { bytes: new TextEncoder().encode("%PDF-1.4 uji"), tipe: "application/pdf", nama: "u.pdf" },
     });
     const hb = ambil<{ id: string; dokumen_url: string | null }>(h1);
-    cek("hak jawab Pengembang → 201 + dokumen tersimpan", h1.status === 201 && !!hb.dokumen_url, h1);
+    const { data: dh } = await ctx.db.from("right_of_reply").select("dokumen_path").eq("id", hb.id).single();
+    cek("hak jawab Pengembang → 201, dokumen tersimpan tetapi belum dibuka", h1.status === 201 && hb.dokumen_url === null && !!dh?.dokumen_path, h1);
+    await ctx.db.from("right_of_reply").update({ dokumen_disetujui: true }).eq("id", hb.id);
+    const dc = ambil<{ hak_jawab: { id: string; dokumen_url: string | null }[] }>(await detailProyek(ctx, "proyek-c")).hak_jawab.find((x) => x.id === hb.id);
+    cek("dokumen yang sudah diperiksa tim bisa dibuka", !!dc?.dokumen_url && (await fetch(dc.dokumen_url)).ok, dc);
     if (hb.id) dibuat.balasan.push(hb.id);
-    if (hb.dokumen_url) dibuat.foto.push(`dokumen:${new URL(hb.dokumen_url).pathname.split("/dokumen/")[1]}`);
+    if (dh?.dokumen_path) dibuat.foto.push(`dokumen:${dh.dokumen_path}`);
 
     cek("keputusan kasus oleh warga ditolak (403)", (await keputusanProyek(ctx, "proyek-c", "warga", { keputusan: "selesai", catatan: "x" })).status === 403);
     const kp = await keputusanProyek(ctx, "proyek-c", "dinas", { keputusan: "selesai", catatan: "uji smoke test: kasus ditutup" });

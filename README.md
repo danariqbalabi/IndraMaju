@@ -43,7 +43,7 @@ Tanpa Supabase pun, mesin aturan, peta, dan simulator sudah jalan di browser kar
 ### Menyalakan penyimpanan (Supabase)
 
 1. Buat proyek Supabase baru.
-2. Di SQL editor jalankan berurutan: `supabase/migrations/20261225000000_skema_awal.sql`, `supabase/migrations/20261225010000_rantai_dan_batas.sql`, lalu `supabase/seed.sql`.
+2. Di SQL editor jalankan berurutan: `supabase/migrations/20261225000000_skema_awal.sql`, `supabase/migrations/20261225010000_rantai_dan_batas.sql`, `supabase/migrations/20261226000000_moderasi_dan_kunci_status.sql`, lalu `supabase/seed.sql`.
 3. Salin `.env.example` menjadi `.env` dan isi nilainya (petunjuk ada di berkasnya). Kunci penanda tangan dibuat dengan `npm run keygen`.
 4. Di Vercel, masukkan variabel yang sama. Cron harian di `apps/web/vercel.json` memanggil `/api/audit/checkpoint`.
 5. Uji end to end: `node --env-file=.env --import tsx scripts/smoke-test.mts` (tambah `--tulis` untuk uji tulis; data uji dihapus lagi).
@@ -96,7 +96,7 @@ Angka ada di [packages/engine/src/rules.ts](packages/engine/src/rules.ts), sumbe
 - **Proyek, izin, dan laporan awal adalah rekaan**, koordinatnya digeser, tanpa nama pengembang atau warga.
 - **Tarif retribusi PBG tidak ditampilkan** sampai lampiran Perda 1/2025 terbaca; layar hanya menulis "Tarif resmi mengikuti Perda Kabupaten Indramayu".
 - **Log audit** hanya terlindungi sampai titik simpan terakhir. Entri setelahnya sudah berantai tetapi belum tertanda tangan.
-- **Peran demo terbuka untuk siapa saja**, jadi peran Dinas hanya bisa membuka dan memoderasi foto yang dikirim dari perangkat yang sama. Foto lain diperiksa tim lewat dasbor Supabase.
+- **Peran demo terbuka untuk siapa saja**, jadi peran Dinas hanya bisa memoderasi foto dan keterangan yang dikirim dari perangkat yang sama. Kiriman lain dan dokumen hak jawab diperiksa tim lewat dasbor Supabase sebelum tampil.
 - Libur nasional belum dihitung pada tenggat 5 hari kerja.
 - Tidak terhubung ke SIMBG, OSS, atau basis data BPN, dan tidak memberi putusan hukum.
 

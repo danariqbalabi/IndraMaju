@@ -323,7 +323,7 @@ export function PanelProyek({
                       </span>
                     </p>
                     <p className="text-body-s text-ink-2">{h.ringkasan}</p>
-                    {h.dokumen_tertutup && <p className="text-label-s text-ink-3">Dokumen dilampirkan, tidak ditampilkan karena bisa memuat data pribadi.</p>}
+                    {h.dokumen_tertutup && <p className="text-label-s text-ink-3">Dokumen dilampirkan, belum dibuka untuk publik karena bisa memuat data pribadi.</p>}
                     {h.dokumen_url && (
                       <a href={h.dokumen_url} target="_blank" rel="noreferrer" className="inline-flex w-fit items-center gap-1 text-label-s text-accent-ink hover:underline">
                         Lihat dokumen <Ikon nama="external" ukuran={12} />

@@ -279,6 +279,7 @@ function DetailLaporan({ laporan, onBerubah }: { laporan: LaporanDinas; onBeruba
 
       {laporan.hasil_cek && <RingkasCek cek={laporan.hasil_cek} />}
 
+      {laporan.deskripsi_menunggu && <ModerasiDeskripsi laporan={laporan} aksi={aksi} />}
       {laporan.foto_url && <ModerasiFoto laporan={laporan} aksi={aksi} />}
       {laporan.foto_terkunci && (
         <p className="flex items-start gap-2 border-t border-line pt-5 text-body-s text-ink-2">
@@ -321,6 +322,33 @@ function DetailLaporan({ laporan, onBerubah }: { laporan: LaporanDinas; onBeruba
 
 const tautanLanjut =
   "group inline-flex items-center gap-1.5 rounded-sm border border-line bg-surface/60 px-3 py-1.5 text-label-s text-ink transition-[border-color,background-color] duration-fast ease-out hover:border-line-strong hover:bg-surface";
+
+function ModerasiDeskripsi({ laporan, aksi }: { laporan: LaporanDinas; aksi: ReturnType<typeof useAksi> }) {
+  const moderasi = (setujui: boolean) =>
+    aksi.jalankan(
+      () => kirim<Report>(`/api/reports/${laporan.id}/deskripsi`, { setujui }, "dinas"),
+      setujui ? "Keterangan disetujui dan sekarang tampil publik." : "Keterangan ditolak dan dihapus.",
+    );
+  if (!laporan.deskripsi)
+    return (
+      <p className="border-t border-line pt-5 text-body-s text-ink-2">
+        Ada keterangan yang menunggu diperiksa. Di demo, isinya hanya bisa dibuka dari perangkat yang mengirimnya; yang lain diperiksa tim.
+      </p>
+    );
+  return (
+    <div className="flex flex-col gap-3 border-t border-line pt-5">
+      <p className="text-body-s text-ink-2">Keterangan belum tampil publik. Pastikan tidak memuat nama orang atau data pribadi.</p>
+      <div className="flex flex-wrap gap-2">
+        <Tombol ikon={null} type="button" disabled={aksi.proses} onClick={() => moderasi(true)} className="h-10 px-4">
+          Setujui keterangan
+        </Tombol>
+        <button type="button" disabled={aksi.proses} onClick={() => moderasi(false)} className={kelasSekunder}>
+          Tolak dan hapus
+        </button>
+      </div>
+    </div>
+  );
+}
 
 function ModerasiFoto({ laporan, aksi }: { laporan: LaporanDinas; aksi: ReturnType<typeof useAksi> }) {
   const menunggu = fotoMenunggu(laporan);

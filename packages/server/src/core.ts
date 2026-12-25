@@ -55,6 +55,8 @@ export const ok = <T>(body: T, status = 200, headers?: Record<string, string>): 
 export const gagal = (status: number, error: string, pesan: string): Hasil<never> => ({ status, body: { error, pesan } });
 
 export class GagalValidasi extends Error {}
+/** Status entitas berubah di antara baca dan tulis → 409 */
+export class KonflikStatus extends Error {}
 
 export function pastikan(kondisi: unknown, pesan: string): asserts kondisi {
   if (!kondisi) throw new GagalValidasi(pesan);
@@ -69,6 +71,7 @@ export async function jalankan<T>(fn: () => Promise<Hasil<T>>): Promise<Hasil<T>
     return await fn();
   } catch (e) {
     if (e instanceof GagalValidasi) return gagal(400, "input_tidak_valid", e.message);
+    if (e instanceof KonflikStatus) return gagal(409, "status_berubah", "Status baru saja diubah petugas lain. Muat ulang lalu periksa lagi.");
     // Postgres menolak karakter NUL di teks (22021) dan jsonb (22P05): salah pengirim, bukan server
     if (["22021", "22P05"].includes(kodeGalat(e) ?? "")) return gagal(400, "input_tidak_valid", "Teks memuat karakter yang tidak didukung.");
     console.error(e);
