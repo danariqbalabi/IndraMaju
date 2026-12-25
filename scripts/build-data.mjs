@@ -88,7 +88,7 @@ tulis("pusat-kecamatan.json", pusat);
 // --- Dua area demo (PRD F1) -----------------------------------------------------------
 // bbox = [barat, selatan, timur, utara]
 tulis("area-demo.json", [
-  { id: "perkotaan-indramayu", nama: "Perkotaan Indramayu", untuk: "sawah lindung dan zona", pusat: [108.3229, -6.3265], bbox: [108.27, -6.4, 108.46, -6.27] },
+  { id: "perkotaan-indramayu", nama: "Perkotaan Indramayu", untuk: "sawah lindung dan zona", pusat: [108.3229, -6.3265], bbox: [108.27, -6.49, 108.47, -6.27] },
   { id: "pesisir-kandanghaur", nama: "Pesisir Kandanghaur", untuk: "sempadan pantai dan sungai", pusat: [108.0882, -6.3212], bbox: [108.03, -6.36, 108.15, -6.28] },
 ]);
 

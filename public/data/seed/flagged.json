@@ -1,0 +1,131 @@
+[
+  {
+    "project": {
+      "id": "proyek-b",
+      "nama_fiktif": "Proyek B: gudang berizin di sawah lindung",
+      "kecamatan": "Juntinyuat",
+      "titik": [
+        108.427743,
+        -6.443426
+      ],
+      "tapak": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.42764711401395,
+              -6.443330719711482
+            ],
+            [
+              108.42783888598606,
+              -6.443330719711482
+            ],
+            [
+              108.42783888598606,
+              -6.443521280288517
+            ],
+            [
+              108.42764711401395,
+              -6.443521280288517
+            ],
+            [
+              108.42764711401395,
+              -6.443330719711482
+            ]
+          ]
+        ]
+      },
+      "luas_lahan_m2": 1000,
+      "pbg_id": "pbg-sim-0002",
+      "status_kepatuhan": "indikasi_maladministrasi",
+      "status_kasus": "terpantau",
+      "flags": [
+        "maladministrasi"
+      ],
+      "skor": 50,
+      "jarak_pantai_m": 2617,
+      "sla_deadline": null,
+      "instansi": "Dinas Pertanian Kabupaten Indramayu",
+      "hunian_lama": false
+    },
+    "pbg": {
+      "id": "pbg-sim-0002",
+      "nomor_pbg": "PBG-SIM-0002",
+      "fungsi": "usaha",
+      "kdb_izin": 45,
+      "tanggal_terbit": "2026-02-11",
+      "status_aktif": true
+    },
+    "flags": [
+      "maladministrasi"
+    ],
+    "alasan": [
+      "PBG aktif, tetapi lokasi berada di sawah lindung (P-1). UU 41/2009 Pasal 50 (izin alih fungsi LP2B batal demi hukum, kecuali kepentingan umum) dan Pasal 73 (pejabat penerbit izin dapat dipidana). Indikasi yang perlu diverifikasi instansi.",
+      "PBG aktif, tetapi KDB terukur 44.9% melebihi batas zona 20%. Indikasi yang perlu diverifikasi instansi."
+    ]
+  },
+  {
+    "project": {
+      "id": "proyek-c",
+      "nama_fiktif": "Proyek C: ruko di perkotaan",
+      "kecamatan": "Indramayu",
+      "titik": [
+        108.3295,
+        -6.3265
+      ],
+      "tapak": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.32937378905862,
+              -6.326374557671184
+            ],
+            [
+              108.32962621094137,
+              -6.326374557671184
+            ],
+            [
+              108.32962621094137,
+              -6.326625442328816
+            ],
+            [
+              108.32937378905862,
+              -6.326625442328816
+            ],
+            [
+              108.32937378905862,
+              -6.326374557671184
+            ]
+          ]
+        ]
+      },
+      "luas_lahan_m2": 1000,
+      "pbg_id": "pbg-sim-0003",
+      "status_kepatuhan": "perlu_verifikasi",
+      "status_kasus": "klarifikasi",
+      "flags": [
+        "ketidaksesuaian_izin"
+      ],
+      "skor": 0,
+      "jarak_pantai_m": 4561,
+      "sla_deadline": null,
+      "instansi": "DPUPR Kabupaten Indramayu",
+      "hunian_lama": false
+    },
+    "pbg": {
+      "id": "pbg-sim-0003",
+      "nomor_pbg": "PBG-SIM-0003",
+      "fungsi": "usaha",
+      "kdb_izin": 60,
+      "tanggal_terbit": "2026-04-03",
+      "status_aktif": true
+    },
+    "flags": [
+      "ketidaksesuaian_izin"
+    ],
+    "alasan": [
+      "KDB di dokumen PBG 60%, KDB terukur dari poligon tapak 77.8% (selisih 17.8 poin, toleransi 10). Indikasi yang perlu diverifikasi instansi."
+    ]
+  }
+]

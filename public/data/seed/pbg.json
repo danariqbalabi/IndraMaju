@@ -1,0 +1,26 @@
+[
+  {
+    "id": "pbg-sim-0002",
+    "nomor_pbg": "PBG-SIM-0002",
+    "fungsi": "usaha",
+    "kdb_izin": 45,
+    "tanggal_terbit": "2026-02-11",
+    "status_aktif": true
+  },
+  {
+    "id": "pbg-sim-0003",
+    "nomor_pbg": "PBG-SIM-0003",
+    "fungsi": "usaha",
+    "kdb_izin": 60,
+    "tanggal_terbit": "2026-04-03",
+    "status_aktif": true
+  },
+  {
+    "id": "pbg-sim-0004",
+    "nomor_pbg": "PBG-SIM-0004",
+    "fungsi": "hunian",
+    "kdb_izin": 58,
+    "tanggal_terbit": "2026-06-20",
+    "status_aktif": true
+  }
+]

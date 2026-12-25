@@ -259,6 +259,8 @@ export interface Project {
   skor: number;
   /** Jarak titik proyek ke garis pantai (m), dipakai ulang saat panel hasil menghitung ulang */
   jarak_pantai_m: number | null;
+  /** Rumah lama di bantaran/pesisir: hasil memakai bahasa pendampingan */
+  hunian_lama?: boolean;
   /** Instansi penanggung jawab kasus */
   instansi?: string;
   /** Batas waktu SLA verifikasi dinas, ISO datetime; null bila tidak berjalan */

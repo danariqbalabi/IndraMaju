@@ -1,0 +1,20 @@
+[
+  {
+    "id": "86146cb1-e226-a5dc-e491-9dffe307aecf",
+    "project_id": "proyek-c",
+    "peran": "dinas",
+    "jenis_dokumen": "surat_teguran",
+    "dokumen_url": null,
+    "ringkasan": "Dinas meminta klarifikasi: KDB di dokumen izin 60% sedangkan hasil ukur dari poligon tapak sekitar 78%. Mohon bukti revisi izin atau gambar terbangun. (data simulasi)",
+    "created_at": "2026-11-26T07:00:00.000Z"
+  },
+  {
+    "id": "119a84b7-488e-5c25-ba57-05d200d7f081",
+    "project_id": "proyek-e",
+    "peran": "dinas",
+    "jenis_dokumen": "lainnya",
+    "dokumen_url": null,
+    "ringkasan": "Keluarga di lokasi ini sudah didampingi untuk pindah, dengan penjelasan tertulis soal relokasi dan instansi yang bertanggung jawab. (data simulasi)",
+    "created_at": "2026-12-08T06:00:00.000Z"
+  }
+]
