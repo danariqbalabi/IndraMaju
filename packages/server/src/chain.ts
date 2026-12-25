@@ -2,7 +2,7 @@
 // tidak bisa membuat cabang: yang kalah mengulang dengan kepala rantai terbaru.
 // Event dan perubahan status ditulis dalam satu transaksi lewat fungsi SQL terapkan_event,
 // sehingga status tidak pernah berubah tanpa tercatat di log.
-import { buatEvent, type StatusEvent } from "@semaruang/engine";
+import { buatEvent, type StatusEvent } from "@indramaju/engine";
 import type { Ctx } from "./core";
 
 type IsiEvent = Pick<StatusEvent, "entity_type" | "entity_id" | "from_status" | "to_status" | "payload">;

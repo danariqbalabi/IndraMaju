@@ -3,10 +3,13 @@
 import {
   ANOMALI,
   BATAS_LAPORAN_HARIAN,
+  JENIS_DUGAAN_VALID,
   LABEL_FLAG,
   LABEL_STATUS_KASUS,
   LABEL_STATUS_KEPATUHAN,
+  BBOX_INDRAMAYU,
   buatKodeLacak,
+  instansiUntuk,
   jarakTitik,
   sinyalAnomali,
   tenggatSLA,
@@ -18,7 +21,6 @@ import {
   type CreateReportResponse,
   type ExportJenis,
   type FlaggedPermit,
-  type JenisDugaan,
   type LngLat,
   type ModerateFotoRequest,
   type Permit,
@@ -29,7 +31,7 @@ import {
   type StatusKasus,
   type VerifyProjectRequest,
   type VerifyReportRequest,
-} from "@semaruang/engine";
+} from "@indramaju/engine";
 import { tambahEvent, type PatchStatus } from "./chain";
 import { gagal, jalankan, ok, pastikan, sekarang, type Ctx, type Hasil } from "./core";
 import { csv } from "./csv";
@@ -37,11 +39,9 @@ import { BATAS_UKURAN_FOTO, hapusExifJpeg, hashPerangkat, jenisDokumenValid, jen
 import { cekBatasIP } from "./ratelimit";
 
 const KOLOM_PROJECT =
-  "id, nama_fiktif, kecamatan, titik, tapak, luas_lahan_m2, pbg_id, status_kepatuhan, status_kasus, flags, skor, lereng_persen, sla_deadline";
-const KOLOM_REPORT = "id, kode_lacak, titik, jenis, deskripsi, foto_url, status, project_id, created_at";
+  "id, nama_fiktif, kecamatan, titik, tapak, luas_lahan_m2, pbg_id, status_kepatuhan, status_kasus, flags, skor, jarak_pantai_m, hunian_lama, instansi, sla_deadline";
+const KOLOM_REPORT = "id, kode_lacak, titik, jenis, deskripsi, foto_url, status, project_id, instansi, created_at";
 
-const JENIS_DUGAAN: JenisDugaan[] = ["bangunan_dekat_sungai", "tanpa_izin", "alih_fungsi_lahan", "pungutan_tidak_resmi", "lainnya"];
-const BBOX_SEMARANG = { minLng: 110.2, maxLng: 110.6, minLat: -7.2, maxLat: -6.9 };
 
 export interface Berkas {
   bytes: Uint8Array;
@@ -49,15 +49,16 @@ export interface Berkas {
   nama: string;
 }
 
-function titikValid(t: unknown): t is LngLat {
+/** Titik laporan harus angka [lng, lat] yang jatuh di kotak Kabupaten Indramayu */
+export function titikValid(t: unknown): t is LngLat {
   return (
     Array.isArray(t) &&
     t.length === 2 &&
     t.every((x) => typeof x === "number" && Number.isFinite(x)) &&
-    t[0] >= BBOX_SEMARANG.minLng &&
-    t[0] <= BBOX_SEMARANG.maxLng &&
-    t[1] >= BBOX_SEMARANG.minLat &&
-    t[1] <= BBOX_SEMARANG.maxLat
+    t[0] >= BBOX_INDRAMAYU.minLng &&
+    t[0] <= BBOX_INDRAMAYU.maxLng &&
+    t[1] >= BBOX_INDRAMAYU.minLat &&
+    t[1] <= BBOX_INDRAMAYU.maxLat
   );
 }
 
@@ -109,7 +110,7 @@ export function izinJanggal(ctx: Ctx, q: { kecamatan?: string }) {
 
 // --- Ekspor open data --------------------------------------------------------
 
-const LISENSI = "# Lisensi: CC BY 4.0. Sumber: SEMARuANG (dataset simulasi, nama dan lokasi rekaan). Status adalah indikasi, bukan putusan hukum.";
+const LISENSI = "# Lisensi: CC BY 4.0. Sumber: IndraMaju (dataset simulasi, nama dan lokasi rekaan; garis sungai dan pantai dari OpenStreetMap, ODbL). Status adalah indikasi, bukan putusan hukum.";
 
 export function ekspor(ctx: Ctx, jenis: string) {
   return jalankan(async (): Promise<Hasil<string>> => {
@@ -148,7 +149,7 @@ export function ekspor(ctx: Ctx, jenis: string) {
     }
     return ok(`${LISENSI}\n${csv(baris)}`, 200, {
       "content-type": "text/csv; charset=utf-8",
-      "content-disposition": `attachment; filename="semaruang-${jenis}.csv"`,
+      "content-disposition": `attachment; filename="indramaju-${jenis}.csv"`,
     });
   });
 }
@@ -172,8 +173,8 @@ async function proyekTerdekat(ctx: Ctx, titik: LngLat): Promise<{ id: string; st
 
 export function kirimLaporan(ctx: Ctx, input: CreateReportRequest & { device_id: string; foto?: Berkas }, ip?: string | null) {
   return jalankan(async (): Promise<Hasil<CreateReportResponse>> => {
-    pastikan(titikValid(input.titik), "Titik harus berada di wilayah Kota Semarang.");
-    pastikan(JENIS_DUGAAN.includes(input.jenis), "Jenis dugaan tidak dikenal.");
+    pastikan(titikValid(input.titik), "Titik harus berada di wilayah Kabupaten Indramayu.");
+    pastikan(JENIS_DUGAAN_VALID.includes(input.jenis), "Jenis laporan tidak dikenal.");
     pastikan(typeof input.deskripsi === "string" && input.deskripsi.length <= 1000, "Deskripsi maksimal 1000 karakter.");
     pastikan(typeof input.device_id === "string" && input.device_id.length >= 16 && input.device_id.length <= 64, "Perangkat tidak dikenali.");
     if (input.foto) {
@@ -220,7 +221,7 @@ export function kirimLaporan(ctx: Ctx, input: CreateReportRequest & { device_id:
       kode_lacak = buatKodeLacak();
       const { data, error } = await ctx.db
         .from("reports")
-        .insert({ kode_lacak, titik: input.titik, jenis: input.jenis, deskripsi: input.deskripsi, foto_url, status, device_hash, project_id: proyek?.id ?? null })
+        .insert({ kode_lacak, titik: input.titik, jenis: input.jenis, deskripsi: input.deskripsi, foto_url, status, device_hash, project_id: proyek?.id ?? null, instansi: instansiUntuk(input.jenis) })
         .select("id")
         .single();
       if (!error) id = data.id;

@@ -125,6 +125,9 @@ export const SLA_HARI_KERJA = 5;
 /** Batas laporan per perangkat per hari */
 export const BATAS_LAPORAN_HARIAN = 3;
 
+/** Kotak Kabupaten Indramayu untuk validasi titik laporan (sedikit longgar dari batas administrasi) */
+export const BBOX_INDRAMAYU = { minLng: 107.75, maxLng: 108.65, minLat: -6.75, maxLat: -6.1 } as const;
+
 /** Batas KDB per zona (PRD 6.2). Dipakai skrip data untuk mengisi zona.geojson dan oleh tes. */
 export interface AturanKdb {
   kode_zona: string;

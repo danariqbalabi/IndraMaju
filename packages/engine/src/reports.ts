@@ -35,6 +35,16 @@ export function sisaSLA(tenggat: Date, sekarang: Date = new Date()): number {
   return tenggat.getTime() - sekarang.getTime();
 }
 
+/** Jenis laporan yang diterima server, urutan sama dengan form lapor */
+export const JENIS_DUGAAN_VALID: JenisDugaan[] = [
+  "bangunan_dekat_sungai",
+  "tanpa_izin",
+  "alih_fungsi_sawah",
+  "relokasi_belum_jelas",
+  "pungutan_tidak_resmi",
+  "lainnya",
+];
+
 /** Instansi penanggung jawab menurut jenis laporan. Penetapan ini bagian dari simulasi, bukan keputusan resmi. */
 export const INSTANSI = {
   tata_ruang: "DPUPR Kabupaten Indramayu",

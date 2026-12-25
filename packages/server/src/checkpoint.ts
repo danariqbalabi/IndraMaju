@@ -1,6 +1,6 @@
 // Checkpoint: tandatangani kepala rantai dengan Ed25519, lalu commit ke folder audit-anchors/
 // di repo GitHub publik supaya riwayat git menjadi saksi di luar database.
-import { kunciPublik, tandatanganiCheckpoint, type Checkpoint } from "@semaruang/engine";
+import { kunciPublik, tandatanganiCheckpoint, type Checkpoint } from "@indramaju/engine";
 import { kepalaRantai } from "./chain";
 import { gagal, jalankan, ok, sekarang, type Ctx, type Hasil } from "./core";
 
@@ -19,10 +19,10 @@ export async function anchorKeGitHub(ctx: Ctx, cp: Omit<Checkpoint, "anchor_comm
   const { GITHUB_ANCHOR_TOKEN: token, GITHUB_ANCHOR_REPO: repo, GITHUB_ANCHOR_BRANCH: branch } = ctx.env;
   if (!token || !repo) return null;
   const path = `audit-anchors/${String(cp.seq).padStart(6, "0")}.json`;
-  const isi = JSON.stringify({ ...cp, pubkey: await pubkeyDariEnv(ctx), catatan: "Checkpoint log audit SEMARuANG. Verifikasi di halaman /integritas." }, null, 2) + "\n";
+  const isi = JSON.stringify({ ...cp, pubkey: await pubkeyDariEnv(ctx), catatan: "Checkpoint log audit IndraMaju. Verifikasi di halaman /integritas." }, null, 2) + "\n";
   const res = await fetchFn(`https://api.github.com/repos/${repo}/contents/${path}`, {
     method: "PUT",
-    headers: { authorization: `Bearer ${token}`, accept: "application/vnd.github+json", "user-agent": "semaruang-anchor" },
+    headers: { authorization: `Bearer ${token}`, accept: "application/vnd.github+json", "user-agent": "indramaju-anchor" },
     body: JSON.stringify({
       message: `chore: anchor checkpoint log audit seq ${cp.seq}`,
       content: Buffer.from(isi).toString("base64"),

@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import type { Ctx } from "./core";
+import { keputusanProyek, kirimLaporan, moderasiFoto, mulaiVerifikasi, titikValid } from "./handlers";
 import { csv } from "./csv";
 import { hapusExifJpeg, hashPerangkat } from "./media";
 
@@ -30,5 +32,48 @@ describe("hash perangkat", () => {
     expect(a).toHaveLength(64);
     expect(await hashPerangkat("perangkat-uji-123456", "s1")).toBe(a);
     expect(await hashPerangkat("perangkat-uji-123456", "s2")).not.toBe(a);
+  });
+});
+
+describe("validasi laporan (sebelum menyentuh database)", () => {
+  const ctx = { db: null, env: {} } as unknown as Ctx; // validasi gagal lebih dulu, db tidak pernah dipakai
+  const dasar = { titik: [108.3229, -6.3265] as [number, number], jenis: "alih_fungsi_sawah" as const, deskripsi: "uji", device_id: "perangkat-uji-123456" };
+
+  it("titik hanya di kotak Kabupaten Indramayu", () => {
+    expect(titikValid([108.3229, -6.3265])).toBe(true);
+    expect(titikValid([110.44, -7.05])).toBe(false); // bekas koordinat Semarang
+    expect(titikValid([108.3, "x"])).toBe(false);
+    expect(titikValid([108.3])).toBe(false);
+    expect(titikValid(null)).toBe(false);
+  });
+
+  it("titik di luar Indramayu → 400 dengan pesan Indramayu", async () => {
+    const r = await kirimLaporan(ctx, { ...dasar, titik: [110.44, -7.05] });
+    expect(r.status).toBe(400);
+    expect(JSON.stringify(r.body)).toContain("Kabupaten Indramayu");
+  });
+
+  it("jenis laporan lama alih_fungsi_lahan ditolak", async () => {
+    const r = await kirimLaporan(ctx, { ...dasar, jenis: "alih_fungsi_lahan" as never });
+    expect(r.status).toBe(400);
+  });
+
+  it("deskripsi terlalu panjang dan perangkat tak dikenal ditolak", async () => {
+    expect((await kirimLaporan(ctx, { ...dasar, deskripsi: "x".repeat(1001) })).status).toBe(400);
+    expect((await kirimLaporan(ctx, { ...dasar, device_id: "pendek" })).status).toBe(400);
+  });
+
+  it("foto selain JPEG ditolak", async () => {
+    const r = await kirimLaporan(ctx, { ...dasar, foto: { bytes: new Uint8Array([1]), tipe: "image/png", nama: "a.png" } });
+    expect(r.status).toBe(400);
+  });
+});
+
+describe("peran", () => {
+  const ctx = { db: null, env: {} } as unknown as Ctx;
+  it("hanya Dinas yang bisa memutuskan kasus dan moderasi foto", async () => {
+    expect((await keputusanProyek(ctx, "proyek-a", "warga", { keputusan: "selesai", catatan: "x" })).status).toBe(403);
+    expect((await moderasiFoto(ctx, "id", "pengembang", { setujui: true })).status).toBe(403);
+    expect((await mulaiVerifikasi(ctx, "id", null)).status).toBe(403);
   });
 });

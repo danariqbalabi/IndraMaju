@@ -1,6 +1,6 @@
 // Inti server: env, klien Supabase, bentuk respons.
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { ApiError } from "@semaruang/engine";
+import type { ApiError } from "@indramaju/engine";
 
 export interface Env {
   SUPABASE_URL: string;
@@ -9,7 +9,7 @@ export interface Env {
   DEVICE_SALT?: string;
   CRON_SECRET?: string;
   GITHUB_ANCHOR_TOKEN?: string;
-  /** "owner/repo", default danariqbalabi/SEMARuANG */
+  /** "owner/repo", default danariqbalabi/IndraMaju */
   GITHUB_ANCHOR_REPO?: string;
   GITHUB_ANCHOR_BRANCH?: string;
 }
@@ -27,7 +27,7 @@ export function bacaEnv(src: Record<string, string | undefined> = process.env): 
     DEVICE_SALT: src.DEVICE_SALT,
     CRON_SECRET: src.CRON_SECRET,
     GITHUB_ANCHOR_TOKEN: src.GITHUB_ANCHOR_TOKEN,
-    GITHUB_ANCHOR_REPO: src.GITHUB_ANCHOR_REPO ?? "danariqbalabi/SEMARuANG",
+    GITHUB_ANCHOR_REPO: src.GITHUB_ANCHOR_REPO ?? "danariqbalabi/IndraMaju",
     GITHUB_ANCHOR_BRANCH: src.GITHUB_ANCHOR_BRANCH ?? "main",
   };
 }
