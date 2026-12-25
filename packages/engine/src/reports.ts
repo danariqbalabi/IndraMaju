@@ -1,5 +1,5 @@
 // Aturan laporan dan SLA (M5).
-import type { LngLat } from "../types";
+import type { JenisDugaan, LngLat } from "../types";
 import { jarakTitik } from "./geo";
 import { ANOMALI, SLA_HARI_KERJA } from "./rules";
 
@@ -35,11 +35,21 @@ export function sisaSLA(tenggat: Date, sekarang: Date = new Date()): number {
   return tenggat.getTime() - sekarang.getTime();
 }
 
-/** Kode lacak 8 karakter tanpa huruf/angka yang mirip (0/O, 1/I) */
+/** Instansi penanggung jawab menurut jenis laporan. Penetapan ini bagian dari simulasi, bukan keputusan resmi. */
+export const INSTANSI = {
+  tata_ruang: "DPUPR Kabupaten Indramayu",
+  pertanian: "Dinas Pertanian Kabupaten Indramayu",
+} as const;
+
+export function instansiUntuk(jenis: JenisDugaan): string {
+  return jenis === "alih_fungsi_sawah" ? INSTANSI.pertanian : INSTANSI.tata_ruang;
+}
+
+/** Kode lacak berawalan IM, 8 karakter tanpa huruf/angka yang mirip (0/O, 1/I) */
 export function buatKodeLacak(acak: (n: number) => Uint8Array = (n) => globalThis.crypto.getRandomValues(new Uint8Array(n))): string {
   const abjad = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   const b = acak(8);
   let s = "";
   for (const x of b) s += abjad[x % abjad.length];
-  return `SR-${s.slice(0, 4)}-${s.slice(4)}`;
+  return `IM-${s.slice(0, 4)}-${s.slice(4)}`;
 }

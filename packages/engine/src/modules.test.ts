@@ -2,81 +2,56 @@ import { describe, expect, it } from "vitest";
 import { buatEvent, buatKunciBaru, jcs, kunciPublik, tandatanganiCheckpoint, verifikasiRantai } from "./audit";
 import { DATA_UJI, ORIGIN } from "./fixtures";
 import { geserTitik } from "./geo";
-import { debitRasional, intensitasHujan, kapasitasSaluran, koefLimpasan, simulasi, waktuKonsentrasi } from "./hydro";
-import { estimasiRetribusi, praCekPBG } from "./precheck";
-import { buatKodeLacak, sinyalAnomali, tenggatSLA } from "./reports";
-import { lerengDariElevasi, lerengDariTile, tileIdFor } from "./slope";
+import { peringatanLokasi, praCekPBG } from "./precheck";
+import { buatKodeLacak, instansiUntuk, sinyalAnomali, tenggatSLA } from "./reports";
 import type { Checkpoint, StatusEvent } from "../types";
 
-describe("hidrologi: cocok dengan hitung manual", () => {
-  it("Kirpich L=500 m, S=0,05 → ±7,40 menit", () => {
-    expect(waktuKonsentrasi(500, 0.05)).toBeCloseTo(7.4, 1);
+describe("pra-cek izin (F7)", () => {
+  it("lokasi sawah lindung: peringatan dengan pasal muncul tanpa input rencana", () => {
+    const titik = geserTitik(ORIGIN, 500, 600);
+    const w = peringatanLokasi(titik, DATA_UJI);
+    expect(w.sawah_lindung).toBe(true);
+    expect(w.dasar_hukum?.rujukan).toContain("Pasal 44");
+    expect(peringatanLokasi(geserTitik(ORIGIN, 200, 600), DATA_UJI).sawah_lindung).toBe(false);
   });
-  it("Mononobe R24=100 mm, tc=1 jam → ±34,67 mm/jam", () => {
-    expect(intensitasHujan(100, 1)).toBeCloseTo(34.67, 1);
-  });
-  it("C komposit KDB 78% → 0,757", () => {
-    expect(koefLimpasan(0.78)).toBeCloseTo(0.757, 3);
-  });
-  it("rasional dan Manning", () => {
-    expect(debitRasional(0.5, 100, 1)).toBeCloseTo(13.9, 1);
-    expect(kapasitasSaluran({ lebar_m: 1, tinggi_m: 1, kemiringan: 0.001, manning_n: 0.015 })).toBeCloseTo(1.013, 2);
-  });
-  it("KDB naik → rasio naik; kumulatif menjumlahkan", () => {
-    const dasar = { luas_km2: 0.2, panjang_lintasan_m: 600, kemiringan_lahan: 0.03, r24_mm: 120 };
-    const saluran = { lebar_m: 1.2, tinggi_m: 1, kemiringan: 0.002, manning_n: 0.015 };
-    const rendah = simulasi([{ ...dasar, kdb: 0.25, label: "A" }], saluran);
-    const tinggi = simulasi([{ ...dasar, kdb: 0.78, label: "A" }], saluran);
-    expect(tinggi.rasio).toBeGreaterThan(rendah.rasio);
-    const kum = simulasi([{ ...dasar, kdb: 0.78, label: "A" }, { ...dasar, kdb: 0.6, label: "B" }], saluran);
-    expect(kum.total_debit_m3_s).toBeCloseTo(kum.proyek[0]!.debit_m3_s + kum.proyek[1]!.debit_m3_s);
-    expect(simulasi([{ ...dasar, luas_km2: 3, kdb: 0.5, label: "X" }], saluran).peringatan).toBeDefined();
-  });
-});
 
-describe("lereng", () => {
-  it("baca tile dan elevasi", () => {
-    const tile = { id: "t", origin_lng: 110, origin_lat: -7, cell_deg: 0.001, cols: 2, rows: 2, scale: 10, nodata: -1, data: [50, 430, -1, 90] };
-    expect(lerengDariTile(tile, [110.0015, -7.0005])).toBe(43);
-    expect(lerengDariTile(tile, [110.0005, -7.0015])).toBeNull();
-    expect(lerengDariTile(tile, [111, -7])).toBeNull();
-    expect(tileIdFor([110.44, -7.05], 0.05)).toBe("2208_-141");
-    // naik 10 m per 100 m ke timur → 5%
-    expect(lerengDariElevasi([100, 100, 100, 105, 95], 100)).toBeCloseTo(5);
-  });
-});
-
-describe("pra-cek PBG", () => {
-  it("rencana di dalam sempadan dan KDB berlebih → berisiko ditolak dengan cara perbaikan", () => {
-    const titik = geserTitik(ORIGIN, 200, 8);
-    const r = praCekPBG({ titik, fungsi: "hunian", luas_lahan_m2: 200, luas_lantai_dasar_m2: 150, jumlah_lantai: 2 }, DATA_UJI, null);
+  it("rencana di sawah lindung dan KDB berlebih → berisiko ditolak dengan cara perbaikan", () => {
+    const titik = geserTitik(ORIGIN, 500, 600);
+    const r = praCekPBG({ titik, fungsi: "hunian", luas_lahan_m2: 200, luas_lantai_dasar_m2: 150, jumlah_lantai: 2 }, DATA_UJI);
     expect(r.kelayakan_awal).toBe("berisiko_ditolak");
+    expect(r.peringatan_lokasi.sawah_lindung).toBe(true);
     expect(r.kdb_rencana).toBe(75);
-    expect(r.potensi_penolakan.some((p) => p.cara_perbaikan.includes("Geser tapak"))).toBe(true);
-    expect(r.potensi_penolakan.some((p) => p.cara_perbaikan.includes("80 m²"))).toBe(true);
+    expect(r.potensi_penolakan.some((p) => p.masalah.includes("sawah lindung") && p.cara_perbaikan.includes("batal demi hukum"))).toBe(true);
+    expect(r.potensi_penolakan.some((p) => p.cara_perbaikan.includes("40 m²"))).toBe(true);
     expect(r.checklist.every((c) => c.dasar_hukum.rujukan.length > 0)).toBe(true);
-    // 300 m² LLt (hunian ≥ 100 m²: If 0,17), 2 lantai (KL 1,09): Σbp·Ip = 0,3·1 + 0,2·2 + 0,5·1,09 = 1,245
-    expect(r.retribusi.total_rp).toBe(Math.round(300 * 0.005 * 6_020_000 * 0.17 * 1.245));
-    expect(r.retribusi.parameter.every((p) => !p.nilai_contoh)).toBe(true);
   });
-  it("retribusi mereproduksi contoh di Lampiran Perda Semarang 10/2023 (dengan SHST contoh Rp 5.340.000)", () => {
-    const skala = 5_340_000 / 6_020_000;
-    const rumah = estimasiRetribusi({ titik: ORIGIN, fungsi: "hunian", luas_lahan_m2: 100, luas_lantai_dasar_m2: 36, jumlah_lantai: 1 });
-    expect(Math.round(rumah.total_rp * skala)).toBe(173_016);
-    const restoran = estimasiRetribusi({ titik: ORIGIN, fungsi: "usaha", luas_lahan_m2: 400, luas_lantai_dasar_m2: 246, jumlah_lantai: 3, kompleksitas: "tidak_sederhana" });
-    expect(Math.abs(Math.round(restoran.total_rp * skala) - 21_517_423)).toBeLessThanOrEqual(2);
+
+  it("retribusi tanpa angka: hanya teks dan tautan", () => {
+    const r = praCekPBG({ titik: geserTitik(ORIGIN, 200, 600), fungsi: "hunian", luas_lahan_m2: 200, luas_lantai_dasar_m2: 100, jumlah_lantai: 1 }, DATA_UJI);
+    expect(r.retribusi.teks).toBe("Tarif resmi mengikuti Perda Kabupaten Indramayu");
+    expect(r.retribusi.dasar_hukum.url).toMatch(/^https:\/\//);
+    expect(JSON.stringify(r.retribusi)).not.toMatch(/total_rp|Rp\s?\d/);
   });
-  it("rencana jauh dari sungai, KDB dalam batas → layak", () => {
-    const titik = geserTitik(ORIGIN, 1400, 300);
-    const r = praCekPBG({ titik, fungsi: "usaha", luas_lahan_m2: 500, luas_lantai_dasar_m2: 250, jumlah_lantai: 3 }, DATA_UJI, null);
+
+  it("rencana di R-2, KDB dalam batas, jauh dari sungai dan pantai → layak", () => {
+    const titik = geserTitik(ORIGIN, 200, 600);
+    const r = praCekPBG({ titik, fungsi: "usaha", luas_lahan_m2: 500, luas_lantai_dasar_m2: 250, jumlah_lantai: 3 }, DATA_UJI);
     expect(r.kelayakan_awal).toBe("layak");
     expect(r.checklist.some((c) => c.dokumen.includes("NIB"))).toBe(true);
     expect(r.checklist.every((c) => c.dasar_hukum.status_verifikasi === "terverifikasi")).toBe(true);
     expect(r.tahapan.find((t) => t.nama.includes("Konsultasi"))?.estimasi_hari_kerja).toBe(28);
   });
+
+  it("rencana 40 m dari pantai → berisiko ditolak, saran geser menjauhi pantai", () => {
+    const titik = geserTitik(ORIGIN, 1860, 600);
+    const r = praCekPBG({ titik, fungsi: "hunian", luas_lahan_m2: 200, luas_lantai_dasar_m2: 80, jumlah_lantai: 1 }, DATA_UJI);
+    expect(r.kelayakan_awal).toBe("berisiko_ditolak");
+    expect(r.potensi_penolakan.some((p) => p.masalah.includes("garis pantai") && p.cara_perbaikan.includes("menjauhi pantai"))).toBe(true);
+  });
+
   it("rumah tinggal kecil (1 lantai ≤ 72 m²) → konsultasi TPT maksimal 5 hari kerja", () => {
-    const titik = geserTitik(ORIGIN, 1400, 300);
-    const r = praCekPBG({ titik, fungsi: "hunian", luas_lahan_m2: 120, luas_lantai_dasar_m2: 60, jumlah_lantai: 1 }, DATA_UJI, null);
+    const titik = geserTitik(ORIGIN, 200, 600);
+    const r = praCekPBG({ titik, fungsi: "hunian", luas_lahan_m2: 120, luas_lantai_dasar_m2: 60, jumlah_lantai: 1 }, DATA_UJI);
     const k = r.tahapan.find((t) => t.nama.includes("Konsultasi"));
     expect(k?.nama).toContain("TPT");
     expect(k?.estimasi_hari_kerja).toBe(5);
@@ -151,7 +126,12 @@ describe("laporan dan SLA", () => {
     expect(sinyalAnomali(p, [{ titik: dekat, device_hash: "a" }, { titik: jauh, device_hash: "b" }])).toBe(false);
     expect(sinyalAnomali(p, [{ titik: dekat, device_hash: "a" }, { titik: p, device_hash: "b" }])).toBe(true);
   });
-  it("kode lacak berformat SR-XXXX-XXXX", () => {
-    expect(buatKodeLacak()).toMatch(/^SR-[A-Z2-9]{4}-[A-Z2-9]{4}$/);
+  it("kode lacak berformat IM-XXXX-XXXX tanpa karakter mirip", () => {
+    expect(buatKodeLacak()).toMatch(/^IM-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/);
+  });
+  it("instansi penanggung jawab mengikuti jenis laporan", () => {
+    expect(instansiUntuk("alih_fungsi_sawah")).toContain("Pertanian");
+    expect(instansiUntuk("relokasi_belum_jelas")).toContain("DPUPR");
+    expect(instansiUntuk("tanpa_izin")).toContain("DPUPR");
   });
 });

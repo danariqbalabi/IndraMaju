@@ -1,6 +1,6 @@
-// Kontrak tipe SEMARuANG. Pemilik: Danar. Frontend usul perubahan lewat PR.
+// Kontrak tipe IndraMaju. Pemilik: Danar (backend). Frontend usul perubahan lewat PR.
 // Nama field snake_case bahasa Indonesia, sama dengan kolom Supabase, supaya tidak perlu mapping.
-// Rumus dan angka ada di docs/PRD.md bagian "Spesifikasi mesin"; file ini hanya bentuk data.
+// Rumus dan angka ada di docs/PRD-IndraMaju.pdf bagian 6 (Spesifikasi mesin); file ini hanya bentuk data.
 
 // ---------------------------------------------------------------------------
 // Geometri (kompatibel GeoJSON, urutan [lng, lat])
@@ -31,16 +31,17 @@ export interface DasarHukum {
 // ---------------------------------------------------------------------------
 
 export type KategoriZona =
-  | "lindung"
-  | "resapan"
-  | "rawan_bencana"
+  | "sawah_lindung"
+  | "perlindungan_setempat"
+  | "rawan_banjir"
   | "permukiman"
-  | "perdagangan_jasa";
+  | "perdagangan_jasa"
+  | "industri";
 
 /** Tabel zoning_rules */
 export interface ZoningRule {
   kode_zona: string;
-  /** Nama tampilan, mis. "Kawasan lindung (simulasi)" */
+  /** Nama tampilan, mis. "Sawah lindung (simulasi)" */
   nama?: string;
   kategori: KategoriZona;
   /** Persen, 0–100. Di demo memakai nilai contoh berlabel. */
@@ -95,43 +96,28 @@ export interface FeatureCollection<G, P> {
   features: Feature<G, P>[];
 }
 
+/** Properti garis pantai: sumber OpenStreetMap, bukan garis pasang tertinggi */
+export interface CoastSegment {
+  id: string;
+  nama?: string;
+}
+
 /** public/data/zona.geojson */
 export type ZoneCollection = FeatureCollection<Polygon, ZoningRule>;
 /** public/data/sungai.geojson; gs_m boleh kosong, engine menghitung dari atribut */
 export type RiverCollection = FeatureCollection<LineString, Omit<RiverSegment, "gs_m"> & { gs_m?: number }>;
 
+/** public/data/pantai.geojson */
+export type CoastCollection = FeatureCollection<LineString, CoastSegment>;
+
 export interface EngineData {
   zona: ZoneCollection;
   sungai: RiverCollection;
-}
-
-/** Manifest grid lereng: public/data/slope/manifest.json */
-export interface SlopeManifest {
-  /** Ukuran satu tile dalam derajat */
-  tile_deg: number;
-  /** Id tile yang tersedia, format "x_y" (lihat tileIdFor) */
-  tiles: string[];
-  sumber: string;
-}
-
-/** Satu tile grid lereng: public/data/slope/{id}.json */
-export interface SlopeTile {
-  id: string;
-  /** Sudut barat laut tile */
-  origin_lng: number;
-  origin_lat: number;
-  cell_deg: number;
-  cols: number;
-  rows: number;
-  /** Nilai tersimpan = persen × scale (bilangan bulat) */
-  scale: number;
-  nodata: number;
-  /** Row-major dari utara ke selatan, barat ke timur */
-  data: number[];
+  pantai: CoastCollection;
 }
 
 // ---------------------------------------------------------------------------
-// Mesin cek kepatuhan (M2) dan deteksi izin janggal (M4)
+// Mesin cek kepatuhan (F2) dan deteksi izin janggal (F4)
 // ---------------------------------------------------------------------------
 
 export interface CheckInput {
@@ -141,38 +127,40 @@ export interface CheckInput {
   luas_lahan_m2?: number;
   /** KDB langsung (persen), dipakai bila tidak ada poligon tapak, mis. di pra-cek */
   kdb_persen?: number;
+  /** Rumah tinggal yang sudah lama berdiri di bantaran/pesisir: bahasa hasil memakai pendampingan */
+  hunian_lama?: boolean;
   /** null = PBG tidak ditemukan */
   pbg: Permit | null;
 }
 
-export type JenisPemeriksaan = "zona" | "sempadan" | "lereng" | "kdb";
+export type JenisPemeriksaan = "zona" | "sempadan" | "pantai" | "kdb";
 
 export interface CheckItem {
   jenis: JenisPemeriksaan;
-  /** Nilai terukur, mis. d_eff (m), lereng (%), KDB (%), atau kode zona */
+  /** Nilai terukur, mis. d_eff (m), jarak pantai (m), KDB (%), atau kode zona */
   nilai: number | string | null;
   /** Batas pembanding, mis. GS (m) atau KDB maks (%) */
   batas: number | null;
   satuan: "m" | "%" | null;
-  /** Komponen skor 0–1 (z, s, l, k) */
+  /** Komponen skor 0–1 (z, s, p, k) */
   komponen: number;
   /** Melanggar aturan keras */
   aturan_keras: boolean;
   /** Kalimat untuk panel "Cara menghitung" */
   penjelasan: string;
   dasar_hukum: DasarHukum;
-  /** true bila hasil dari data cadangan (mis. lereng Open-Meteo) */
+  /** true bila hasil dari data kasar (garis pantai OSM bukan garis pasang tertinggi) */
   indikasi_kasar: boolean;
   /** false bila input kurang (mis. tanpa poligon tapak) sehingga tidak dihitung */
   dihitung: boolean;
 }
 
 export interface RiskScore {
-  /** R = 35z + 30s + 20l + 15k, 0–100 */
+  /** R = 35z + 30s + 20p + 15k, 0–100 */
   total: number;
   z: number;
   s: number;
-  l: number;
+  p: number;
   k: number;
 }
 
@@ -188,21 +176,16 @@ export interface CheckResult {
   status: StatusKepatuhan;
   skor: RiskScore;
   pemeriksaan: CheckItem[];
-  /** Label izin janggal (M4); kosong bila tidak ada */
+  /** Label izin janggal (F4); kosong bila tidak ada */
   flags: PermitFlag[];
   /** KDB di PBG vs terukur, terisi bila keduanya ada */
   selisih_kdb?: { kdb_izin: number; kdb_terukur: number; selisih: number };
-}
-
-export interface SlopeResult {
-  persen: number;
-  /** "simulasi" = nilai tetap pada data seed demo, bukan hasil pengukuran */
-  sumber: "demnas" | "open_meteo" | "simulasi";
-  indikasi_kasar: boolean;
+  /** true bila hunian lama di area berisiko: layar memakai kalimat pendampingan, bukan tuduhan */
+  pendampingan: boolean;
 }
 
 // ---------------------------------------------------------------------------
-// Pra-cek PBG (M3)
+// Pra-cek izin (F7)
 // ---------------------------------------------------------------------------
 
 export interface PreCheckInput {
@@ -217,18 +200,20 @@ export interface PreCheckInput {
   permanen?: boolean;
 }
 
-export interface ParameterRetribusi {
-  nama: string;
-  nilai: number;
-  sumber: DasarHukum;
-  nilai_contoh: boolean;
-}
-
 export type KelayakanAwal = "layak" | "perlu_kajian" | "berisiko_ditolak";
+
+export interface PeringatanLokasi {
+  /** true bila titik di sawah lindung: tampilkan sebelum pengguna mengisi apa pun */
+  sawah_lindung: boolean;
+  pesan: string;
+  dasar_hukum: DasarHukum | null;
+}
 
 export interface PreCheckResult {
   kelayakan_awal: KelayakanAwal;
-  /** Hasil mesin M2 pada rencana (PBG dianggap belum ada) */
+  /** Langkah 1 pra-cek: peringatan sawah lindung beserta pasalnya */
+  peringatan_lokasi: PeringatanLokasi;
+  /** Hasil mesin F2 pada rencana (PBG dianggap belum ada) */
   pemeriksaan: CheckResult;
   /** KDB rencana = luas lantai dasar / luas lahan × 100 */
   kdb_rencana: number;
@@ -236,58 +221,20 @@ export interface PreCheckResult {
   checklist: { dokumen: string; keterangan?: string; dasar_hukum: DasarHukum }[];
   /** estimasi null = belum diverifikasi ke aturan, tampilkan [cek] */
   tahapan: { nama: string; estimasi_hari_kerja: number | null; dasar_hukum: DasarHukum }[];
+  /** F7: tanpa angka. Tarif resmi mengikuti Perda Kabupaten Indramayu, tampilkan teks dan tautan. */
   retribusi: {
-    total_rp: number;
-    /** Rumus dalam teks, ditampilkan terbuka */
-    rumus: string;
-    parameter: ParameterRetribusi[];
+    teks: string;
+    dasar_hukum: DasarHukum;
   };
 }
 
 // ---------------------------------------------------------------------------
-// Simulator hidrologi (M7)
-// ---------------------------------------------------------------------------
-
-export interface Channel {
-  lebar_m: number; // b
-  tinggi_m: number; // h
-  kemiringan: number; // S_s, m/m
-  manning_n: number; // default 0,015 beton
-}
-
-export interface HydroInput {
-  luas_km2: number;
-  /** 0–1 */
-  kdb: number;
-  panjang_lintasan_m: number; // L
-  kemiringan_lahan: number; // S, m/m
-  r24_mm: number;
-}
-
-export interface HydroResult {
-  tc_menit: number;
-  intensitas_mm_jam: number;
-  koef_limpasan: number;
-  debit_m3_s: number;
-}
-
-export interface HydroSimulation {
-  proyek: (HydroResult & { label: string })[];
-  total_debit_m3_s: number;
-  kapasitas_m3_s: number;
-  /** ΣQ / Q_kap; > 1 berarti melampaui kapasitas */
-  rasio: number;
-  /** Diisi bila luas melewati batas metode rasional */
-  peringatan?: string;
-}
-
-// ---------------------------------------------------------------------------
-// Proyek, laporan, status kasus (M1, M5)
+// Proyek, laporan, status kasus (F1, F5)
 // ---------------------------------------------------------------------------
 
 export type Peran = "warga" | "pemohon" | "dinas" | "pengembang";
 
-export type Kecamatan = "Tembalang" | "Banyumanik" | "Pedurungan" | (string & {});
+export type Kecamatan = "Indramayu" | "Kandanghaur" | "Karangampel" | (string & {});
 
 export type StatusKasus =
   | "terpantau"
@@ -310,8 +257,10 @@ export interface Project {
   status_kasus: StatusKasus;
   flags: PermitFlag[];
   skor: number;
-  /** Kemiringan lereng di titik proyek (%), dipakai ulang saat panel hasil menghitung ulang */
-  lereng_persen: number | null;
+  /** Jarak titik proyek ke garis pantai (m), dipakai ulang saat panel hasil menghitung ulang */
+  jarak_pantai_m: number | null;
+  /** Instansi penanggung jawab kasus */
+  instansi?: string;
   /** Batas waktu SLA verifikasi dinas, ISO datetime; null bila tidak berjalan */
   sla_deadline: string | null;
 }
@@ -319,7 +268,8 @@ export interface Project {
 export type JenisDugaan =
   | "bangunan_dekat_sungai"
   | "tanpa_izin"
-  | "alih_fungsi_lahan"
+  | "alih_fungsi_sawah"
+  | "relokasi_belum_jelas"
   | "pungutan_tidak_resmi"
   | "lainnya";
 
@@ -336,6 +286,8 @@ export interface Report {
   /** Proyek terdekat dalam radius 250 m saat laporan masuk */
   project_id: string | null;
   sla_deadline?: string | null;
+  /** Instansi penanggung jawab laporan, ditentukan dari jenis laporan */
+  instansi?: string;
   created_at: string;
   /** Hanya di antrean Dinas: foto sudah lolos moderasi */
   foto_disetujui?: boolean;
@@ -353,7 +305,7 @@ export interface RightOfReply {
 }
 
 // ---------------------------------------------------------------------------
-// Log audit (M6)
+// Log audit (F6)
 // ---------------------------------------------------------------------------
 
 /** Tabel status_events. hash = SHA256(prev_hash || JCS(payload) || ts) */
@@ -383,7 +335,7 @@ export type IntegrityResult =
   | { ok: false; seq_rusak: number; alasan: "hash_tidak_cocok" | "prev_hash_putus" | "tanda_tangan_invalid" | "head_tidak_cocok" };
 
 // ---------------------------------------------------------------------------
-// Statistik instansi (M8, P1)
+// Statistik instansi (F8, P1)
 // ---------------------------------------------------------------------------
 
 export interface AgencyStats {
@@ -482,6 +434,18 @@ export const LABEL_FLAG: Record<PermitFlag, string> = {
   maladministrasi: "Indikasi Maladministrasi Perizinan",
   ketidaksesuaian_izin: "Ketidaksesuaian Izin vs Lapangan",
 };
+
+export const LABEL_JENIS_DUGAAN: Record<JenisDugaan, string> = {
+  bangunan_dekat_sungai: "Bangunan dekat sungai",
+  tanpa_izin: "Bangunan tanpa izin",
+  alih_fungsi_sawah: "Alih fungsi sawah",
+  relokasi_belum_jelas: "Relokasi atau kompensasi belum jelas",
+  pungutan_tidak_resmi: "Pungutan tidak resmi",
+  lainnya: "Lainnya",
+};
+
+/** Kalimat hasil untuk hunian lama di area berisiko. Status teknisnya tidak berubah. */
+export const KALIMAT_PENDAMPINGAN = "Berada di area berisiko, perlu pendampingan";
 
 export const LABEL_KELAYAKAN: Record<KelayakanAwal, string> = {
   layak: "Layak diajukan",

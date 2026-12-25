@@ -1,32 +1,44 @@
-// Konstanta aturan. Sumber: docs/PRD.md "Spesifikasi mesin".
-// Jangan ubah angka di sini tanpa konfirmasi Danar. Nilai berstatus "cek" belum diverifikasi ke dokumen resmi.
-import type { DasarHukum } from "../types";
+// Konstanta aturan. Sumber: PRD IndraMaju bagian 6 (docs/PRD-IndraMaju.pdf) dan docs/SUMBER-ATURAN.md.
+// Jangan ubah angka di sini tanpa konfirmasi Danar. Nilai berstatus "cek" belum boleh tampil sebagai fakta.
+import type { DasarHukum, KategoriZona } from "../types";
 
 export const DASAR = {
-  sempadan: {
-    rujukan: "Permen PUPR 28/PRT/M/2015 tentang Penetapan Garis Sempadan Sungai dan Danau (kawasan perkotaan)",
-    url: "https://peraturan.go.id/files/bn772-2015.pdf",
+  sawah_lindung: {
+    rujukan:
+      "UU 41/2009 tentang Perlindungan Lahan Pertanian Pangan Berkelanjutan, Pasal 44: lahan yang sudah ditetapkan dilindungi dan dilarang dialihfungsikan; alih fungsi hanya untuk kepentingan umum dengan syarat ketat. Pasal 50: izin yang mengakibatkan alih fungsi batal demi hukum, kecuali untuk kepentingan umum",
+    status_verifikasi: "terverifikasi",
+  },
+  izin_sawah_lindung: {
+    rujukan: "UU 41/2009 Pasal 50 (izin alih fungsi LP2B batal demi hukum, kecuali kepentingan umum) dan Pasal 73 (pejabat penerbit izin dapat dipidana)",
     status_verifikasi: "terverifikasi",
   },
   zona: {
-    rujukan: "RDTR Kota Semarang (poligon zona disederhanakan untuk simulasi)",
-    status_verifikasi: "cek",
-  },
-  lereng: {
     rujukan:
-      "Perda Kota Semarang 14/2011 tentang RTRW Pasal 59 ayat (1): kawasan berkelerengan di atas 40% berfungsi lindung (resapan air); Keppres 32/1990 Pasal 8 huruf b: lereng lapangan 40% atau lebih sebagai kriteria hutan lindung",
-    url: "https://peraturan.bpk.go.id/Download/333246/Kota%20Semarang%20Perda%2014%202011.pdf",
+      "Perda Kabupaten Indramayu 9/2024 tentang RTRW 2024-2044 dan Perbup Indramayu 50/2023 tentang RDTR Kawasan Perkotaan Indramayu 2023-2043. Poligon sawah lindung dan zona digambar tim sebagai SIMULASI: poligon LP2B resmi belum ditemukan dalam versi terbuka",
     status_verifikasi: "terverifikasi",
   },
-  kdb: {
+  sempadan: {
     rujukan:
-      "Ketentuan intensitas pemanfaatan ruang RDTR Kota Semarang (KDB maksimum per zona). Pembanding resmi: Perwal Kota Semarang 2/2024 RDTR Kecamatan Tugu Pasal 39 dan lampiran KDB (K-1 60%, R-1 60%, BA 0%). RDTR Banyumanik/Tembalang belum ditemukan berlaku; zona demo tetap SIMULASI",
-    url: "https://jdih.semarangkota.go.id/assets/public/data_dokumen/2024perwal333_002.pdf",
-    status_verifikasi: "cek",
+      "Permen PUPR 28/PRT/M/2015 tentang Penetapan Garis Sempadan Sungai dan Danau (kriteria kawasan perkotaan). Kriteria perdesaan dan jarak khusus di lampiran RDTR belum dicocokkan",
+    url: "https://peraturan.go.id/files/bn772-2015.pdf",
+    status_verifikasi: "terverifikasi",
   },
-  hidrologi: {
-    rujukan: "SNI 2415:2016 Tata cara perhitungan debit banjir rencana (koefisien limpasan, metode rasional)",
-    status_verifikasi: "cek",
+  pantai: {
+    rujukan:
+      "Perpres 51/2016 tentang Batas Sempadan Pantai: paling sedikit 100 m dari titik pasang tertinggi ke arah darat. Garis pantai dari OpenStreetMap bukan garis pasang tertinggi, jadi hasil selalu berupa indikasi kasar",
+    status_verifikasi: "terverifikasi",
+  },
+  kdb_rdtr_permukiman: {
+    rujukan: "Perbup Indramayu 50/2023 (RDTR Perkotaan Indramayu), Lampiran VI: KDB maksimum zona perumahan dan perdagangan jasa",
+    status_verifikasi: "terverifikasi",
+  },
+  kdb_rdtr_lindung: {
+    rujukan: "Perbup Indramayu 50/2023 (RDTR Perkotaan Indramayu), Lampiran V: KDB maksimum zona pertanian tanaman pangan (P-1) dan perlindungan setempat (PS)",
+    status_verifikasi: "terverifikasi",
+  },
+  kdb_rtrw: {
+    rujukan: "Perda Kabupaten Indramayu 9/2024 (RTRW 2024-2044): Pasal 152 (permukiman perdesaan) dan Pasal 150 (peruntukan industri), untuk lokasi di luar area RDTR",
+    status_verifikasi: "terverifikasi",
   },
   pbg: {
     rujukan:
@@ -57,21 +69,21 @@ export const DASAR = {
     url: "https://jdih.kemenkeu.go.id/api/download/b71d04f2-c2be-4eaa-9637-c944ae584f46/2025PP028.pdf",
     status_verifikasi: "terverifikasi",
   },
+  /** Tarif dan indeks retribusi PBG Indramayu belum terbaca (PRD 6.5), jadi tidak ada angka. */
   retribusi: {
-    rujukan:
-      "Perda Kota Semarang 10/2023 tentang Pajak Daerah dan Retribusi Daerah sebagaimana diubah Perda 4/2025 (diundangkan 18 Juni 2025), Lampiran III angka 1 (Pelayanan Persetujuan Bangunan Gedung)",
-    url: "https://peraturan.bpk.go.id/Details/322467/perda-kota-semarang-no-4-tahun-2025",
-    status_verifikasi: "terverifikasi",
+    rujukan: "Perda Kabupaten Indramayu 1/2025 (perubahan Perda 1/2024) tentang pajak dan retribusi daerah. Lampiran tarif belum terbaca, jadi aplikasi tidak menampilkan angka",
+    url: "https://peraturan.bpk.go.id/",
+    status_verifikasi: "cek",
   },
 } as const satisfies Record<string, DasarHukum>;
 
-/** Bobot skor risiko R = 35z + 30s + 20l + 15k */
-export const BOBOT = { z: 35, s: 30, l: 20, k: 15 } as const;
+/** Bobot skor risiko R = 35z + 30s + 20p + 15k */
+export const BOBOT = { z: 35, s: 30, p: 20, k: 15 } as const;
 
 /** R ≥ ambang ini → Perlu Verifikasi (bila tidak ada aturan keras dilanggar) */
 export const AMBANG_SKOR = 40;
 
-/** Garis sempadan minimum kawasan perkotaan (m), Permen PUPR 28/2015 */
+/** Garis sempadan minimum sungai kawasan perkotaan (m), Permen PUPR 28/2015 */
 export const GS = {
   bertanggul: 3,
   dangkal: 10, // tidak bertanggul, kedalaman ≤ 3 m
@@ -79,24 +91,27 @@ export const GS = {
   dalam: 30, // tidak bertanggul, kedalaman > 20 m
 } as const;
 
-/** Pita peringatan sempadan: s menurun linear sampai 1,5 × GS */
+/** Pita peringatan sempadan sungai: s menurun linear sampai 1,5 × GS */
 export const FAKTOR_PITA_SEMPADAN = 1.5;
 
-export const LERENG = {
-  /** Di bawah ini l = 0 */
-  mulai: 15,
-  /** Di atas atau sama dengan ini l = 1 dan aturan keras */
-  lindung: 40,
-  kelas: [8, 15, 25, 40] as const,
+/** Sempadan pantai: minimal 100 m dari titik pasang tertinggi; p menurun linear sampai 150 m */
+export const PANTAI = {
+  sempadan_m: 100,
+  pita_m: 150,
 } as const;
 
-export const SKOR_ZONA = {
-  lindung: 1,
-  resapan: 1,
-  rawan_bencana: 0.6,
+/** Skor zona z. Sawah lindung dan perlindungan setempat langsung 1 dan melanggar aturan keras. */
+export const SKOR_ZONA: Record<KategoriZona, number> = {
+  sawah_lindung: 1,
+  perlindungan_setempat: 1,
+  rawan_banjir: 0.6,
   permukiman: 0,
   perdagangan_jasa: 0,
-} as const;
+  industri: 0,
+};
+
+/** Kategori zona yang melanggar aturan keras bila dibangun */
+export const ZONA_ATURAN_KERAS: readonly KategoriZona[] = ["sawah_lindung", "perlindungan_setempat"];
 
 /** Toleransi selisih KDB izin vs terukur (poin persen) */
 export const TOLERANSI_KDB = 10;
@@ -110,64 +125,27 @@ export const SLA_HARI_KERJA = 5;
 /** Batas laporan per perangkat per hari */
 export const BATAS_LAPORAN_HARIAN = 3;
 
-export const HIDRO = {
-  c_kedap: 0.9, // [cek] SNI 2415:2016
-  c_lolos: 0.25, // [cek] SNI 2415:2016
-  manning_beton: 0.015,
-  /**
-   * [cek] Batas luas tangkapan metode rasional. 2,5 km² adalah nilai yang umum dipakai di literatur
-   * hidrologi Indonesia, belum dicocokkan ke SNI. Ganti setelah task 2.5.
-   */
-  batas_luas_rasional_km2: 2.5,
-} as const;
-
-/**
- * Retribusi PBG Kota Semarang. Sumber: Perda Kota Semarang 4/2025 (mengubah Perda 10/2023), Lampiran III angka 1; angka sama dengan versi 2023
- * (SHST huruf B, Ilo huruf C, tabel It huruf D, tabel Ibg huruf E, koefisien lantai huruf F).
- * Rumus: Nr = LLt × (Ilo × SHST) × It × Ibg;  It = If × Σ(bp × Ip) × Fm.
- */
-export const RETRIBUSI_PBG = {
-  shst_rp_m2: 6_020_000,
-  indeks_lokalitas: 0.005,
-  indeks_bg_terbangun_baru: 1,
-  /** Bobot parameter (bp) */
-  bobot: { kompleksitas: 0.3, permanensi: 0.2, ketinggian: 0.5 },
-  /** Indeks parameter (Ip): sederhana 1 / tidak sederhana 2; non-permanen 1 / permanen 2 */
-  indeks_kompleksitas: { sederhana: 1, tidak_sederhana: 2 },
-  indeks_permanensi: { non_permanen: 1, permanen: 2 },
-  /** Faktor kepemilikan Fm: perorangan atau badan usaha = 1 (negara = 0, tidak dipakai di simulasi) */
-  fm_swasta: 1,
-  /** Indeks fungsi (If). Hunian: LLt < 100 m² = 0,15, di atasnya 0,17. Campuran: LLt < 500 m² = 0,6, di atasnya 0,8. */
-  indeks_fungsi: {
-    hunian: { kecil: 0.15, besar: 0.17, batas_m2: 100 },
-    usaha: 0.7,
-    campuran: { kecil: 0.6, besar: 0.8, batas_m2: 500 },
-  },
-  /** Koefisien jumlah lantai (KL), indeks 0 = lantai 1. Lantai > 60: 1,862 + 0,003 × (n − 60). */
-  koefisien_lantai: [
-    1, 1.09, 1.12, 1.135, 1.162, 1.197, 1.236, 1.265, 1.299, 1.333, 1.364, 1.393, 1.42, 1.445, 1.468, 1.489, 1.508, 1.525, 1.541, 1.556,
-    1.57, 1.584, 1.597, 1.61, 1.622, 1.634, 1.645, 1.656, 1.666, 1.676, 1.686, 1.695, 1.704, 1.713, 1.722, 1.73, 1.738, 1.746, 1.754,
-    1.761, 1.768, 1.775, 1.782, 1.789, 1.795, 1.801, 1.807, 1.813, 1.818, 1.823, 1.828, 1.833, 1.837, 1.841, 1.845, 1.849, 1.853,
-    1.856, 1.859, 1.862,
-  ],
-} as const;
-
-export function koefisienLantai(n: number): number {
-  const lantai = Math.max(1, Math.floor(n));
-  if (lantai <= 60) return RETRIBUSI_PBG.koefisien_lantai[lantai - 1]!;
-  return 1.862 + 0.003 * (lantai - 60);
+/** Batas KDB per zona (PRD 6.2). Dipakai skrip data untuk mengisi zona.geojson dan oleh tes. */
+export interface AturanKdb {
+  kode_zona: string;
+  nama: string;
+  kategori: KategoriZona;
+  kdb_maks: number;
+  dasar_hukum: DasarHukum;
+  /** true = angka contoh simulasi, bukan dari lampiran peraturan */
+  nilai_contoh?: boolean;
 }
 
-/**
- * Hujan harian maksimum rencana R24 (mm) Semarang, per periode ulang (tahun).
- * INDIKASI KASAR, bukan data stasiun harian: Gumbel dari maksimum tahunan ERA5 (Open-Meteo) 2010-2025,
- * dikali rasio total bulanan BMKG/ERA5 (1,37; stasiun WMO 96835 dan 96839, Jan 2025 - Nov 2026).
- * Reproduksi: python -I scripts/hitung-r24.py. Status [cek]; ganti dengan data harian BMKG bila ada.
- */
-export const HUJAN_RENCANA = {
-  r24_mm: { 2: 100, 5: 143, 10: 171, 25: 207 },
-  default_periode_ulang: 10,
-  rasio_koreksi_bmkg: 1.37,
-  label: "Estimasi ERA5 dikoreksi total bulanan BMKG, indikasi kasar",
-  status_verifikasi: "cek",
-} as const;
+export const ATURAN_KDB: readonly AturanKdb[] = [
+  { kode_zona: "R-2", nama: "Perumahan kepadatan tinggi", kategori: "permukiman", kdb_maks: 80, dasar_hukum: DASAR.kdb_rdtr_permukiman },
+  { kode_zona: "R-3", nama: "Perumahan kepadatan sedang", kategori: "permukiman", kdb_maks: 70, dasar_hukum: DASAR.kdb_rdtr_permukiman },
+  { kode_zona: "R-4", nama: "Perumahan kepadatan rendah", kategori: "permukiman", kdb_maks: 70, dasar_hukum: DASAR.kdb_rdtr_permukiman },
+  { kode_zona: "K-1", nama: "Perdagangan dan jasa skala kota", kategori: "perdagangan_jasa", kdb_maks: 90, dasar_hukum: DASAR.kdb_rdtr_permukiman },
+  { kode_zona: "K-2", nama: "Perdagangan dan jasa skala lingkungan", kategori: "perdagangan_jasa", kdb_maks: 90, dasar_hukum: DASAR.kdb_rdtr_permukiman },
+  { kode_zona: "P-1", nama: "Sawah lindung (tanaman pangan)", kategori: "sawah_lindung", kdb_maks: 20, dasar_hukum: DASAR.kdb_rdtr_lindung },
+  { kode_zona: "PS", nama: "Perlindungan setempat", kategori: "perlindungan_setempat", kdb_maks: 10, dasar_hukum: DASAR.kdb_rdtr_lindung },
+  { kode_zona: "RTRW-DESA", nama: "Permukiman perdesaan di luar RDTR", kategori: "permukiman", kdb_maks: 60, dasar_hukum: DASAR.kdb_rtrw },
+  { kode_zona: "RTRW-IND", nama: "Peruntukan industri di luar RDTR", kategori: "industri", kdb_maks: 60, dasar_hukum: DASAR.kdb_rtrw },
+  // PRD tidak memuat KDB zona rawan banjir; angka ini contoh untuk demo kasus E dan diberi label.
+  { kode_zona: "RB-1", nama: "Rawan banjir pesisir (simulasi)", kategori: "rawan_banjir", kdb_maks: 70, dasar_hukum: DASAR.zona, nilai_contoh: true },
+];

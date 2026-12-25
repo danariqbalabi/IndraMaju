@@ -1,9 +1,10 @@
 // Fixture sintetis untuk unit test. Koordinat dan nama rekaan, bukan data peta asli.
 import type { EngineData, LngLat, Permit, Polygon, ZoningRule } from "../types";
 import { geserTitik } from "./geo";
-import { DASAR } from "./rules";
+import { ATURAN_KDB } from "./rules";
 
-export const ORIGIN: LngLat = [110.44, -7.05];
+/** Titik acuan uji di sekitar Indramayu (rekaan, bukan lokasi bangunan) */
+export const ORIGIN: LngLat = [108.32, -6.33];
 
 /** Persegi dengan luas tertentu (m²) berpusat di titik */
 export function persegi(pusat: LngLat, luas_m2: number): Polygon {
@@ -18,13 +19,12 @@ export function persegi(pusat: LngLat, luas_m2: number): Polygon {
   return { type: "Polygon", coordinates: [ring] };
 }
 
-const zona = (kode: string, kategori: ZoningRule["kategori"], kdb_maks: number): ZoningRule => ({
-  kode_zona: kode,
-  kategori,
-  kdb_maks,
-  dasar_hukum: DASAR.zona,
-  nilai_contoh: true,
-});
+/** Aturan zona dari tabel KDB resmi di rules.ts */
+const zona = (kode: string): ZoningRule => {
+  const a = ATURAN_KDB.find((x) => x.kode_zona === kode);
+  if (!a) throw new Error(`zona uji ${kode} tidak ada`);
+  return { kode_zona: a.kode_zona, nama: a.nama, kategori: a.kategori, kdb_maks: a.kdb_maks, dasar_hukum: a.dasar_hukum, nilai_contoh: a.nilai_contoh ?? false };
+};
 
 /** Kotak zona di sebelah timur sungai, dari timur_m sampai timur_m + lebar */
 function kotak(timur_m: number, lebar_m: number, utara_m: number, tinggi_m: number): Polygon {
@@ -36,6 +36,10 @@ function kotak(timur_m: number, lebar_m: number, utara_m: number, tinggi_m: numb
   };
 }
 
+/**
+ * Sungai di x = 0 (utara-selatan). Pantai di y = 1900 (timur-barat).
+ * Pita zona (utara dari ORIGIN): y 0-400 R-2, 400-800 P-1 sawah lindung, 800-1200 R-3, 1200-1600 PS, 1600-2000 RB-1 rawan banjir.
+ */
 export const DATA_UJI: EngineData = {
   sungai: {
     type: "FeatureCollection",
@@ -43,18 +47,28 @@ export const DATA_UJI: EngineData = {
       {
         type: "Feature",
         geometry: { type: "LineString", coordinates: [geserTitik(ORIGIN, -2000, 0), geserTitik(ORIGIN, 2000, 0)] },
-        properties: { id: "uji-1", nama_sungai: "Kali Uji", bertanggul: false, kedalaman_m: 4, offset_m: 2 },
+        properties: { id: "uji-1", nama_sungai: "Sungai Uji", bertanggul: false, kedalaman_m: 4, offset_m: 2 },
+      },
+    ],
+  },
+  pantai: {
+    type: "FeatureCollection",
+    features: [
+      {
+        type: "Feature",
+        geometry: { type: "LineString", coordinates: [geserTitik(ORIGIN, 1900, -3000), geserTitik(ORIGIN, 1900, 3000)] },
+        properties: { id: "pantai-uji", nama: "Pantai Uji" },
       },
     ],
   },
   zona: {
     type: "FeatureCollection",
     features: [
-      // y 0–400: R-2 (kdb 40), y 400–800: lindung, y 800–1200: R-1 (kdb 75), y 1200–1600: K-1 (kdb 60)
-      { type: "Feature", geometry: kotak(-500, 2000, 0, 400), properties: zona("R-2", "permukiman", 40) },
-      { type: "Feature", geometry: kotak(-500, 2000, 400, 400), properties: zona("PL-1", "lindung", 0) },
-      { type: "Feature", geometry: kotak(-500, 2000, 800, 400), properties: zona("R-1", "permukiman", 75) },
-      { type: "Feature", geometry: kotak(-500, 2000, 1200, 400), properties: zona("K-1", "perdagangan_jasa", 60) },
+      { type: "Feature", geometry: kotak(-500, 2000, 0, 400), properties: zona("R-2") },
+      { type: "Feature", geometry: kotak(-500, 2000, 400, 400), properties: zona("P-1") },
+      { type: "Feature", geometry: kotak(-500, 2000, 800, 400), properties: zona("R-3") },
+      { type: "Feature", geometry: kotak(-500, 2000, 1200, 400), properties: zona("PS") },
+      { type: "Feature", geometry: kotak(-500, 2000, 1600, 400), properties: zona("RB-1") },
     ],
   },
 };
@@ -64,6 +78,6 @@ export const pbg = (id: string, kdb_izin: number): Permit => ({
   nomor_pbg: `PBG-UJI-${id}`,
   fungsi: "hunian",
   kdb_izin,
-  tanggal_terbit: "2025-03-01",
+  tanggal_terbit: "2026-03-01",
   status_aktif: true,
 });

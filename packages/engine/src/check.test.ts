@@ -1,13 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { alasanIzinJanggal, cekKepatuhan, hitungGS, komponenKDB, komponenLereng, komponenSempadan, tentukanStatus } from "./check";
+import { alasanIzinJanggal, cekKepatuhan, hitungGS, jarakPantaiTerdekat, komponenKDB, komponenPantai, komponenSempadan, tentukanStatus } from "./check";
 import { DATA_UJI, ORIGIN, pbg, persegi } from "./fixtures";
 import { geserTitik } from "./geo";
-import type { SlopeResult } from "../types";
-
-const lereng = (persen: number): SlopeResult => ({ persen, sumber: "demnas", indikasi_kasar: false });
+import { DASAR } from "./rules";
 
 describe("aturan dasar", () => {
-  it("sempadan per ruas mengikuti Permen PUPR 28/2015", () => {
+  it("sempadan sungai per ruas mengikuti Permen PUPR 28/2015", () => {
     expect(hitungGS({ bertanggul: true, kedalaman_m: 10 })).toBe(3);
     expect(hitungGS({ bertanggul: false, kedalaman_m: 3 })).toBe(10);
     expect(hitungGS({ bertanggul: false, kedalaman_m: 4 })).toBe(15);
@@ -22,17 +20,23 @@ describe("aturan dasar", () => {
     expect(komponenSempadan(22.5, 15)).toBe(0);
   });
 
-  it("komponen l dan k", () => {
-    expect(komponenLereng(14)).toBe(0);
-    expect(komponenLereng(27.5)).toBeCloseTo(0.5);
-    expect(komponenLereng(43)).toBe(1);
-    expect(komponenKDB(78, 40)).toBeCloseTo(0.95);
-    expect(komponenKDB(30, 40)).toBe(0);
-    expect(komponenKDB(100, 40)).toBe(1);
+  it("komponen p: 1 di bawah 100 m, turun lurus ke 0 di 150 m", () => {
+    expect(komponenPantai(40)).toBe(1);
+    expect(komponenPantai(99.9)).toBe(1);
+    expect(komponenPantai(100)).toBe(1);
+    expect(komponenPantai(125)).toBeCloseTo(0.5);
+    expect(komponenPantai(150)).toBe(0);
+    expect(komponenPantai(5000)).toBe(0);
+  });
+
+  it("komponen k: kelebihan dibagi batas, paling besar 1", () => {
+    expect(komponenKDB(78, 80)).toBe(0);
+    expect(komponenKDB(30, 20)).toBeCloseTo(0.5);
+    expect(komponenKDB(60, 20)).toBe(1);
     expect(komponenKDB(10, 0)).toBe(1);
   });
 
-  it("tabel status", () => {
+  it("tabel status (PRD 6.3)", () => {
     expect(tentukanStatus(true, 10, false)).toBe("indikasi_pelanggaran");
     expect(tentukanStatus(true, 10, true)).toBe("indikasi_maladministrasi");
     expect(tentukanStatus(false, 45, true)).toBe("perlu_verifikasi");
@@ -41,50 +45,87 @@ describe("aturan dasar", () => {
   });
 });
 
-describe("lima kasus seed (fixture sintetis)", () => {
-  it("A: d_eff 6 m dari GS 15 m, KDB 78% (batas 40%), tanpa PBG → Indikasi Pelanggaran", () => {
-    const titik = geserTitik(ORIGIN, 200, 8); // garis tengah 8 m, offset 2 m → d_eff 6 m
-    const r = cekKepatuhan({ titik, tapak: persegi(titik, 780), luas_lahan_m2: 1000, pbg: null }, DATA_UJI, lereng(10));
-    const s = r.pemeriksaan.find((p) => p.jenis === "sempadan")!;
-    const k = r.pemeriksaan.find((p) => p.jenis === "kdb")!;
-    expect(s.nilai).toBeCloseTo(6, 0);
-    expect(s.batas).toBe(15);
-    expect(s.aturan_keras).toBe(true);
-    expect(k.nilai).toBeCloseTo(78, 0);
+// Fixture: sungai di x = 0, pantai di y = 1900, pita zona di DATA_UJI (lihat fixtures.ts)
+describe("lima kasus contoh (PRD bagian 7)", () => {
+  it("A: klaster rumah di sawah lindung, tanpa izin, KDB 60% → z=1, k=1, skor 50, Indikasi Pelanggaran", () => {
+    const titik = geserTitik(ORIGIN, 500, 600);
+    const r = cekKepatuhan({ titik, tapak: persegi(titik, 600), luas_lahan_m2: 1000, pbg: null }, DATA_UJI);
+    expect(r.skor).toMatchObject({ z: 1, s: 0, p: 0, k: 1, total: 50 });
+    const zona = r.pemeriksaan.find((p) => p.jenis === "zona")!;
+    expect(zona.nilai).toBe("P-1");
+    expect(zona.aturan_keras).toBe(true);
+    expect(zona.dasar_hukum.rujukan).toContain("Pasal 44");
+    expect(r.pemeriksaan.find((p) => p.jenis === "kdb")).toMatchObject({ batas: 20, aturan_keras: true });
     expect(r.status).toBe("indikasi_pelanggaran");
-    expect(r.skor.total).toBeCloseTo(30 + 15 * 0.95, 0);
   });
 
-  it("B: PBG aktif di zona lindung dengan lereng 43% → Indikasi Maladministrasi", () => {
-    const titik = geserTitik(ORIGIN, 600, 300);
-    const r = cekKepatuhan({ titik, pbg: pbg("B", 40) }, DATA_UJI, lereng(43));
+  it("B: gudang berizin aktif di sawah lindung, KDB 45% → skor 50, Indikasi Maladministrasi dengan pasal", () => {
+    const titik = geserTitik(ORIGIN, 600, 700);
+    const r = cekKepatuhan({ titik, tapak: persegi(titik, 450), luas_lahan_m2: 1000, pbg: pbg("B", 45) }, DATA_UJI);
+    expect(r.skor.total).toBe(50);
     expect(r.status).toBe("indikasi_maladministrasi");
     expect(r.flags).toContain("maladministrasi");
     const alasan = alasanIzinJanggal(r);
-    expect(alasan.some((a) => a.includes("zona lindung"))).toBe(true);
-    expect(alasan.some((a) => a.includes("43%"))).toBe(true);
+    expect(alasan.some((a) => a.includes("sawah lindung") && a.includes("Pasal 50"))).toBe(true);
     expect(alasan.every((a) => a.includes("perlu diverifikasi instansi"))).toBe(true);
   });
 
-  it("C: PBG mencatat KDB 50%, terukur 72% → flag Ketidaksesuaian, status naik ke Perlu Verifikasi", () => {
-    const titik = geserTitik(ORIGIN, 1000, 300);
-    const r = cekKepatuhan({ titik, tapak: persegi(titik, 360), luas_lahan_m2: 500, pbg: pbg("C", 50) }, DATA_UJI, lereng(12));
+  it("C: ruko di R-2 (maks 80%), KDB izin 60%, terukur 78% → skor 0, selisih 18, Perlu Verifikasi", () => {
+    const titik = geserTitik(ORIGIN, 200, 600);
+    const r = cekKepatuhan({ titik, tapak: persegi(titik, 780), luas_lahan_m2: 1000, pbg: pbg("C", 60) }, DATA_UJI);
+    expect(r.skor.total).toBe(0);
+    expect(r.selisih_kdb!.kdb_izin).toBe(60);
+    expect(r.selisih_kdb!.selisih).toBeCloseTo(18, 0);
+    expect(r.selisih_kdb!.kdb_terukur).toBeCloseTo(78, 0);
     expect(r.flags).toEqual(["ketidaksesuaian_izin"]);
     expect(r.status).toBe("perlu_verifikasi");
-    expect(r.selisih_kdb?.kdb_terukur).toBeCloseTo(72, 0);
-    expect(alasanIzinJanggal(r)[0]).toContain("KDB di dokumen PBG 50%");
   });
 
-  it("D: PBG aktif, KDB 55% (batas 60%), lereng 9% → Patuh", () => {
-    const titik = geserTitik(ORIGIN, 1400, 300);
-    const r = cekKepatuhan({ titik, tapak: persegi(titik, 1100), luas_lahan_m2: 2000, pbg: pbg("D", 55) }, DATA_UJI, lereng(9));
-    expect(r.status).toBe("patuh");
-    expect(r.flags).toEqual([]);
+  it("D: rumah di R-3 (maks 70%), izin aktif, KDB 58% → skor 0, Patuh", () => {
+    const titik = geserTitik(ORIGIN, 1000, 600);
+    const r = cekKepatuhan({ titik, tapak: persegi(titik, 580), luas_lahan_m2: 1000, pbg: pbg("D", 58) }, DATA_UJI);
     expect(r.skor.total).toBe(0);
+    expect(r.flags).toEqual([]);
+    expect(r.status).toBe("patuh");
+    expect(r.pendampingan).toBe(false);
   });
 
-  it("titik di luar data: tidak dihitung, tanpa PBG → Perlu Verifikasi", () => {
-    const r = cekKepatuhan({ titik: [110.9, -7.5], pbg: null }, { ...DATA_UJI, sungai: { type: "FeatureCollection", features: [] } }, null);
+  it("E: rumah rawan banjir pesisir, 40 m dari pantai dan 4 m dari sungai → z=0,6 s=1 p=1, skor 71", () => {
+    const titik = geserTitik(ORIGIN, 1860, 6); // garis tengah 6 m, offset 2 m → jarak efektif 4 m
+    const r = cekKepatuhan({ titik, pbg: null, hunian_lama: true }, DATA_UJI);
+    expect(jarakPantaiTerdekat(titik, DATA_UJI)).toBeCloseTo(40, 0);
+    expect(r.skor).toMatchObject({ z: 0.6, s: 1, p: 1, total: 71 });
+    expect(r.pemeriksaan.find((p) => p.jenis === "sempadan")!.nilai).toBeCloseTo(4, 0);
+    // status teknis sama, bahasanya pendampingan
+    expect(r.status).toBe("indikasi_pelanggaran");
+    expect(r.pendampingan).toBe(true);
+  });
+
+  it("tanpa tanda hunian_lama bahasa pendampingan tidak muncul", () => {
+    const titik = geserTitik(ORIGIN, 1860, 6);
+    expect(cekKepatuhan({ titik, pbg: null }, DATA_UJI).pendampingan).toBe(false);
+  });
+});
+
+describe("hasil garis pantai", () => {
+  it("selalu berlabel indikasi kasar", () => {
+    const r = cekKepatuhan({ titik: geserTitik(ORIGIN, 200, 600), pbg: null }, DATA_UJI);
+    const p = r.pemeriksaan.find((x) => x.jenis === "pantai")!;
+    expect(p.indikasi_kasar).toBe(true);
+    expect(p.dasar_hukum).toBe(DASAR.pantai);
+    expect(p.penjelasan).toContain("indikasi kasar");
+  });
+
+  it("tanpa data garis pantai: tidak dihitung, bukan nol palsu", () => {
+    const r = cekKepatuhan({ titik: ORIGIN, pbg: null }, { ...DATA_UJI, pantai: { type: "FeatureCollection", features: [] } });
+    expect(r.pemeriksaan.find((x) => x.jenis === "pantai")!.dihitung).toBe(false);
+  });
+});
+
+describe("batas", () => {
+  it("titik di luar data: tidak dihitung, tanpa izin → Perlu Verifikasi", () => {
+    const kosong = { type: "FeatureCollection" as const, features: [] };
+    const r = cekKepatuhan({ titik: [107.0, -6.9], pbg: null }, { zona: DATA_UJI.zona, sungai: kosong, pantai: kosong });
     expect(r.pemeriksaan.every((p) => !p.dihitung)).toBe(true);
     expect(r.status).toBe("perlu_verifikasi");
   });

@@ -7,12 +7,11 @@ import type {
   EngineData,
   PermitFlag,
   RiskScore,
-  SlopeResult,
   StatusKepatuhan,
   ZoningRule,
 } from "../types";
 import { bulat, clamp01, jarakKeGaris, luasM2, titikDalamPoligon } from "./geo";
-import { AMBANG_SKOR, BOBOT, DASAR, FAKTOR_PITA_SEMPADAN, GS, LERENG, SKOR_ZONA, TOLERANSI_KDB } from "./rules";
+import { AMBANG_SKOR, BOBOT, DASAR, FAKTOR_PITA_SEMPADAN, GS, PANTAI, SKOR_ZONA, TOLERANSI_KDB, ZONA_ATURAN_KERAS } from "./rules";
 
 // --- Sempadan --------------------------------------------------------------
 
@@ -90,11 +89,12 @@ export function cariZona(input: { titik: CheckInput["titik"] }, data: EngineData
 }
 
 const NAMA_KATEGORI: Record<ZoningRule["kategori"], string> = {
-  lindung: "kawasan lindung",
-  resapan: "kawasan resapan air",
-  rawan_bencana: "kawasan rawan bencana",
+  sawah_lindung: "sawah lindung",
+  perlindungan_setempat: "perlindungan setempat",
+  rawan_banjir: "kawasan rawan banjir",
   permukiman: "permukiman",
   perdagangan_jasa: "perdagangan dan jasa",
+  industri: "peruntukan industri",
 };
 
 export function cekZona(zona: ZoningRule | null): CheckItem {
@@ -113,7 +113,8 @@ export function cekZona(zona: ZoningRule | null): CheckItem {
     };
   }
   const z = SKOR_ZONA[zona.kategori];
-  const keras = zona.kategori === "lindung";
+  const keras = ZONA_ATURAN_KERAS.includes(zona.kategori);
+  const sawah = zona.kategori === "sawah_lindung";
   return {
     jenis: "zona",
     nilai: zona.kode_zona,
@@ -123,74 +124,73 @@ export function cekZona(zona: ZoningRule | null): CheckItem {
     aturan_keras: keras,
     penjelasan:
       `Titik berada di zona ${zona.kode_zona} (${NAMA_KATEGORI[zona.kategori]}). ` +
-      (keras
-        ? "Pembangunan di zona lindung merupakan indikasi ketidaksesuaian tata ruang."
-        : z > 0
-          ? `Zona ini menambah skor risiko (z = ${z}).`
-          : "Zona ini tidak menambah skor risiko."),
-    dasar_hukum: zona.dasar_hukum ?? DASAR.zona,
+      (sawah
+        ? "Sawah lindung dilarang dibangun: alih fungsi hanya untuk kepentingan umum dengan syarat ketat (UU 41/2009 Pasal 44). Poligonnya simulasi karena data resmi belum terbuka."
+        : keras
+          ? "Pembangunan di zona perlindungan setempat merupakan indikasi ketidaksesuaian tata ruang."
+          : z > 0
+            ? `Zona ini menambah skor risiko (z = ${z}).`
+            : "Zona ini tidak menambah skor risiko."),
+    dasar_hukum: sawah ? DASAR.sawah_lindung : DASAR.zona,
     indikasi_kasar: false,
     dihitung: true,
   };
 }
 
-// --- Lereng ----------------------------------------------------------------
+// --- Sempadan pantai -----------------------------------------------------------
 
-export function komponenLereng(p: number): number {
-  if (p < LERENG.mulai) return 0;
-  if (p >= LERENG.lindung) return 1;
-  return (p - LERENG.mulai) / (LERENG.lindung - LERENG.mulai);
+/** Komponen p: 1 bila di bawah 100 m, turun linear sampai 0 di 150 m */
+export function komponenPantai(jarak_m: number): number {
+  if (jarak_m < PANTAI.sempadan_m) return 1;
+  if (jarak_m >= PANTAI.pita_m) return 0;
+  return clamp01((PANTAI.pita_m - jarak_m) / (PANTAI.pita_m - PANTAI.sempadan_m));
 }
 
-export function kelasLereng(p: number): string {
-  const [a, b, c, d] = LERENG.kelas;
-  if (p < a) return `0–${a}%`;
-  if (p < b) return `${a}–${b}%`;
-  if (p < c) return `${b}–${c}%`;
-  if (p < d) return `${c}–${d}%`;
-  return `> ${d}%`;
+/** Jarak (m) titik ke garis pantai terdekat, atau null bila tidak ada data garis pantai */
+export function jarakPantaiTerdekat(titik: CheckInput["titik"], data: EngineData): number | null {
+  let min: number | null = null;
+  for (const f of data.pantai?.features ?? []) {
+    const d = jarakKeGaris(titik, f.geometry);
+    if (min === null || d < min) min = d;
+  }
+  return min;
 }
 
-export function cekLereng(lereng: SlopeResult | null): CheckItem {
-  if (!lereng) {
+export function cekPantai(input: CheckInput, data: EngineData): CheckItem {
+  const d = jarakPantaiTerdekat(input.titik, data);
+  if (d === null) {
     return {
-      jenis: "lereng",
+      jenis: "pantai",
       nilai: null,
-      batas: LERENG.lindung,
-      satuan: "%",
+      batas: PANTAI.sempadan_m,
+      satuan: "m",
       komponen: 0,
       aturan_keras: false,
-      penjelasan: "Data kemiringan lereng tidak tersedia untuk titik ini.",
-      dasar_hukum: DASAR.lereng,
-      indikasi_kasar: false,
+      penjelasan: "Tidak ada data garis pantai.",
+      dasar_hukum: DASAR.pantai,
+      indikasi_kasar: true,
       dihitung: false,
     };
   }
-  const p = lereng.persen;
-  const l = komponenLereng(p);
-  const keras = p >= LERENG.lindung;
-  const sumber =
-    lereng.sumber === "demnas"
-      ? "grid DEMNAS (±8 m, metode Horn)"
-      : lereng.sumber === "simulasi"
-        ? "nilai simulasi pada data seed demo"
-        : "Open-Meteo (DEM ±90 m), indikasi kasar";
+  const p = komponenPantai(d);
+  const keras = d < PANTAI.sempadan_m;
   return {
-    jenis: "lereng",
-    nilai: bulat(p),
-    batas: LERENG.lindung,
-    satuan: "%",
-    komponen: bulat(l, 3),
+    jenis: "pantai",
+    nilai: bulat(d),
+    batas: PANTAI.sempadan_m,
+    satuan: "m",
+    komponen: bulat(p, 3),
     aturan_keras: keras,
     penjelasan:
-      `Kemiringan ${bulat(p)}% (kelas ${kelasLereng(p)}) dari ${sumber}. ` +
+      `Jarak ke garis pantai OpenStreetMap ${bulat(d)} m; sempadan pantai minimal ${PANTAI.sempadan_m} m dari titik pasang tertinggi. ` +
+      "Garis OpenStreetMap bukan garis pasang tertinggi, jadi hasil ini indikasi kasar. " +
       (keras
-        ? `Lereng ≥ ${LERENG.lindung}% termasuk kriteria kawasan lindung.`
-        : p >= LERENG.mulai
-          ? `Lereng di atas ${LERENG.mulai}% menambah skor risiko.`
-          : "Lereng landai, tidak menambah skor risiko."),
-    dasar_hukum: DASAR.lereng,
-    indikasi_kasar: lereng.indikasi_kasar,
+        ? `Jarak kurang dari ${PANTAI.sempadan_m} m: indikasi berada di dalam sempadan pantai.`
+        : d < PANTAI.pita_m
+          ? `Di luar ${PANTAI.sempadan_m} m tetapi masih di pita peringatan (< ${PANTAI.pita_m} m).`
+          : "Di luar sempadan pantai."),
+    dasar_hukum: DASAR.pantai,
+    indikasi_kasar: true,
     dihitung: true,
   };
 }
@@ -212,7 +212,7 @@ export function komponenKDB(kdb: number, batas: number): number {
 
 export function cekKDB(input: CheckInput, zona: ZoningRule | null): CheckItem {
   const kdb = hitungKDB(input);
-  const dasar = DASAR.kdb;
+  const dasar = zona?.dasar_hukum ?? DASAR.kdb_rdtr_permukiman;
   if (kdb === null || !zona) {
     return {
       jenis: "kdb",
@@ -256,9 +256,9 @@ export function hitungSkor(items: CheckItem[]): RiskScore {
   const ambil = (j: CheckItem["jenis"]) => items.find((i) => i.jenis === j)?.komponen ?? 0;
   const z = ambil("zona");
   const s = ambil("sempadan");
-  const l = ambil("lereng");
+  const p = ambil("pantai");
   const k = ambil("kdb");
-  return { total: bulat(BOBOT.z * z + BOBOT.s * s + BOBOT.l * l + BOBOT.k * k), z, s, l, k };
+  return { total: bulat(BOBOT.z * z + BOBOT.s * s + BOBOT.p * p + BOBOT.k * k), z, s, p, k };
 }
 
 export function tentukanStatus(adaAturanKeras: boolean, skor: number, pbgAktif: boolean): StatusKepatuhan {
@@ -267,13 +267,10 @@ export function tentukanStatus(adaAturanKeras: boolean, skor: number, pbgAktif: 
   return "patuh";
 }
 
-/**
- * Jalankan seluruh pemeriksaan. `lereng` di-resolve dulu oleh pemanggil (grid atau Open-Meteo)
- * supaya fungsi ini sinkron dan cepat (< 200 ms).
- */
-export function cekKepatuhan(input: CheckInput, data: EngineData, lereng: SlopeResult | null): CheckResult {
+/** Jalankan empat pemeriksaan. Sinkron dan murni, supaya hasil muncul cepat (< 2 detik) di browser. */
+export function cekKepatuhan(input: CheckInput, data: EngineData): CheckResult {
   const zona = cariZona(input, data);
-  const pemeriksaan = [cekZona(zona), cekSempadan(input, data), cekLereng(lereng), cekKDB(input, zona)];
+  const pemeriksaan = [cekZona(zona), cekSempadan(input, data), cekPantai(input, data), cekKDB(input, zona)];
   const skor = hitungSkor(pemeriksaan);
   const adaKeras = pemeriksaan.some((p) => p.aturan_keras);
   const pbgAktif = !!input.pbg?.status_aktif;
@@ -293,7 +290,11 @@ export function cekKepatuhan(input: CheckInput, data: EngineData, lereng: SlopeR
   // Keputusan Danar 13 Des: ketidaksesuaian izin vs lapangan tidak boleh tampil "Patuh"
   if (status === "patuh" && flags.includes("ketidaksesuaian_izin")) status = "perlu_verifikasi";
 
-  return { status, skor, pemeriksaan, flags, ...(selisih_kdb ? { selisih_kdb } : {}) };
+  // Hunian lama di bantaran/pesisir: status teknis sama, bahasanya pendampingan (PRD 6.3)
+  const rawan = pemeriksaan.some((p) => (p.jenis === "sempadan" || p.jenis === "pantai") && p.aturan_keras) || skor.z > 0;
+  const pendampingan = !!input.hunian_lama && rawan;
+
+  return { status, skor, pemeriksaan, flags, pendampingan, ...(selisih_kdb ? { selisih_kdb } : {}) };
 }
 
 /** Kalimat alasan izin janggal, selalu berbahasa "indikasi yang perlu diverifikasi instansi" */
@@ -302,10 +303,13 @@ export function alasanIzinJanggal(hasil: CheckResult): string[] {
   if (hasil.flags.includes("maladministrasi")) {
     for (const p of hasil.pemeriksaan.filter((x) => x.aturan_keras)) {
       const nilai = p.nilai !== null ? `${p.nilai}${p.satuan ?? ""}` : "";
+      const sawah = typeof p.nilai === "string" && p.dasar_hukum === DASAR.sawah_lindung;
       const teks: Record<CheckItem["jenis"], string> = {
-        zona: `PBG aktif, tetapi lokasi berada di zona lindung (${nilai})`,
+        zona: sawah
+          ? `PBG aktif, tetapi lokasi berada di sawah lindung (${nilai}). ${DASAR.izin_sawah_lindung.rujukan}`
+          : `PBG aktif, tetapi lokasi berada di zona perlindungan setempat (${nilai})`,
         sempadan: `PBG aktif, tetapi jarak efektif ke sungai ${nilai} kurang dari sempadan ${p.batas} m`,
-        lereng: `PBG aktif, tetapi kemiringan lereng ${nilai} (≥ ${p.batas}%)`,
+        pantai: `PBG aktif, tetapi jarak ke garis pantai ${nilai} kurang dari sempadan ${p.batas} m (indikasi kasar)`,
         kdb: `PBG aktif, tetapi KDB terukur ${nilai} melebihi batas zona ${p.batas}%`,
       };
       alasan.push(`${teks[p.jenis]}. Indikasi yang perlu diverifikasi instansi.`);
