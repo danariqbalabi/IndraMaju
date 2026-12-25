@@ -12,6 +12,9 @@ create table rate_hits (
 );
 create index rate_hits_kunci on rate_hits (kunci, aksi, created_at);
 alter table rate_hits enable row level security;  -- tanpa policy: hanya service role
+revoke all on rate_hits from anon, authenticated;
+grant select, insert, delete on rate_hits to service_role;
+grant usage, select on sequence rate_hits_id_seq to service_role;
 
 -- 2. Event + perubahan status atomik --------------------------------------------
 -- p_event: StatusEvent lengkap (seq, prev_hash, hash dihitung di server dengan JCS).

@@ -9,7 +9,7 @@ const sql = (f: string) => readFileSync(fileURLToPath(new URL(`../../../supabase
 
 // Supabase menyediakan peran dan skema storage; di PGlite kita buat tiruan minimalnya.
 const TIRUAN_SUPABASE = `
-  create role anon; create role authenticated; create role service_role;
+  create role anon; create role authenticated; create role service_role bypassrls;
   create schema storage;
   create table storage.buckets (id text primary key, name text, public boolean);
 `;
@@ -101,5 +101,34 @@ describe("skema dan data contoh di Postgres", () => {
     await db.query("update reports set foto_disetujui = true where kode_lacak = 'IM-UJI4-0004'");
     const s = await db.query<{ foto_url: string }>("select foto_url from reports_public where kode_lacak = 'IM-UJI4-0004'");
     expect(s.rows[0]!.foto_url).toBe("https://x/foto.jpeg");
+  });
+});
+
+describe("hak akses peran (proyek Supabase baru tidak memberi hak otomatis)", () => {
+  const sebagai = async (peran: string, q: string) => {
+    await db.exec(`set role ${peran}`);
+    try {
+      return await db.query<Record<string, unknown>>(q);
+    } finally {
+      await db.exec("reset role");
+    }
+  };
+
+  it("publik hanya membaca data publik", async () => {
+    for (const t of ["zoning_rules", "river_segments", "pbg_registry", "projects", "right_of_reply", "status_events", "checkpoints", "reports_public"])
+      for (const peran of ["anon", "authenticated"]) await expect(sebagai(peran, `select * from ${t} limit 1`), `${peran} ${t}`).resolves.toBeDefined();
+    await expect(sebagai("anon", "select * from reports")).rejects.toThrow(/permission denied/);
+    await expect(sebagai("anon", "select * from rate_hits")).rejects.toThrow(/permission denied/);
+    await expect(sebagai("anon", "delete from status_events")).rejects.toThrow(/permission denied/);
+    await expect(sebagai("anon", "select terapkan_event('{}'::jsonb)")).rejects.toThrow(/permission denied/);
+  });
+
+  it("server (service_role) bisa membaca dan menulis yang dipakai API", async () => {
+    expect((await sebagai("service_role", "select * from reports")).rows.length).toBeGreaterThan(0);
+    await sebagai("service_role", "insert into rate_hits (kunci, aksi) values ('k', 'lapor')");
+    const { rows } = await db.query<{ seq: number; hash: string }>("select seq, hash from status_events order by seq desc limit 1");
+    const ev = await buatEvent({ seq: Number(rows[0]!.seq), hash: rows[0]!.hash }, { entity_type: "project", entity_id: "proyek-b", from_status: "verifikasi_dinas", to_status: "klarifikasi", payload: {} });
+    await sebagai("service_role", `select terapkan_event('${JSON.stringify(ev)}'::jsonb, '{"status_kasus":"klarifikasi"}'::jsonb)`);
+    expect((await sebagai("service_role", "select status_kasus from projects where id = 'proyek-b'")).rows[0]!.status_kasus).toBe("klarifikasi");
   });
 });

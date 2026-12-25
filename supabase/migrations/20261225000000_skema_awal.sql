@@ -156,7 +156,20 @@ create policy "baca publik" on status_events for select using (true);
 create policy "baca publik" on checkpoints for select using (true);
 -- reports: tidak ada policy select; publik membaca lewat reports_public.
 
-grant select on reports_public to anon, authenticated;
+-- ---------------------------------------------------------------------------
+-- Hak akses tabel ditulis lengkap: proyek Supabase baru tidak lagi memberi hak otomatis
+-- (https://supabase.com/changelog/45329), jadi tanpa ini semua API gagal "permission denied".
+-- ---------------------------------------------------------------------------
+
+revoke all on zoning_rules, river_segments, pbg_registry, projects, reports, right_of_reply, status_events, checkpoints, reports_public
+  from anon, authenticated;
+grant usage on schema public to anon, authenticated, service_role;
+grant select, insert, update, delete
+  on zoning_rules, river_segments, pbg_registry, projects, reports, right_of_reply, status_events, checkpoints to service_role;
+grant select on reports_public to service_role;
+grant select
+  on zoning_rules, river_segments, pbg_registry, projects, right_of_reply, status_events, checkpoints, reports_public to anon, authenticated;
+-- reports sengaja tidak dibuka: memuat device_hash dan foto yang belum disetujui.
 
 -- ---------------------------------------------------------------------------
 -- Storage: foto bukti (sudah diburamkan, tanpa EXIF) dan dokumen hak jawab
