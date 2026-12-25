@@ -57,8 +57,10 @@ export interface RiverSegment {
   nama_sungai: string;
   bertanggul: boolean;
   kedalaman_m: number;
-  /** Jarak garis tengah ke tepi palung / tepi luar kaki tanggul (m), diisi manual */
+  /** Jarak garis tengah ke tepi palung / tepi luar kaki tanggul (m) */
   offset_m: number;
+  /** "osm" = median terukur dari poligon permukaan air OpenStreetMap, "asumsi" = nilai cadangan per jenis alur */
+  offset_sumber?: "osm" | "asumsi";
   /** Garis sempadan minimum hasil aturan (m) */
   gs_m: number;
 }

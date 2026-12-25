@@ -69,8 +69,8 @@ const tD = cari("R-3", [108.3150, -6.3330], 150);
 
 /**
  * E: rumah di bantaran dekat muara sungai, 40 m dari pantai dan jarak efektif 4 m dari sungai.
- * Telusuri ruas sungai yang ujungnya menyentuh garis pantai, geser tegak lurus 7 m dari garis tengah
- * (offset tepi palung 3 m, jadi jarak efektif 4 m), lalu pilih yang jaraknya ke pantai paling dekat 40 m.
+ * Telusuri ruas sungai yang ujungnya menyentuh garis pantai, geser tegak lurus dari garis tengah
+ * sejauh offset tepi palung + 4 m, lalu pilih yang jaraknya ke pantai paling dekat 40 m.
  */
 function titikE(): LngLat {
   let terbaik: { t: LngLat; selisih: number } | null = null;
@@ -78,14 +78,15 @@ function titikE(): LngLat {
     const c = f.geometry.coordinates;
     const ujung = [c[0]!, c[c.length - 1]!].map((u) => jarakPantaiTerdekat(u, data)!);
     if (Math.min(...ujung) > 50 || f.properties.nama_sungai !== "Kali Eretan") continue;
+    const dGaris = f.properties.offset_m + 4;
     for (let i = 0; i < c.length - 1; i++) {
       const arah = bearing(c[i]!, c[i + 1]!);
       const panjang = jarakTitik(c[i]!, c[i + 1]!);
       for (let m = 0; m < panjang; m += 5) {
         const dasar = geser(c[i]!, m, arah);
         for (const sisi of [90, -90]) {
-          const t = geser(dasar, 7, arah + sisi);
-          if (Math.abs(jarakKeGaris(t, f.geometry) - 7) > 0.8) continue;
+          const t = geser(dasar, dGaris, arah + sisi);
+          if (Math.abs(jarakKeGaris(t, f.geometry) - dGaris) > 0.8) continue;
           const sel = Math.abs((jarakPantaiTerdekat(t, data) ?? 1e9) - 40);
           if (!terbaik || sel < terbaik.selisih) terbaik = { t, selisih: sel };
         }

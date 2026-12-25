@@ -107,6 +107,30 @@ describe("lima kasus contoh (PRD bagian 7)", () => {
   });
 });
 
+describe("beberapa sungai dengan lebar berbeda", () => {
+  const ruas = (nama: string, x: number, offset_m: number, offset_sumber?: "osm" | "asumsi") => ({
+    type: "Feature" as const,
+    geometry: { type: "LineString" as const, coordinates: [geserTitik(ORIGIN, -500, x), geserTitik(ORIGIN, 500, x)] },
+    properties: { id: nama, nama_sungai: nama, bertanggul: false, kedalaman_m: 4, offset_m, ...(offset_sumber ? { offset_sumber } : {}) },
+  });
+  const data = { ...DATA_UJI, sungai: { type: "FeatureCollection" as const, features: [ruas("Kecil", 30, 2, "asumsi"), ruas("Lebar", -50, 40, "osm")] } } as typeof DATA_UJI;
+
+  it("sungai lebar yang garis tengahnya lebih jauh tetap terdeteksi", () => {
+    // 30 m dari garis tengah sungai kecil (jarak efektif 28 m, aman), 50 m dari sungai lebar (jarak efektif 10 m < 15 m)
+    const s = cekKepatuhan({ titik: ORIGIN, pbg: null }, data).pemeriksaan.find((p) => p.jenis === "sempadan")!;
+    expect(s.nilai).toBeCloseTo(10, 0);
+    expect(s.aturan_keras).toBe(true);
+    expect(s.penjelasan).toContain("Lebar");
+    expect(s.penjelasan).toContain("diukur dari poligon air");
+  });
+
+  it("offset asumsi disebut asumsi", () => {
+    const s = cekKepatuhan({ titik: geserTitik(ORIGIN, 0, 40), pbg: null }, data).pemeriksaan.find((p) => p.jenis === "sempadan")!;
+    expect(s.penjelasan).toContain("Kecil");
+    expect(s.penjelasan).toContain("(asumsi)");
+  });
+});
+
 describe("hasil garis pantai", () => {
   it("selalu berlabel indikasi kasar", () => {
     const r = cekKepatuhan({ titik: geserTitik(ORIGIN, 200, 600), pbg: null }, DATA_UJI);

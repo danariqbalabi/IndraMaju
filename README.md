@@ -91,7 +91,7 @@ Angka ada di [packages/engine/src/rules.ts](packages/engine/src/rules.ts), sumbe
 - **Di luar poligon zona**, layar menulis "belum terpetakan", bukan aman. KDB-nya dibandingkan dengan batas RTRW 60% sebagai indikasi kasar.
 - **Nilai bertanda "cek"** di layar belum dicocokkan dengan dokumen aslinya. Yang tersisa: tarif retribusi dan data simulator sawah.
 - **Garis pantai dari OpenStreetMap bukan garis pasang tertinggi.** Hasil sempadan pantai selalu berlabel indikasi kasar.
-- **Atribut sungai (kedalaman, tanggul) adalah asumsi simulasi** per jenis alur, karena OpenStreetMap tidak memuatnya.
+- **Kedalaman dan tanggul sungai adalah asumsi simulasi** per jenis alur, karena OpenStreetMap tidak memuatnya. Lebar sungai diukur dari poligon air OpenStreetMap bila ada (Cimanuk, Kali Eretan, dan lainnya); ruas tanpa poligon memakai asumsi yang disebut di hasil cek, jadi jaraknya bisa meleset di sungai yang lebar.
 - **Kecamatan:** OpenStreetMap hanya punya 5 dari 31 batas kecamatan Indramayu, jadi aplikasi memakai titik pusat kecamatan.
 - **Proyek, izin, dan laporan awal adalah rekaan**, koordinatnya digeser, tanpa nama pengembang atau warga.
 - **Tarif retribusi PBG tidak ditampilkan** sampai lampiran Perda 1/2025 terbaca; layar hanya menulis "Tarif resmi mengikuti Perda Kabupaten Indramayu".

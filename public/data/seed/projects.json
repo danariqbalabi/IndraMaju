@@ -192,8 +192,8 @@
     "nama_fiktif": "Proyek E: rumah di bantaran dan pesisir",
     "kecamatan": "Kandanghaur",
     "titik": [
-      108.088075,
-      -6.321555
+      108.088177,
+      -6.321615
     ],
     "tapak": null,
     "luas_lahan_m2": null,
@@ -202,7 +202,7 @@
     "status_kasus": "selesai",
     "flags": [],
     "skor": 71,
-    "jarak_pantai_m": 41,
+    "jarak_pantai_m": 40,
     "sla_deadline": null,
     "instansi": "DPUPR Kabupaten Indramayu",
     "hunian_lama": true

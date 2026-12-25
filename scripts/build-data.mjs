@@ -39,23 +39,52 @@ const bulat = (n) => Math.round(n * 1e5) / 1e5;
 const koord = (g, tol) => sederhana(g.map((p) => [p.lon, p.lat]), tol).map(([x, y]) => [bulat(x), bulat(y)]);
 
 // --- Sungai ------------------------------------------------------------------
-// OSM tidak memuat kedalaman, tanggul, atau jarak tepi palung. Nilai di bawah ADALAH ASUMSI SIMULASI
-// per jenis alur (sungai besar vs saluran), ditulis di docs/SUMBER-ATURAN.md. Ganti per ruas bila ada ukur lapangan.
+// OSM tidak memuat kedalaman dan tanggul. Nilai di bawah ADALAH ASUMSI SIMULASI per jenis alur
+// (sungai besar vs saluran), ditulis di docs/SUMBER-ATURAN.md. Ganti per ruas bila ada ukur lapangan.
+// offset_m (garis tengah ke tepi) DIUKUR dari poligon permukaan air OSM bila ada; angka di sini hanya cadangan.
 const ASUMSI = {
   river: { bertanggul: false, kedalaman_m: 4, offset_m: 3 }, // > 3-20 m → sempadan 15 m
   canal: { bertanggul: false, kedalaman_m: 2, offset_m: 2 }, // ≤ 3 m → sempadan 10 m
   stream: { bertanggul: false, kedalaman_m: 2, offset_m: 2 },
 };
+const titik = (g) => g.map((p) => [p.lon, p.lat]);
+const poligonAir = baca("air").elements.filter((e) => e.geometry?.length >= 4).map((e) => titik(e.geometry));
+function diDalam([x, y], cincin) {
+  let dalam = false;
+  for (let i = 0, j = cincin.length - 1; i < cincin.length; j = i++) {
+    const [ax, ay] = cincin[i], [bx, by] = cincin[j];
+    if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) dalam = !dalam;
+  }
+  return dalam;
+}
+/** Median jarak garis tengah ke tepi air, contoh tiap ±50 m. null bila poligon air menutup kurang dari seperempat ruas. */
+function ukurOffset(garis) {
+  let contoh = 0;
+  const jarak = [];
+  for (let i = 1; i < garis.length; i++) {
+    const [a, b] = [garis[i - 1], garis[i]];
+    const n = Math.max(1, Math.round(jarakSegmen(a, b, b) / 50));
+    for (let k = 0; k < n; k++) {
+      contoh++;
+      const p = [a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n];
+      const air = poligonAir.find((c) => diDalam(p, c));
+      if (air) jarak.push(Math.min(...air.slice(1).map((q, j) => jarakSegmen(p, air[j], q))));
+    }
+  }
+  if (jarak.length < 5 || jarak.length / contoh < 0.25) return null;
+  return Math.round(jarak.sort((x, y) => x - y)[Math.floor(jarak.length / 2)]);
+}
 const sungai = {
   type: "FeatureCollection",
   features: baca("sungai").elements
     .filter((e) => e.geometry?.length >= 2)
     .map((e) => {
       const a = ASUMSI[e.tags.waterway] ?? ASUMSI.river;
+      const terukur = ukurOffset(titik(e.geometry));
       return {
         type: "Feature",
         geometry: { type: "LineString", coordinates: koord(e.geometry, 4) },
-        properties: { id: `osm-${e.id}`, nama_sungai: e.tags.name, ...a },
+        properties: { id: `osm-${e.id}`, nama_sungai: e.tags.name, ...a, offset_m: terukur ?? a.offset_m, offset_sumber: terukur === null ? "asumsi" : "osm" },
       };
     }),
 };
@@ -93,4 +122,4 @@ tulis("area-demo.json", [
 ]);
 
 const total = sungai.features.reduce((a, f) => a + f.geometry.coordinates.length, 0);
-console.log(`sungai: ${sungai.features.length} ruas, ${total} titik; pantai: ${pantai.features.length} ruas; pusat kecamatan: ${pusat.length}`);
+console.log(`sungai: ${sungai.features.length} ruas (${sungai.features.filter((f) => f.properties.offset_sumber === "osm").length} offset terukur), ${total} titik; pantai: ${pantai.features.length} ruas; pusat kecamatan: ${pusat.length}`);
