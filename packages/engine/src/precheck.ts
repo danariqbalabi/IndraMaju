@@ -75,7 +75,7 @@ export function peringatanLokasi(titik: PreCheckInput["titik"], data: EngineData
       sawah_lindung: true,
       terpetakan: true,
       pesan:
-        "Lokasi ini berada di sawah lindung. Alih fungsi hanya boleh untuk kepentingan umum dengan syarat ketat, dan izin yang mengakibatkan alih fungsi batal demi hukum. Cek dulu sebelum mengurus dokumen apa pun.",
+        "Lokasi ini berada di sawah lindung. Alih fungsi hanya boleh untuk kepentingan umum atau proyek strategis nasional, dengan syarat ketat dan lahan pengganti. Izin yang mengakibatkan alih fungsi di luar itu batal demi hukum. Cek dulu sebelum mengurus dokumen apa pun.",
       dasar_hukum: DASAR.sawah_lindung,
     };
   }

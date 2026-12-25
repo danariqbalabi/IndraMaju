@@ -126,13 +126,13 @@ export function cekZona(zona: ZoningRule | null): CheckItem {
     penjelasan:
       `Titik berada di zona ${zona.kode_zona} (${NAMA_KATEGORI[zona.kategori]}). ` +
       (sawah
-        ? "Sawah lindung dilarang dibangun: alih fungsi hanya untuk kepentingan umum dengan syarat ketat (UU 41/2009 Pasal 44). Poligonnya simulasi karena data resmi belum terbuka."
+        ? "Lahan yang ditetapkan sebagai LP2B dilarang dialihfungsikan, kecuali untuk kepentingan umum atau proyek strategis nasional dengan syarat ketat dan lahan pengganti (UU 41/2009 Pasal 44). Poligonnya simulasi karena data resmi belum terbuka."
         : keras
-          ? "Pembangunan di zona perlindungan setempat merupakan indikasi ketidaksesuaian tata ruang."
+          ? "Bangunan di zona perlindungan setempat dibatasi ketat: gedung hunian hanya bersyarat, gudang tidak diizinkan, dan KDB paling tinggi 10%."
           : z > 0
             ? `Zona ini menambah skor risiko (z = ${z}).`
             : "Zona ini tidak menambah skor risiko."),
-    dasar_hukum: sawah ? DASAR.sawah_lindung : DASAR.zona,
+    dasar_hukum: sawah ? DASAR.sawah_lindung : keras ? DASAR.perlindungan_setempat : DASAR.zona,
     indikasi_kasar: false,
     dihitung: true,
   };

@@ -10,40 +10,45 @@ import type { DasarHukum, KategoriZona } from "../types";
 export const DASAR = {
   sawah_lindung: {
     rujukan:
-      "UU 41/2009 tentang Perlindungan Lahan Pertanian Pangan Berkelanjutan, Pasal 44: lahan yang sudah ditetapkan dilindungi dan dilarang dialihfungsikan; alih fungsi hanya untuk kepentingan umum dengan syarat ketat. Pasal 50: izin yang mengakibatkan alih fungsi batal demi hukum, kecuali untuk kepentingan umum",
-    status_verifikasi: "cek",
+      "UU 41/2009 Pasal 44 ayat (1)-(3): lahan yang sudah ditetapkan sebagai Lahan Pertanian Pangan Berkelanjutan (LP2B) dilarang dialihfungsikan, kecuali untuk kepentingan umum dengan kajian, rencana, pembebasan hak, dan lahan pengganti. Ayat (2) diubah UU 6/2023 Pasal 124 angka 1 (menambah Proyek Strategis Nasional) dan dimaknai Putusan MK 112/PUU-XXIII/2025: lahan pengganti yang setara tetap wajib. Pasal 50 ayat (1): izin yang mengakibatkan alih fungsi batal demi hukum, kecuali untuk kepentingan umum",
+    status_verifikasi: "terverifikasi",
   },
   izin_sawah_lindung: {
     rujukan: "UU 41/2009 Pasal 50 (izin alih fungsi LP2B batal demi hukum, kecuali kepentingan umum) dan Pasal 73 (pejabat penerbit izin dapat dipidana)",
-    status_verifikasi: "cek",
+    status_verifikasi: "terverifikasi",
   },
   zona: {
     rujukan:
-      "Perda Kabupaten Indramayu 9/2024 tentang RTRW 2024-2044 dan Perbup Indramayu 50/2023 tentang RDTR Kawasan Perkotaan Indramayu 2023-2043. Poligon sawah lindung dan zona digambar tim sebagai SIMULASI: poligon LP2B resmi belum ditemukan dalam versi terbuka",
-    status_verifikasi: "cek",
+      "Perda Kabupaten Indramayu 9/2024 tentang RTRW 2024-2044 dan Perbup Indramayu 50/2023 tentang RDTR Kawasan Perkotaan Indramayu 2023-2043, ketentuan kegiatan per zona di Lampiran V. Poligon sawah lindung dan zona digambar tim sebagai SIMULASI: poligon LP2B resmi belum ditemukan dalam versi terbuka",
+    status_verifikasi: "terverifikasi",
+  },
+  perlindungan_setempat: {
+    rujukan:
+      "Perbup Indramayu 50/2023 (RDTR Perkotaan Indramayu), Lampiran V: di zona PS, konstruksi gedung hunian hanya diizinkan bersyarat (kode B5, bukti kepemilikan tanah) dan pergudangan tidak diizinkan. Lampiran VI: KDB maksimum 10%",
+    status_verifikasi: "terverifikasi",
   },
   sempadan: {
     rujukan:
-      "Permen PUPR 28/PRT/M/2015 tentang Penetapan Garis Sempadan Sungai dan Danau (kriteria kawasan perkotaan). Kriteria perdesaan dan jarak khusus di lampiran RDTR belum dicocokkan",
+      "Permen PUPR 28/PRT/M/2015 tentang Penetapan Garis Sempadan Sungai dan Danau (kriteria kawasan perkotaan). RDTR (Perbup 50/2023 Lampiran IX) dan RTRW (Perda 9/2024 Pasal 159) tidak menetapkan jarak sendiri. Kriteria perdesaan belum dipakai",
     url: "https://peraturan.go.id/files/bn772-2015.pdf",
     status_verifikasi: "terverifikasi",
   },
   pantai: {
     rujukan:
-      "Perpres 51/2016 tentang Batas Sempadan Pantai: paling sedikit 100 m dari titik pasang tertinggi ke arah darat. Garis pantai dari OpenStreetMap bukan garis pasang tertinggi, jadi hasil selalu berupa indikasi kasar",
-    status_verifikasi: "cek",
+      "Perpres 51/2016 tentang Batas Sempadan Pantai, Pasal 1 angka 2: minimal 100 m dari titik pasang tertinggi ke arah darat. Garis pantai dari OpenStreetMap bukan garis pasang tertinggi, jadi hasil selalu berupa indikasi kasar",
+    status_verifikasi: "terverifikasi",
   },
   kdb_rdtr_permukiman: {
     rujukan: "Perbup Indramayu 50/2023 (RDTR Perkotaan Indramayu), Lampiran VI: KDB maksimum zona perumahan dan perdagangan jasa",
-    status_verifikasi: "cek",
+    status_verifikasi: "terverifikasi",
   },
   kdb_rdtr_lindung: {
-    rujukan: "Perbup Indramayu 50/2023 (RDTR Perkotaan Indramayu), Lampiran V: KDB maksimum zona pertanian tanaman pangan (P-1) dan perlindungan setempat (PS)",
-    status_verifikasi: "cek",
+    rujukan: "Perbup Indramayu 50/2023 (RDTR Perkotaan Indramayu), Lampiran VI: KDB maksimum zona tanaman pangan (P-1) 20% dan perlindungan setempat (PS) 10%. Kawasan tanaman pangan di luar RDTR juga 20% (Perda 9/2024 Pasal 147 ayat (2) huruf d)",
+    status_verifikasi: "terverifikasi",
   },
   kdb_rtrw: {
-    rujukan: "Perda Kabupaten Indramayu 9/2024 (RTRW 2024-2044): Pasal 152 (permukiman perdesaan) dan Pasal 150 (peruntukan industri), untuk lokasi di luar area RDTR",
-    status_verifikasi: "cek",
+    rujukan: "Perda Kabupaten Indramayu 9/2024 (RTRW 2024-2044): Pasal 152 ayat (3) huruf d (permukiman perdesaan) dan Pasal 150 huruf d (peruntukan industri), untuk lokasi di luar area RDTR",
+    status_verifikasi: "terverifikasi",
   },
   pbg: {
     rujukan:
@@ -149,12 +154,12 @@ export const ATURAN_KDB: readonly AturanKdb[] = [
   { kode_zona: "R-3", nama: "Perumahan kepadatan sedang", kategori: "permukiman", kdb_maks: 70, dasar_hukum: DASAR.kdb_rdtr_permukiman },
   { kode_zona: "R-4", nama: "Perumahan kepadatan rendah", kategori: "permukiman", kdb_maks: 70, dasar_hukum: DASAR.kdb_rdtr_permukiman },
   { kode_zona: "K-1", nama: "Perdagangan dan jasa skala kota", kategori: "perdagangan_jasa", kdb_maks: 90, dasar_hukum: DASAR.kdb_rdtr_permukiman },
-  { kode_zona: "K-2", nama: "Perdagangan dan jasa skala lingkungan", kategori: "perdagangan_jasa", kdb_maks: 90, dasar_hukum: DASAR.kdb_rdtr_permukiman },
-  { kode_zona: "P-1", nama: "Sawah lindung (tanaman pangan)", kategori: "sawah_lindung", kdb_maks: 20, dasar_hukum: DASAR.kdb_rdtr_lindung },
+  { kode_zona: "K-2", nama: "Perdagangan dan jasa skala WP", kategori: "perdagangan_jasa", kdb_maks: 90, dasar_hukum: DASAR.kdb_rdtr_permukiman },
+  { kode_zona: "P-1", nama: "Sawah lindung (tanaman pangan berstatus LP2B)", kategori: "sawah_lindung", kdb_maks: 20, dasar_hukum: DASAR.kdb_rdtr_lindung },
   { kode_zona: "PS", nama: "Perlindungan setempat", kategori: "perlindungan_setempat", kdb_maks: 10, dasar_hukum: DASAR.kdb_rdtr_lindung },
   { kode_zona: "RTRW-DESA", nama: "Permukiman perdesaan di luar RDTR", kategori: "permukiman", kdb_maks: 60, dasar_hukum: DASAR.kdb_rtrw },
   { kode_zona: "RTRW-IND", nama: "Peruntukan industri di luar RDTR", kategori: "industri", kdb_maks: 60, dasar_hukum: DASAR.kdb_rtrw },
-  // PRD tidak memuat KDB zona rawan banjir; angka ini contoh untuk demo kasus E dan diberi label.
+  // PRD maupun RDTR tidak memuat KDB khusus rawan banjir (Lampiran IX hanya menambah KDH 10%); angka ini contoh untuk demo kasus E dan diberi label.
   { kode_zona: "RB-1", nama: "Rawan banjir pesisir (simulasi)", kategori: "rawan_banjir", kdb_maks: 70, dasar_hukum: DASAR.zona, nilai_contoh: true },
 ];
 
