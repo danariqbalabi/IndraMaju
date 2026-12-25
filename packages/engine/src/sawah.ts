@@ -25,17 +25,18 @@ export const SAWAH = {
   label: "Perkiraan dari rata-rata kabupaten 2025",
 } as const;
 
+// "cek": sebagian berita dibaca lewat ringkasan pencarian, tautannya belum dibuka ulang (docs/SUMBER-ATURAN.md).
 const SUMBER_PRODUKSI: DasarHukum = {
   rujukan: "BPS lewat Jabar Ekspres, 27 Okt 2026: produksi padi Indramayu 2025 sebesar 1.583.262 ton GKG; Bisnis.com, 6 Mei 2026: luas baku sawah 124.517 ha",
-  status_verifikasi: "terverifikasi",
+  status_verifikasi: "cek",
 };
 const SUMBER_RASIO: DasarHukum = {
   rujukan: "BPS 2 Feb 2026 (produksi padi nasional 2025, 60,21 juta ton) dan ringkasan data BPS (produksi beras nasional 2025, 34,69 juta ton)",
-  status_verifikasi: "terverifikasi",
+  status_verifikasi: "cek",
 };
 const SUMBER_KONSUMSI: DasarHukum = {
   rujukan: "Kementerian Pertanian, Buletin Konsumsi Pangan 2025: konsumsi beras 92,4 kg per kapita per tahun (data 2024)",
-  status_verifikasi: "terverifikasi",
+  status_verifikasi: "cek",
 };
 
 /** Gabah per hektare per tahun (ton GKG) = produksi kabupaten / luas baku */

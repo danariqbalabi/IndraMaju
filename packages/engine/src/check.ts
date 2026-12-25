@@ -11,7 +11,7 @@ import type {
   ZoningRule,
 } from "../types";
 import { bulat, clamp01, jarakKeGaris, luasM2, titikDalamPoligon } from "./geo";
-import { AMBANG_SKOR, BOBOT, DASAR, FAKTOR_PITA_SEMPADAN, GS, PANTAI, SKOR_ZONA, TOLERANSI_KDB, ZONA_ATURAN_KERAS } from "./rules";
+import { AMBANG_SKOR, BBOX_INDRAMAYU, BOBOT, DASAR, FAKTOR_PITA_SEMPADAN, GS, KDB_LUAR_ZONA, PANTAI, SKOR_ZONA, TOLERANSI_KDB, ZONA_ATURAN_KERAS } from "./rules";
 
 // --- Sempadan --------------------------------------------------------------
 
@@ -106,7 +106,8 @@ export function cekZona(zona: ZoningRule | null): CheckItem {
       satuan: null,
       komponen: 0,
       aturan_keras: false,
-      penjelasan: "Titik berada di luar poligon zona yang tersedia di dataset simulasi.",
+      penjelasan:
+        "Titik berada di luar poligon zona simulasi, jadi status sawah lindungnya belum terpetakan. Ini bukan berarti lokasinya aman: tanyakan ke Dinas Pertanian atau DPUPR sebelum membangun.",
       dasar_hukum: DASAR.zona,
       indikasi_kasar: false,
       dihitung: false,
@@ -210,9 +211,36 @@ export function komponenKDB(kdb: number, batas: number): number {
   return Math.min(1, Math.max(0, kdb - batas) / batas);
 }
 
+/** Titik di dalam kotak Kabupaten Indramayu */
+export function diIndramayu([lng, lat]: CheckInput["titik"]): boolean {
+  const b = BBOX_INDRAMAYU;
+  return lng >= b.minLng && lng <= b.maxLng && lat >= b.minLat && lat <= b.maxLat;
+}
+
+/** Di luar poligon zona: bandingkan dengan batas RTRW 60% sebagai indikasi kasar, bukan aturan keras */
+function cekKDBLuarZona(kdb: number): CheckItem {
+  const { batas, dasar_hukum } = KDB_LUAR_ZONA;
+  return {
+    jenis: "kdb",
+    nilai: bulat(kdb),
+    batas,
+    satuan: "%",
+    komponen: bulat(komponenKDB(kdb, batas), 3),
+    aturan_keras: false,
+    penjelasan:
+      `KDB = ${bulat(kdb)}%. Zona titik ini belum terpetakan, jadi dibandingkan dengan batas RTRW di luar RDTR: ${batas}%. ` +
+      "Hasil ini indikasi kasar; batas sebenarnya mengikuti zona resminya." +
+      (kdb > batas ? " KDB melebihi batas pembanding." : " KDB dalam batas pembanding."),
+    dasar_hukum,
+    indikasi_kasar: true,
+    dihitung: true,
+  };
+}
+
 export function cekKDB(input: CheckInput, zona: ZoningRule | null): CheckItem {
   const kdb = hitungKDB(input);
-  const dasar = zona?.dasar_hukum ?? DASAR.kdb_rdtr_permukiman;
+  if (kdb !== null && !zona && diIndramayu(input.titik)) return cekKDBLuarZona(kdb);
+  const dasar = zona?.dasar_hukum ?? KDB_LUAR_ZONA.dasar_hukum;
   if (kdb === null || !zona) {
     return {
       jenis: "kdb",
@@ -224,7 +252,7 @@ export function cekKDB(input: CheckInput, zona: ZoningRule | null): CheckItem {
       penjelasan:
         kdb === null
           ? "Gambar poligon tapak dan isi luas lahan untuk menghitung KDB."
-          : "Batas KDB tidak diketahui karena titik di luar zona dataset.",
+          : "Batas KDB tidak diketahui karena titik di luar Kabupaten Indramayu.",
       dasar_hukum: dasar,
       indikasi_kasar: false,
       dihitung: false,

@@ -205,6 +205,8 @@ export type KelayakanAwal = "layak" | "perlu_kajian" | "berisiko_ditolak";
 export interface PeringatanLokasi {
   /** true bila titik di sawah lindung: tampilkan sebelum pengguna mengisi apa pun */
   sawah_lindung: boolean;
+  /** false bila titik di luar poligon zona: status sawah lindung tidak diketahui, jangan ditampilkan sebagai aman */
+  terpetakan: boolean;
   pesan: string;
   dasar_hukum: DasarHukum | null;
 }

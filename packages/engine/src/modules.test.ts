@@ -15,6 +15,14 @@ describe("pra-cek izin (F7)", () => {
     expect(peringatanLokasi(geserTitik(ORIGIN, 200, 600), DATA_UJI).sawah_lindung).toBe(false);
   });
 
+  it("di luar poligon zona: bukan 'layak' dan peringatannya 'belum terpetakan'", () => {
+    const titik = geserTitik(ORIGIN, -3000, 3000);
+    expect(peringatanLokasi(titik, DATA_UJI)).toMatchObject({ sawah_lindung: false, terpetakan: false });
+    const r = praCekPBG({ titik, fungsi: "hunian", luas_lahan_m2: 200, luas_lantai_dasar_m2: 150, jumlah_lantai: 1 }, DATA_UJI);
+    expect(r.kelayakan_awal).toBe("perlu_kajian");
+    expect(r.potensi_penolakan.some((p) => p.masalah.includes("indikasi kasar") && p.cara_perbaikan.includes("120 m²"))).toBe(true);
+  });
+
   it("rencana di sawah lindung dan KDB berlebih → berisiko ditolak dengan cara perbaikan", () => {
     const titik = geserTitik(ORIGIN, 500, 600);
     const r = praCekPBG({ titik, fungsi: "hunian", luas_lahan_m2: 200, luas_lantai_dasar_m2: 150, jumlah_lantai: 2 }, DATA_UJI);

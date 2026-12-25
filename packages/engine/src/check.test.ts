@@ -123,6 +123,21 @@ describe("hasil garis pantai", () => {
 });
 
 describe("batas", () => {
+  const luar = geserTitik(ORIGIN, -3000, 3000); // di Indramayu, di luar semua poligon zona
+
+  it("di luar poligon zona: KDB dibandingkan dengan RTRW 60% sebagai indikasi kasar, bukan aturan keras", () => {
+    const r = cekKepatuhan({ titik: luar, kdb_persen: 75, pbg: pbg("X", 75) }, DATA_UJI);
+    const k = r.pemeriksaan.find((p) => p.jenis === "kdb")!;
+    expect(k).toMatchObject({ nilai: 75, batas: 60, komponen: 0.25, aturan_keras: false, indikasi_kasar: true, dihitung: true });
+    expect(k.dasar_hukum.rujukan).toContain("Pasal 152");
+  });
+
+  it("di luar poligon zona: status sawah lindung disebut belum terpetakan, bukan aman", () => {
+    const z = cekKepatuhan({ titik: luar, pbg: null }, DATA_UJI).pemeriksaan.find((p) => p.jenis === "zona")!;
+    expect(z.dihitung).toBe(false);
+    expect(z.penjelasan).toContain("belum terpetakan");
+  });
+
   it("titik di luar data: tidak dihitung, tanpa izin → Perlu Verifikasi", () => {
     const kosong = { type: "FeatureCollection" as const, features: [] };
     const r = cekKepatuhan({ titik: [107.0, -6.9], pbg: null }, { zona: DATA_UJI.zona, sungai: kosong, pantai: kosong });

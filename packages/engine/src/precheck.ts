@@ -73,12 +73,22 @@ export function peringatanLokasi(titik: PreCheckInput["titik"], data: EngineData
   if (zona?.kategori === "sawah_lindung") {
     return {
       sawah_lindung: true,
+      terpetakan: true,
       pesan:
         "Lokasi ini berada di sawah lindung. Alih fungsi hanya boleh untuk kepentingan umum dengan syarat ketat, dan izin yang mengakibatkan alih fungsi batal demi hukum. Cek dulu sebelum mengurus dokumen apa pun.",
       dasar_hukum: DASAR.sawah_lindung,
     };
   }
-  return { sawah_lindung: false, pesan: "Lokasi ini tidak berada di sawah lindung pada dataset simulasi.", dasar_hukum: null };
+  if (!zona) {
+    return {
+      sawah_lindung: false,
+      terpetakan: false,
+      pesan:
+        "Status sawah lindung di lokasi ini belum terpetakan. Ini bukan berarti aman: tanyakan ke Dinas Pertanian Kabupaten Indramayu atau DPUPR sebelum mengurus dokumen.",
+      dasar_hukum: DASAR.sawah_lindung,
+    };
+  }
+  return { sawah_lindung: false, terpetakan: true, pesan: "Lokasi ini tidak berada di sawah lindung pada dataset simulasi.", dasar_hukum: null };
 }
 
 function potensiPenolakan(items: CheckItem[], input: PreCheckInput): PreCheckResult["potensi_penolakan"] {
@@ -125,10 +135,12 @@ function potensiPenolakan(items: CheckItem[], input: PreCheckInput): PreCheckRes
         });
       }
     }
-    if (it.jenis === "kdb" && it.aturan_keras && it.batas !== null) {
+    if (it.jenis === "kdb" && it.komponen > 0 && it.batas !== null) {
       const maks = bulat((it.batas / 100) * input.luas_lahan_m2);
       out.push({
-        masalah: `KDB rencana ${it.nilai}% melebihi batas zona ${it.batas}%.`,
+        masalah: it.aturan_keras
+          ? `KDB rencana ${it.nilai}% melebihi batas zona ${it.batas}%.`
+          : `KDB rencana ${it.nilai}% melebihi batas RTRW ${it.batas}% (indikasi kasar, zona belum terpetakan).`,
         cara_perbaikan: `Kurangi luas lantai dasar menjadi paling besar ${maks} m² (tambah lantai bila perlu ruang).`,
         dasar_hukum: it.dasar_hukum,
       });
@@ -142,7 +154,10 @@ export function praCekPBG(input: PreCheckInput, data: EngineData): PreCheckResul
   const kdb_rencana = (input.luas_lantai_dasar_m2 / input.luas_lahan_m2) * 100;
   const pemeriksaan = cekKepatuhan({ titik: input.titik, kdb_persen: kdb_rencana, pbg: null }, data);
   const adaKeras = pemeriksaan.pemeriksaan.some((p) => p.aturan_keras);
-  const kelayakan_awal: KelayakanAwal = adaKeras ? "berisiko_ditolak" : pemeriksaan.skor.total >= AMBANG_SKOR ? "perlu_kajian" : "layak";
+  const peringatan_lokasi = peringatanLokasi(input.titik, data);
+  // Zona yang belum terpetakan tidak boleh disebut layak: status sawah lindungnya tidak diketahui
+  const perluKajian = pemeriksaan.skor.total >= AMBANG_SKOR || !peringatan_lokasi.terpetakan;
+  const kelayakan_awal: KelayakanAwal = adaKeras ? "berisiko_ditolak" : perluKajian ? "perlu_kajian" : "layak";
 
   const checklist: PreCheckResult["checklist"] = [...CHECKLIST_UMUM, ...CHECKLIST_FUNGSI[input.fungsi]];
   const sempadan = pemeriksaan.pemeriksaan.find((p) => p.jenis === "sempadan");
@@ -156,7 +171,7 @@ export function praCekPBG(input: PreCheckInput, data: EngineData): PreCheckResul
 
   return {
     kelayakan_awal,
-    peringatan_lokasi: peringatanLokasi(input.titik, data),
+    peringatan_lokasi,
     pemeriksaan,
     kdb_rencana: bulat(kdb_rencana),
     potensi_penolakan: potensiPenolakan(pemeriksaan.pemeriksaan, input),

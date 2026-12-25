@@ -2,20 +2,25 @@
 // Jangan ubah angka di sini tanpa konfirmasi Danar. Nilai berstatus "cek" belum boleh tampil sebagai fakta.
 import type { DasarHukum, KategoriZona } from "../types";
 
+/**
+ * status_verifikasi "cek" = nilainya dari PRD tetapi belum dicocokkan dengan PDF asli peraturan (D9);
+ * layar menampilkan tanda [cek]. Setelah dicocokkan: ubah jadi "terverifikasi" di sini,
+ * jalankan `npm run data:build`, lalu perbarui docs/SUMBER-ATURAN.md.
+ */
 export const DASAR = {
   sawah_lindung: {
     rujukan:
       "UU 41/2009 tentang Perlindungan Lahan Pertanian Pangan Berkelanjutan, Pasal 44: lahan yang sudah ditetapkan dilindungi dan dilarang dialihfungsikan; alih fungsi hanya untuk kepentingan umum dengan syarat ketat. Pasal 50: izin yang mengakibatkan alih fungsi batal demi hukum, kecuali untuk kepentingan umum",
-    status_verifikasi: "terverifikasi",
+    status_verifikasi: "cek",
   },
   izin_sawah_lindung: {
     rujukan: "UU 41/2009 Pasal 50 (izin alih fungsi LP2B batal demi hukum, kecuali kepentingan umum) dan Pasal 73 (pejabat penerbit izin dapat dipidana)",
-    status_verifikasi: "terverifikasi",
+    status_verifikasi: "cek",
   },
   zona: {
     rujukan:
       "Perda Kabupaten Indramayu 9/2024 tentang RTRW 2024-2044 dan Perbup Indramayu 50/2023 tentang RDTR Kawasan Perkotaan Indramayu 2023-2043. Poligon sawah lindung dan zona digambar tim sebagai SIMULASI: poligon LP2B resmi belum ditemukan dalam versi terbuka",
-    status_verifikasi: "terverifikasi",
+    status_verifikasi: "cek",
   },
   sempadan: {
     rujukan:
@@ -26,19 +31,19 @@ export const DASAR = {
   pantai: {
     rujukan:
       "Perpres 51/2016 tentang Batas Sempadan Pantai: paling sedikit 100 m dari titik pasang tertinggi ke arah darat. Garis pantai dari OpenStreetMap bukan garis pasang tertinggi, jadi hasil selalu berupa indikasi kasar",
-    status_verifikasi: "terverifikasi",
+    status_verifikasi: "cek",
   },
   kdb_rdtr_permukiman: {
     rujukan: "Perbup Indramayu 50/2023 (RDTR Perkotaan Indramayu), Lampiran VI: KDB maksimum zona perumahan dan perdagangan jasa",
-    status_verifikasi: "terverifikasi",
+    status_verifikasi: "cek",
   },
   kdb_rdtr_lindung: {
     rujukan: "Perbup Indramayu 50/2023 (RDTR Perkotaan Indramayu), Lampiran V: KDB maksimum zona pertanian tanaman pangan (P-1) dan perlindungan setempat (PS)",
-    status_verifikasi: "terverifikasi",
+    status_verifikasi: "cek",
   },
   kdb_rtrw: {
     rujukan: "Perda Kabupaten Indramayu 9/2024 (RTRW 2024-2044): Pasal 152 (permukiman perdesaan) dan Pasal 150 (peruntukan industri), untuk lokasi di luar area RDTR",
-    status_verifikasi: "terverifikasi",
+    status_verifikasi: "cek",
   },
   pbg: {
     rujukan:
@@ -152,3 +157,9 @@ export const ATURAN_KDB: readonly AturanKdb[] = [
   // PRD tidak memuat KDB zona rawan banjir; angka ini contoh untuk demo kasus E dan diberi label.
   { kode_zona: "RB-1", nama: "Rawan banjir pesisir (simulasi)", kategori: "rawan_banjir", kdb_maks: 70, dasar_hukum: DASAR.zona, nilai_contoh: true },
 ];
+
+/**
+ * Batas pembanding untuk titik di luar poligon zona: KDB RTRW di luar RDTR (permukiman perdesaan dan industri sama-sama 60%).
+ * Zona sebenarnya di titik itu tidak diketahui, jadi hasilnya indikasi kasar dan bukan aturan keras.
+ */
+export const KDB_LUAR_ZONA = { batas: 60, dasar_hukum: DASAR.kdb_rtrw } as const;
