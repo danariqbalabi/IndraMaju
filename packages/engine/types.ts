@@ -497,3 +497,27 @@ export const LABEL_STATUS_KASUS: Record<StatusKasus, string> = {
   selesai: "Selesai",
   ditindaklanjuti: "Ditindaklanjuti",
 };
+
+// ---------------------------------------------------------------------------
+// Simulator sawah hilang (F3)
+// ---------------------------------------------------------------------------
+
+export interface SawahHilang {
+  /** Luas yang dipakai setelah dibatasi 0,1-50 ha */
+  luas_ha: number;
+  gabah_ton: number;
+  beras_ton: number;
+  /** Jumlah orang yang kehilangan beras setahun */
+  orang: number;
+  /** Selalu "Perkiraan dari rata-rata kabupaten 2025" */
+  label: string;
+}
+
+export interface LangkahSawah {
+  nama: string;
+  rumus: string;
+  hitung: string;
+  nilai: number;
+  satuan: string;
+  sumber: DasarHukum;
+}
