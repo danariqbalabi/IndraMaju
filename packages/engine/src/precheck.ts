@@ -95,13 +95,13 @@ function potensiPenolakan(items: CheckItem[], input: PreCheckInput): PreCheckRes
   const out: PreCheckResult["potensi_penolakan"] = [];
   for (const it of items) {
     if (!it.dihitung) continue;
-    if (it.jenis === "zona" && it.aturan_keras) {
+    if (it.jenis === "zona" && (it.aturan_keras || it.dasar_hukum === DASAR.perlindungan_setempat)) {
       const sawah = it.dasar_hukum === DASAR.sawah_lindung;
       out.push({
         masalah: sawah ? `Lokasi berada di sawah lindung (${it.nilai}).` : `Lokasi berada di zona perlindungan setempat (${it.nilai}).`,
         cara_perbaikan: sawah
           ? "Pilih lokasi di luar sawah lindung. Izin yang mengakibatkan alih fungsi sawah lindung batal demi hukum, kecuali untuk kepentingan umum."
-          : "Pilih lokasi di luar zona perlindungan setempat; konfirmasi KKPR akan menunjukkan pemanfaatan ruang yang diizinkan.",
+          : "Hunian hanya diizinkan dengan syarat bukti kepemilikan tanah, gudang tidak diizinkan, dan KDB paling tinggi 10%. Tanyakan ke DPUPR lewat konfirmasi KKPR, atau pilih lokasi lain.",
         dasar_hukum: it.dasar_hukum,
       });
     }
@@ -156,7 +156,8 @@ export function praCekPBG(input: PreCheckInput, data: EngineData): PreCheckResul
   const adaKeras = pemeriksaan.pemeriksaan.some((p) => p.aturan_keras);
   const peringatan_lokasi = peringatanLokasi(input.titik, data);
   // Zona yang belum terpetakan tidak boleh disebut layak: status sawah lindungnya tidak diketahui
-  const perluKajian = pemeriksaan.skor.total >= AMBANG_SKOR || !peringatan_lokasi.terpetakan;
+  const zonaBersyarat = pemeriksaan.pemeriksaan.some((p) => p.dasar_hukum === DASAR.perlindungan_setempat);
+  const perluKajian = pemeriksaan.skor.total >= AMBANG_SKOR || zonaBersyarat || !peringatan_lokasi.terpetakan;
   const kelayakan_awal: KelayakanAwal = adaKeras ? "berisiko_ditolak" : perluKajian ? "perlu_kajian" : "layak";
 
   const checklist: PreCheckResult["checklist"] = [...CHECKLIST_UMUM, ...CHECKLIST_FUNGSI[input.fungsi]];

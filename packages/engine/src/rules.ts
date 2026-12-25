@@ -110,7 +110,7 @@ export const PANTAI = {
   pita_m: 150,
 } as const;
 
-/** Skor zona z. Sawah lindung dan perlindungan setempat langsung 1 dan melanggar aturan keras. */
+/** Skor zona z. Sawah lindung dan perlindungan setempat langsung 1. */
 export const SKOR_ZONA: Record<KategoriZona, number> = {
   sawah_lindung: 1,
   perlindungan_setempat: 1,
@@ -121,7 +121,13 @@ export const SKOR_ZONA: Record<KategoriZona, number> = {
 };
 
 /** Kategori zona yang melanggar aturan keras bila dibangun */
-export const ZONA_ATURAN_KERAS: readonly KategoriZona[] = ["sawah_lindung", "perlindungan_setempat"];
+export const ZONA_ATURAN_KERAS: readonly KategoriZona[] = ["sawah_lindung"];
+
+/**
+ * Kategori zona yang paling baik berstatus Perlu Verifikasi, walaupun izinnya aktif dan skornya rendah.
+ * Zona PS mengizinkan hunian dengan syarat (Perbup 50/2023 Lampiran V kode B5), jadi bukan aturan keras.
+ */
+export const ZONA_PERLU_VERIFIKASI: readonly KategoriZona[] = ["perlindungan_setempat"];
 
 /** Toleransi selisih KDB izin vs terukur (poin persen) */
 export const TOLERANSI_KDB = 10;

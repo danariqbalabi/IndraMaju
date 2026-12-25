@@ -11,7 +11,7 @@ import type {
   ZoningRule,
 } from "../types";
 import { bulat, clamp01, jarakKeGaris, luasM2, titikDalamPoligon } from "./geo";
-import { AMBANG_SKOR, BBOX_INDRAMAYU, BOBOT, DASAR, FAKTOR_PITA_SEMPADAN, GS, KDB_LUAR_ZONA, PANTAI, SKOR_ZONA, TOLERANSI_KDB, ZONA_ATURAN_KERAS } from "./rules";
+import { AMBANG_SKOR, BBOX_INDRAMAYU, BOBOT, DASAR, FAKTOR_PITA_SEMPADAN, GS, KDB_LUAR_ZONA, PANTAI, SKOR_ZONA, TOLERANSI_KDB, ZONA_ATURAN_KERAS, ZONA_PERLU_VERIFIKASI } from "./rules";
 
 // --- Sempadan --------------------------------------------------------------
 
@@ -116,6 +116,7 @@ export function cekZona(zona: ZoningRule | null): CheckItem {
   const z = SKOR_ZONA[zona.kategori];
   const keras = ZONA_ATURAN_KERAS.includes(zona.kategori);
   const sawah = zona.kategori === "sawah_lindung";
+  const bersyarat = ZONA_PERLU_VERIFIKASI.includes(zona.kategori);
   return {
     jenis: "zona",
     nilai: zona.kode_zona,
@@ -127,12 +128,12 @@ export function cekZona(zona: ZoningRule | null): CheckItem {
       `Titik berada di zona ${zona.kode_zona} (${NAMA_KATEGORI[zona.kategori]}). ` +
       (sawah
         ? "Lahan yang ditetapkan sebagai LP2B dilarang dialihfungsikan, kecuali untuk kepentingan umum atau proyek strategis nasional dengan syarat ketat dan lahan pengganti (UU 41/2009 Pasal 44). Poligonnya simulasi karena data resmi belum terbuka."
-        : keras
-          ? "Bangunan di zona perlindungan setempat dibatasi ketat: gedung hunian hanya bersyarat, gudang tidak diizinkan, dan KDB paling tinggi 10%."
+        : bersyarat
+          ? "Bangunan di zona perlindungan setempat dibatasi ketat: gedung hunian hanya bersyarat, gudang tidak diizinkan, dan KDB paling tinggi 10%. Syaratnya perlu diverifikasi instansi."
           : z > 0
             ? `Zona ini menambah skor risiko (z = ${z}).`
             : "Zona ini tidak menambah skor risiko."),
-    dasar_hukum: sawah ? DASAR.sawah_lindung : keras ? DASAR.perlindungan_setempat : DASAR.zona,
+    dasar_hukum: sawah ? DASAR.sawah_lindung : bersyarat ? DASAR.perlindungan_setempat : DASAR.zona,
     indikasi_kasar: false,
     dihitung: true,
   };
@@ -317,6 +318,8 @@ export function cekKepatuhan(input: CheckInput, data: EngineData): CheckResult {
   }
   // Keputusan Danar 13 Des: ketidaksesuaian izin vs lapangan tidak boleh tampil "Patuh"
   if (status === "patuh" && flags.includes("ketidaksesuaian_izin")) status = "perlu_verifikasi";
+  // Zona bersyarat (PS): syaratnya tidak bisa dicek aplikasi, jadi tidak pernah langsung "Patuh"
+  if (status === "patuh" && zona && ZONA_PERLU_VERIFIKASI.includes(zona.kategori)) status = "perlu_verifikasi";
 
   // Hunian lama di bantaran/pesisir: status teknis sama, bahasanya pendampingan (PRD 6.3)
   const rawan = pemeriksaan.some((p) => (p.jenis === "sempadan" || p.jenis === "pantai") && p.aturan_keras) || skor.z > 0;
@@ -331,11 +334,8 @@ export function alasanIzinJanggal(hasil: CheckResult): string[] {
   if (hasil.flags.includes("maladministrasi")) {
     for (const p of hasil.pemeriksaan.filter((x) => x.aturan_keras)) {
       const nilai = p.nilai !== null ? `${p.nilai}${p.satuan ?? ""}` : "";
-      const sawah = typeof p.nilai === "string" && p.dasar_hukum === DASAR.sawah_lindung;
       const teks: Record<CheckItem["jenis"], string> = {
-        zona: sawah
-          ? `PBG aktif, tetapi lokasi berada di sawah lindung (${nilai}). ${DASAR.izin_sawah_lindung.rujukan}`
-          : `PBG aktif, tetapi lokasi berada di zona perlindungan setempat (${nilai})`,
+        zona: `PBG aktif, tetapi lokasi berada di sawah lindung (${nilai}). ${DASAR.izin_sawah_lindung.rujukan}`,
         sempadan: `PBG aktif, tetapi jarak efektif ke sungai ${nilai} kurang dari sempadan ${p.batas} m`,
         pantai: `PBG aktif, tetapi jarak ke garis pantai ${nilai} kurang dari sempadan ${p.batas} m (indikasi kasar)`,
         kdb: `PBG aktif, tetapi KDB terukur ${nilai} melebihi batas zona ${p.batas}%`,
