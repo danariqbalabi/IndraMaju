@@ -351,7 +351,7 @@ export function PanelProyek({
 
           <div className="flex flex-wrap gap-2">
             <Link href={`/simulator?proyek=${p.id}`} className={tautanSekunder}>
-              <Ikon nama="waves" ukuran={16} />
+              <Ikon nama="sawah" ukuran={16} />
               Simulasikan dampak
             </Link>
             <Link href={`/lapor?titik=${p.titik[0]},${p.titik[1]}`} className={tautanSekunder}>

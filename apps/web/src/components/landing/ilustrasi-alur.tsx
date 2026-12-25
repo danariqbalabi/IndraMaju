@@ -3,7 +3,7 @@ import { Ikon } from "../ikon";
 
 // Ilustrasi kecil per langkah roadmap di landing. CSS murni (keyframe alur-* di globals.css);
 // gaya dasar = keadaan akhir, jadi saat reduced motion ilustrasi tetap terbaca.
-// Angka diambil dari seed: Kasus A skor 67,5 di zona RB-1; Kasus C KDB izin 50% vs terukur 71,8%.
+// Angka diambil dari seed: Kasus A skor 50 di sawah lindung; Kasus C KDB izin 60% vs terukur 78%.
 
 const pusat: React.CSSProperties = { transformBox: "fill-box", transformOrigin: "center" };
 
@@ -40,7 +40,7 @@ export function VisualPeta() {
       >
         <span className="text-[11px] text-white/45">Kasus A · skor risiko</span>
         <span className="flex items-baseline gap-2">
-          <span className="tabular-nums text-[20px] leading-none font-medium text-white">67,5</span>
+          <span className="tabular-nums text-[20px] leading-none font-medium text-white">50</span>
           <span className="rounded-full bg-[var(--color-status-pelanggaran-bg)] px-2 py-0.5 text-[10px] whitespace-nowrap text-[var(--color-status-pelanggaran-fg)]">
             indikasi pelanggaran
           </span>
@@ -53,8 +53,8 @@ export function VisualPeta() {
 /** izin janggal: KDB di izin vs terukur tumbuh, lalu tanda ≠ meletup */
 export function VisualIzin() {
   const baris = [
-    { label: "KDB di izin", nilai: 50, warna: "#9daaae" },
-    { label: "KDB terukur", nilai: 71.8, warna: "var(--color-status-ketidaksesuaian-fg)" },
+    { label: "KDB di izin", nilai: 60, warna: "#9daaae" },
+    { label: "KDB terukur", nilai: 78, warna: "var(--color-status-ketidaksesuaian-fg)" },
   ];
   return (
     <span className="absolute inset-0 flex flex-col justify-center gap-4 px-5 pt-5">
@@ -78,14 +78,14 @@ export function VisualIzin() {
       >
         <Ikon nama="not-equal" ukuran={18} />
       </span>
-      <span className="text-[11px] text-white/40">selisih 21,8 poin, toleransi 10</span>
+      <span className="text-[11px] text-white/40">selisih 18 poin, toleransi 10</span>
     </span>
   );
 }
 
 /** pra-cek: dokumen tercentang satu per satu */
 export function VisualPraCek() {
-  const dok = ["Gambar arsitektur", "Rencana teknis struktur", "Dokumen lingkungan"];
+  const dok = ["Status sawah lindung", "Kesesuaian zona dan sempadan", "Gambar dan dokumen teknis"];
   return (
     <span className="absolute inset-0 flex flex-col justify-end gap-2.5 px-5 pt-10 pb-3.5">
       {dok.map((d, i) => (
@@ -100,44 +100,41 @@ export function VisualPraCek() {
         </span>
       ))}
       <span className="mt-1.5 flex items-center justify-between gap-3 rounded-[10px] border border-white/[0.06] bg-white/[0.03] px-3 py-1.5 text-[11px] text-white/45">
-        Retribusi resmi
-        <span className="text-white/75">rumus Perda 4/2025</span>
+        Tarif resmi
+        <span className="text-white/75">mengikuti Perda Indramayu</span>
       </span>
     </span>
   );
 }
 
-/** simulator: KDB digeser, batang debit naik melewati garis kapasitas 100% */
+/** simulator: luas digeser, petak sawah berganti jadi bangunan */
 export function VisualSimulator() {
-  const tinggi = [22, 30, 42, 58, 76, 94, 104, 98, 84, 66, 50, 38, 28, 22, 18];
-  const TINGGI_GRAFIK = 116;
-  const GARIS = 80; // px dari bawah = kapasitas 100%
+  const KOLOM = 12;
+  const BARIS = 4;
+  const hilang = 7; // kolom yang ikut berganti, dari kanan
   return (
     <span className="absolute inset-0 flex flex-col justify-end gap-3 px-5 pb-4">
-      <span className="relative flex items-end gap-[5px]" style={{ height: TINGGI_GRAFIK }}>
-        {tinggi.map((h, i) => (
-          <span
-            key={i}
-            className="flex-1 rounded-t-[4px]"
-            style={
-              {
-                "--h0": `${Math.round(h * 0.5)}px`,
-                "--h1": `${h}px`,
-                height: `${h}px`,
-                backgroundImage: `linear-gradient(to top, rgb(108 203 207 / 0.75) 0 ${GARIS}px, var(--color-status-pelanggaran-fg) ${GARIS}px)`,
-                backgroundSize: `100% ${TINGGI_GRAFIK}px`,
-                backgroundPosition: "bottom",
-                animation: `alur-debit 2.8s ease-in-out ${i * 0.04}s infinite alternate`,
-              } as React.CSSProperties
-            }
-          />
-        ))}
-        <span className="absolute inset-x-0 border-t border-dashed border-white/50" style={{ bottom: GARIS }}>
-          <span className="absolute -top-5 right-0 text-[10px] text-white/55">kapasitas saluran 100%</span>
-        </span>
+      <span className="flex items-baseline justify-between text-[11px] text-white/45">
+        1 ha sawah
+        <span className="text-white/80">beras setahun untuk ±79 orang</span>
+      </span>
+      <span className="grid gap-[5px]" style={{ gridTemplateColumns: `repeat(${KOLOM}, minmax(0, 1fr))` }}>
+        {Array.from({ length: KOLOM * BARIS }, (_, i) => {
+          const urut = (i % KOLOM) - (KOLOM - hilang);
+          return (
+            <span key={i} className="relative h-[17px] overflow-hidden rounded-[4px] bg-[#7fb685]/55">
+              {urut >= 0 && (
+                <span
+                  className="absolute inset-0 bg-[#4a3a36]"
+                  style={{ animation: `alur-petak 2.8s ease-in-out ${(hilang - 1 - urut) * 0.12}s infinite alternate` }}
+                />
+              )}
+            </span>
+          );
+        })}
       </span>
       <span className="flex items-center gap-3 text-[11px] text-white/45">
-        KDB
+        Luas dibangun
         <span className="relative h-1 flex-1 rounded-full bg-white/[0.1]">
           <span
             className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_0_4px_rgb(108_203_207/0.25)]"
@@ -161,7 +158,7 @@ export function VisualLapor() {
   return (
     <span className="absolute inset-0 flex flex-col justify-center gap-7 px-6 pt-4">
       <span className="flex items-center gap-2 self-start rounded-[10px] border border-white/[0.08] bg-white/[0.03] px-3 py-2 tabular-nums text-[15px] tracking-[0.06em] text-white">
-        SR-TEMB-2A7K
+        IM-A7K2-3B8M
         <span className="h-4 w-px bg-[#6ccbcf]" style={{ animation: "kedip 1s steps(1) infinite" }} />
       </span>
       <span className="relative mx-2">

@@ -13,7 +13,7 @@ function KartuCadangan() {
   return (
     <div className="absolute inset-x-4 top-1/2 mx-auto max-w-5xl -translate-y-1/2 overflow-hidden rounded-[22px] border border-white/10 bg-canvas shadow-[0_40px_80px_-30px_rgb(0_0_0/0.8)]">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={LAYAR.laptop} alt="Peta audit SEMARuANG menampilkan Proyek A" className="block w-full" />
+      <img src={LAYAR.laptop} alt="Peta audit IndraMaju menampilkan Proyek A" className="block w-full" />
     </div>
   );
 }

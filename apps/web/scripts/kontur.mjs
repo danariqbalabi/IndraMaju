@@ -41,7 +41,7 @@ function medan({ w, h, seed, skalaNoise, miring }) {
         amp *= 0.5;
         f *= 2;
       }
-      // kemiringan umum: makin ke kanan atas makin tinggi (kayak Semarang Atas)
+      // kemiringan umum: makin ke kanan atas makin tinggi
       z += miring * (i / w - j / h);
       v[j * w + i] = z;
     }

@@ -27,7 +27,7 @@ type ItemDock = {
 export const HALAMAN: ItemDock[] = [
   { href: "/peta", label: "Peta audit", ikon: "map-pin", warna: "from-[#4cc3b9] to-[#13696f]" },
   { href: "/pra-cek", label: "Pra-cek PBG", ikon: "calc", warna: "from-[#f2b552] to-[#b8700f]" },
-  { href: "/simulator", label: "Simulator banjir", ikon: "waves", warna: "from-[#62a8f2] to-[#2459bf]" },
+  { href: "/simulator", label: "Simulator sawah", ikon: "sawah", warna: "from-[#8fcf7a] to-[#2f7d3f]" },
   { href: "/lapor", label: "Lapor", ikon: "camera", warna: "from-[#f0a35e] to-[#b5621a]" },
   { href: "/lacak", label: "Lacak laporan", ikon: "hash", warna: "from-[#ad90f6] to-[#6342c9]" },
 ];

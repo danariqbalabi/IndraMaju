@@ -13,7 +13,7 @@ const ikon: NamaIkon[] = [
   "check-circle", "clock", "alert", "file-alert", "not-equal", "check", "search", "layers",
   "arrow-right", "arrow-left", "download", "upload", "shield-check", "chevron-down",
   "chevron-right", "camera", "map-pin", "user", "moon", "info", "hash", "x", "plus", "minus",
-  "copy", "commit", "printer", "filter", "menu", "satellite", "waves", "calc",
+  "copy", "commit", "printer", "filter", "menu", "satellite", "waves", "calc", "sawah",
 ];
 
 const status: NadaStatus[] = [

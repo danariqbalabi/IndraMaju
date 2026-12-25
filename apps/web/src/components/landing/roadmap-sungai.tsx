@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { Ikon, type NamaIkon } from "../ikon";
 import { VisualIzin, VisualLapor, VisualLog, VisualPeta, VisualPraCek, VisualSimulator } from "./ilustrasi-alur";
 
-// Roadmap demo berbentuk aliran sungai (mengingatkan Kali Babon di Kasus A).
+// Roadmap demo berbentuk aliran sungai yang bermuara ke laut, seperti Cimanuk.
 // Jalur sungai dihitung dari posisi tiap pelabuhan/stasiun (ResizeObserver), lalu "air" mengisi alur
 // mengikuti scroll, dengan kapal di ujung air. Ujung air sejajar ~60% tinggi layar, tetapi "ditarik"
 // ke tiap titik sandar sehingga kapal melambat dan berlabuh sejenak di setiap pelabuhan.
@@ -28,7 +28,7 @@ const STASIUN: DataStasiun[] = [
   {
     href: "/peta?proyek=a",
     judul: "Cek satu proyek",
-    isi: "Klik Proyek A di peta. Mesin aturan memeriksa zona, sempadan sungai, lereng, dan KDB, lalu menampilkan skor risiko beserta pasal dan cara menghitungnya.",
+    isi: "Klik Proyek A di peta. Mesin aturan memeriksa sawah lindung, sempadan sungai, sempadan pantai, dan KDB, lalu menampilkan skor risiko beserta pasal dan cara menghitungnya.",
     cta: "Buka Proyek A",
     ikon: "map-pin",
     tema: "Transparansi",
@@ -48,7 +48,7 @@ const STASIUN: DataStasiun[] = [
   {
     href: "/pra-cek",
     judul: "Pra-cek sebelum mengajukan",
-    isi: "Calon pemohon melihat syarat dokumen, tahapan, dan retribusi resmi beserta dasar hukumnya. Pungutan di luar itu bisa langsung dilaporkan.",
+    isi: "Mulai dari status sawahnya, lalu syarat dokumen dan tahapan beserta dasar hukumnya. Pungutan di luar ketentuan bisa langsung dilaporkan.",
     cta: "Coba pra-cek PBG",
     ikon: "calc",
     tema: "Efisiensi layanan",
@@ -58,9 +58,9 @@ const STASIUN: DataStasiun[] = [
   {
     href: "/simulator",
     judul: "Lihat dampaknya",
-    isi: "Simulator menghitung debit hujan rencana dari KDB proyek dan membandingkannya dengan kapasitas saluran hilir. Simulasi edukatif.",
-    cta: "Buka simulator banjir",
-    ikon: "waves",
+    isi: "Geser luas sawah yang dibangun, lalu lihat berapa ton beras hilang dan berapa orang yang biasa makan darinya. Simulasi edukatif.",
+    cta: "Buka simulator sawah",
+    ikon: "sawah",
     tema: "Bukti dampak",
     sdg: "SDG 16.7",
     Visual: VisualSimulator,
@@ -68,7 +68,7 @@ const STASIUN: DataStasiun[] = [
   {
     href: "/lapor",
     judul: "Lapor dan kawal",
-    isi: "Warga melapor tanpa login dan mendapat kode lacak. Dinas wajib memverifikasi dalam 5 hari kerja, dan pengembang bisa memberi hak jawab.",
+    isi: "Warga melapor tanpa login dan mendapat kode lacak. Dinas wajib memverifikasi dalam 5 hari kerja, dan pengembang atau pemilik rumah bisa memberi hak jawab.",
     cta: "Kirim laporan",
     ikon: "pena",
     tema: "Akuntabilitas",

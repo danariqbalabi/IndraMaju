@@ -29,8 +29,8 @@ const EKSTRA: HalamanPalet[] = [
 
 const KATA: Record<string, string> = {
   "/peta": "audit zona sawah lindung sempadan sungai pantai kdb",
-  "/pra-cek": "pbg izin retribusi bangun rumah",
-  "/simulator": "banjir debit hujan saluran kdb",
+  "/pra-cek": "pbg izin syarat bangun rumah sawah",
+  "/simulator": "sawah hilang beras gabah padi luas",
   "/izin-janggal": "pbg maladministrasi ketidaksesuaian",
   "/lacak": "kode laporan status",
   "/integritas": "log hash checkpoint verifikasi",

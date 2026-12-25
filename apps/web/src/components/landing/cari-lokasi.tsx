@@ -27,7 +27,7 @@ export function CariLokasi() {
       noValidate
     >
       <label htmlFor={id} className="sr-only">
-        Alamat atau nama kelurahan di Semarang
+        Alamat atau nama desa di Indramayu
       </label>
       <div
         className={`kaca flex items-center gap-3 rounded-full py-2 pr-2 pl-5 transition-[border-color] duration-fast ease-out focus-within:border-accent/60 ${
@@ -42,7 +42,7 @@ export function CariLokasi() {
             setQ(e.target.value);
             if (galat) setGalat(false);
           }}
-          placeholder="Alamat atau kelurahan"
+          placeholder="Alamat atau nama desa"
           autoComplete="street-address"
           aria-invalid={galat || undefined}
           aria-describedby={galat ? `${id}-galat` : undefined}
@@ -55,7 +55,7 @@ export function CariLokasi() {
       </div>
       {galat && (
         <p id={`${id}-galat`} role="alert" className="mt-2 pl-5 text-body-s text-[var(--color-status-pelanggaran-fg)]">
-          Isi alamat atau nama kelurahan dulu.
+          Isi alamat atau nama desa dulu.
         </p>
       )}
     </form>

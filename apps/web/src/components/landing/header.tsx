@@ -11,9 +11,9 @@ import { PilihPeran } from "../navigasi";
 import { PilButton } from "../ui/liquid-glass-button";
 
 const KETERANGAN: Record<string, string> = {
-  "/peta": "Zona, sempadan, lereng, KDB per titik",
-  "/pra-cek": "Syarat, tahapan, retribusi resmi",
-  "/simulator": "Debit hujan vs kapasitas saluran",
+  "/peta": "Sawah lindung, sempadan, KDB per titik",
+  "/pra-cek": "Status sawah, syarat, tahapan",
+  "/simulator": "Luas sawah jadi beras dan orang",
   "/izin-janggal": "PBG yang bertentangan dengan aturan",
   "/lacak": "Pantau laporan dengan kode",
   "/integritas": "Verifikasi rantai hash di browser",
@@ -54,7 +54,7 @@ export function HeaderLanding() {
           menyusut ? "max-w-[1120px] border-white/[0.1] bg-[#0d181b]/65" : "max-w-[1280px] border-white/[0.07] bg-[#0d181b]/25",
         )}
       >
-        <Link href="/" aria-label="SEMARuANG, ke beranda" className="flex items-center gap-2 rounded sm:gap-3">
+        <Link href="/" aria-label="IndraMaju, ke beranda" className="flex items-center gap-2 rounded sm:gap-3">
           <Logo tinggi={42} prioritas />
           <span
             className={cn(

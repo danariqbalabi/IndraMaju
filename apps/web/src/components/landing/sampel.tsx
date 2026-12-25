@@ -3,11 +3,11 @@ import { StatusBadge, StatusPin, labelStatus, type NadaStatus } from "../status"
 
 // Lima kasus sampel fiktif (PRD, tabel seed). Detail lengkap muncul saat hover/fokus.
 export const SAMPEL: { kode: string; nama: string; pendek: string; kecamatan: string; status: NadaStatus }[] = [
-  { kode: "A", pendek: "Hulu Babon", nama: "Klaster hunian hulu Babon", kecamatan: "Tembalang", status: "indikasi_pelanggaran" },
-  { kode: "B", pendek: "Ruko lereng", nama: "Ruko lereng timur", kecamatan: "Banyumanik", status: "indikasi_maladministrasi" },
-  { kode: "C", pendek: "Kos 4 lantai", nama: "Hunian kos 4 lantai", kecamatan: "Tembalang", status: "perlu_verifikasi" },
-  { kode: "D", pendek: "Komersial", nama: "Kawasan komersial", kecamatan: "Banyumanik", status: "patuh" },
-  { kode: "E", pendek: "Normalisasi saluran", nama: "Normalisasi saluran dan RTH", kecamatan: "Pedurungan", status: "selesai" },
+  { kode: "A", pendek: "Klaster di sawah", nama: "Klaster rumah di atas sawah lindung", kecamatan: "Juntinyuat", status: "indikasi_pelanggaran" },
+  { kode: "B", pendek: "Gudang berizin", nama: "Gudang berizin di sawah lindung", kecamatan: "Juntinyuat", status: "indikasi_maladministrasi" },
+  { kode: "C", pendek: "Ruko perkotaan", nama: "Ruko di perkotaan", kecamatan: "Indramayu", status: "perlu_verifikasi" },
+  { kode: "D", pendek: "Rumah tinggal", nama: "Rumah tinggal berizin", kecamatan: "Sindang", status: "patuh" },
+  { kode: "E", pendek: "Rumah pesisir", nama: "Rumah di bantaran dan pesisir", kecamatan: "Kandanghaur", status: "selesai" },
 ];
 
 /** Kasus contoh selain A (A sudah jadi tombol utama di hero), lengkap dengan nama pendeknya */

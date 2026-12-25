@@ -20,7 +20,7 @@ export function TombolEkspor({ jenis, label = "Unduh CSV", className }: { jenis:
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `semaruang-${jenis}.csv`;
+      a.download = `indramaju-${jenis}.csv`;
       a.click();
       URL.revokeObjectURL(url);
       setStatus("diam");

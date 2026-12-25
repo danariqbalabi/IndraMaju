@@ -7,47 +7,50 @@ import { Ikon, type NamaIkon } from "../ikon";
 import { JudulTerungkap } from "./judul-terungkap";
 import { SaatTerlihat } from "./saat-terlihat";
 
-// "Kenapa" sebelum "bagaimana": bukti dampak (banjir Meteseh) + dua masalah tata kelola.
-// Fakta dan tautan berita sama dengan docs/PRD.md bagian "Masalah dan bukti".
-// Interaksi: kartu banjir berisi "air" yang naik saat sebuah kejadian disorot (tinggi relatif,
+// "Kenapa" sebelum "bagaimana": rob berulang di pesisir, sawah yang terancam, izin yang sulit diperiksa.
+// Angka dan kejadian mengikuti docs/PRD-IndraMaju.pdf bagian 2.
+// Interaksi: kartu rob berisi "air" yang naik saat sebuah kejadian disorot (tinggi relatif,
 // ilustratif); dua kartu masalah miring mengikuti kursor dan punya ilustrasi kecil yang bergerak.
 
-const BANJIR = [
+const ROB: { tanggal: string; isi: string; sumber: string; url?: string; label: string; level: number }[] = [
   {
-    tanggal: "6 Jan 2023",
-    isi: "Tanggul Sungai Babon jebol, banjir ±2,5 m, dua orang meninggal.",
-    sumber: "https://www.detik.com/jateng/berita/d-6503824/petaka-tanggul-jebol-picu-banjir-tewaskan-2-warga-tembalang-semarang",
-    label: "banjir ±2,5 m",
+    tanggal: "13 Des 2024",
+    isi: "4.354 KK terdampak di Kandanghaur dan Cantigi.",
+    sumber: "Metro TV",
+    url: "https://www.metrotvnews.com/read/NLMC2a0L-ribuan-warga-kabupaten-indramayu-terdampak-banjir-rob",
+    label: "genangan sampai 1,1 m",
     level: 0.62,
   },
   {
-    tanggal: "11 Des 2024",
-    isi: "Tanggul Kali Tunggu jebol ±20 m, air masuk perumahan.",
-    sumber: "https://www.detik.com/jateng/berita/d-7682476/banjir-setinggi-dada-di-meteseh-semarang-gegara-tanggul-sungai-jebol",
-    label: "setinggi dada",
+    tanggal: "Des 2025",
+    isi: "1.512 rumah di pesisir tergenang.",
+    sumber: "IDX Channel",
+    url: "https://www.idxchannel.com/news/banjir-rob-terjang-indramayu-1512-rumah-terendam-air/all",
+    label: "1.512 rumah tergenang",
     level: 0.44,
   },
   {
-    tanggal: "14 Des 2025",
-    isi: "Limpasan Kali Babon kembali masuk Perumahan Dinar Indah.",
-    sumber: "https://www.detik.com/jateng/berita/d-8259277/hujan-deras-di-semarang-perumahan-dinar-indah-kebanjiran-lagi",
-    label: "limpasan masuk rumah",
+    tanggal: "25 Nov 2026",
+    isi: "Eretan Kulon, Eretan Wetan, dan Kertawinangun terendam lagi.",
+    sumber: "Media Kompeten, 1 Des 2026",
+    label: "tiga desa terendam",
     level: 0.32,
   },
 ];
 
-const MASALAH: { ikon: NamaIkon; judul: string; isi: string; Visual: () => React.ReactNode }[] = [
+const MASALAH: { ikon: NamaIkon; judul: string; isi: string; sumber?: { teks: string; url: string }; Visual: () => React.ReactNode }[] = [
   {
-    ikon: "file-alert",
-    judul: "Izin sulit diuji publik",
-    isi: "Warga tidak bisa mengecek apakah PBG terbit di zona dan sempadan yang benar. Di celah inilah maladministrasi dan suap bisa terjadi.",
-    Visual: VisualIzinBuram,
+    ikon: "layers",
+    judul: "Sawah pelan-pelan jadi bangunan",
+    isi: "Model peneliti memprediksi 1.602,73 ha sawah Indramayu hilang pada 2020–2030. Satu hektare setara beras setahun untuk sekitar 79 orang.",
+    sumber: { teks: "BRIN, BIG, dan UI, 2025", url: "https://mdpi.com/2673-7086/5/3/31" },
+    Visual: VisualSawahHilang,
   },
   {
-    ikon: "hash",
-    judul: "Biaya kabur, laporan tanpa jejak",
-    isi: "Pemohon yang tidak tahu retribusi resmi rentan dimintai pungutan. Laporan warga dan respons instansi jarang tercatat terbuka.",
-    Visual: VisualBiayaKabur,
+    ikon: "file-alert",
+    judul: "Izin sulit diperiksa warga",
+    isi: "Warga sulit mengecek apakah sebuah izin terbit di zona dan sempadan yang benar, dan tindak lanjut laporannya jarang tercatat terbuka.",
+    Visual: VisualIzinBuram,
   },
 ];
 
@@ -61,14 +64,14 @@ export function Masalah() {
             id="judul-masalah"
             className="text-[34px] leading-[1.08] font-medium tracking-[-0.03em] text-balance md:text-[46px]"
             bagian={[
-              { teks: "Izin bangunan yang tidak bisa diperiksa,", warna: "#ffffff" },
-              { teks: "dampaknya ditanggung warga.", warna: "var(--color-status-pelanggaran-fg)" },
+              { teks: "Sawahnya terancam hilang,", warna: "#ffffff" },
+              { teks: "pesisirnya berulang kali terendam.", warna: "var(--color-status-pelanggaran-fg)" },
             ]}
           />
         </div>
 
         <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-          <KartuBanjir />
+          <KartuRob />
           <div className="flex flex-col gap-4">
             {MASALAH.map((m, i) => (
               <KartuMasalah key={m.judul} {...m} tunda={200 + i * 120} />
@@ -80,8 +83,8 @@ export function Masalah() {
           className="-mt-4 flex flex-wrap items-center justify-center gap-2 text-[13px] text-white/45"
           style={{ animation: "naik 800ms var(--ease-out) 400ms both" }}
         >
-          SEMARuANG menjawab
-          {["SDG 16.5 antikorupsi", "SDG 16.6 lembaga akuntabel", "SDG 16.7 keputusan partisipatif"].map((s) => (
+          IndraMaju mendukung
+          {["SDG 2 ketahanan pangan", "SDG 11 permukiman berkelanjutan", "SDG 16 lembaga akuntabel"].map((s) => (
             <span
               key={s}
               className="rounded-full border border-white/10 px-2.5 py-0.5 text-white/70 transition-[border-color,color,background-color] duration-300 hover:border-[#6ccbcf]/50 hover:bg-[#6ccbcf]/10 hover:text-white"
@@ -95,7 +98,7 @@ export function Masalah() {
   );
 }
 
-/* ---------- kartu banjir ---------- */
+/* ---------- kartu rob ---------- */
 
 /** gelombang sinus periodik selebar 1200 (periode 150), jadi strip 200% bisa digeser -50% tanpa sambungan */
 function jalurGelombang(amp: number, fase: number) {
@@ -106,7 +109,7 @@ function jalurGelombang(amp: number, fase: number) {
 const GELOMBANG_BELAKANG = jalurGelombang(4, 1.2);
 const GELOMBANG_DEPAN = jalurGelombang(5, 0);
 
-function KartuBanjir() {
+function KartuRob() {
   const ref = useRef<HTMLElement>(null);
   const angka = useRef<HTMLSpanElement>(null);
   const terlihat = useInView(ref, { once: true, amount: 0.35 });
@@ -114,7 +117,7 @@ function KartuBanjir() {
   const [aktif, setAktif] = useState<number | null>(null);
   const [hover, setHover] = useState(false);
 
-  // 3× dihitung naik saat kartu masuk layar
+  // angka 3 dihitung naik saat kartu masuk layar
   useEffect(() => {
     if (!terlihat || !angka.current) return;
     if (kurangiGerak) {
@@ -131,8 +134,8 @@ function KartuBanjir() {
     return () => a.stop();
   }, [terlihat, kurangiGerak]);
 
-  const level = !terlihat ? 0 : aktif !== null ? BANJIR[aktif]!.level : hover ? 0.2 : 0.14;
-  const label = aktif !== null ? BANJIR[aktif]!.label : null;
+  const level = !terlihat ? 0 : aktif !== null ? ROB[aktif]!.level : hover ? 0.2 : 0.14;
+  const label = aktif !== null ? ROB[aktif]!.label : null;
 
   return (
     <article
@@ -179,17 +182,17 @@ function KartuBanjir() {
 
       <div className="relative flex items-end gap-4">
         <span className="text-[88px] leading-[0.8] font-medium tracking-[-0.06em] text-[var(--color-status-pelanggaran-fg)] tabular-nums">
-          <span ref={angka}>0</span>×
+          <span ref={angka}>0</span>
         </span>
         <span className="pb-1 text-[17px] leading-snug text-white/75">
-          banjir dalam tiga tahun
-          <span className="block text-white/45">Meteseh, Tembalang, di hilir Sungai Babon</span>
+          tahun berturut-turut diterjang rob
+          <span className="block text-white/45">Pesisir Kandanghaur dan sekitarnya</span>
         </span>
       </div>
 
       <div className="relative flex flex-col gap-3 border-t border-white/[0.07] pt-7">
         <ol className="relative flex flex-col">
-          {BANJIR.map((b, i) => {
+          {ROB.map((b, i) => {
             const nyala = aktif === i;
             return (
               <li
@@ -215,7 +218,7 @@ function KartuBanjir() {
                       />
                     )}
                   </span>
-                  {i < BANJIR.length - 1 && (
+                  {i < ROB.length - 1 && (
                     <span
                       className="w-px flex-1 origin-top bg-white/10"
                       style={{ animation: `tumbuh-y 700ms var(--ease-out) ${500 + i * 140}ms both` }}
@@ -230,30 +233,25 @@ function KartuBanjir() {
                 >
                   <span className="mr-2 tabular-nums text-white">{b.tanggal}</span>
                   {b.isi}{" "}
-                  <a
-                    href={b.sumber}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="whitespace-nowrap text-white/40 underline-offset-2 hover:text-white/80 hover:underline"
-                  >
-                    sumber
-                  </a>
+                  {b.url ? (
+                    <a
+                      href={b.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="whitespace-nowrap text-white/40 underline-offset-2 hover:text-white/80 hover:underline"
+                    >
+                      {b.sumber}
+                    </a>
+                  ) : (
+                    <span className="whitespace-nowrap text-white/40">{b.sumber}</span>
+                  )}
                 </p>
               </li>
             );
           })}
         </ol>
         <p className="relative text-[14px] text-white/45">
-          Pemkot kini menyiapkan{" "}
-          <a
-            href="https://jateng.antaranews.com/berita/528153/relokasi-warga-dinar-indah-tidak-lagi-ke-rumah-susun"
-            target="_blank"
-            rel="noreferrer"
-            className="text-white/65 underline underline-offset-2 hover:text-white"
-          >
-            relokasi warga Dinar Indah
-          </a>
-          .
+          Karena itu rumah lama di bantaran dan pesisir ditulis perlu pendampingan, bukan dituduh melanggar.
         </p>
       </div>
     </article>
@@ -262,7 +260,7 @@ function KartuBanjir() {
 
 /* ---------- kartu masalah ---------- */
 
-function KartuMasalah({ ikon, judul, isi, Visual, tunda }: (typeof MASALAH)[number] & { tunda: number }) {
+function KartuMasalah({ ikon, judul, isi, sumber, Visual, tunda }: (typeof MASALAH)[number] & { tunda: number }) {
   const ref = useRef<HTMLElement>(null);
 
   function gerak(e: React.PointerEvent) {
@@ -301,7 +299,22 @@ function KartuMasalah({ ikon, judul, isi, Visual, tunda }: (typeof MASALAH)[numb
           </span>
         </div>
         <h3 className="relative text-[20px] leading-tight font-medium text-white">{judul}</h3>
-        <p className="relative text-[15px] leading-relaxed text-white/55">{isi}</p>
+        <p className="relative text-[15px] leading-relaxed text-white/55">
+          {isi}
+          {sumber && (
+            <>
+              {" "}
+              <a
+                href={sumber.url}
+                target="_blank"
+                rel="noreferrer"
+                className="whitespace-nowrap text-white/40 underline-offset-2 hover:text-white/80 hover:underline"
+              >
+                {sumber.teks}
+              </a>
+            </>
+          )}
+        </p>
       </article>
     </div>
   );
@@ -330,36 +343,24 @@ function VisualIzinBuram() {
   );
 }
 
-/** biaya kabur: nominal retribusi yang terus berubah, lalu jejak laporan yang memudar satu per satu */
-function VisualBiayaKabur() {
-  const kurangiGerak = useReducedMotion() ?? false;
-  const ref = useRef<HTMLSpanElement>(null);
-  const terlihat = useInView(ref, { amount: 0.5 });
-  const [nominal, setNominal] = useState("???.???");
-
-  useEffect(() => {
-    if (kurangiGerak || !terlihat) return;
-    const acak = () => {
-      const n = 100 + Math.floor(Math.random() * 900);
-      const m = Math.floor(Math.random() * 1000);
-      return `${n}.${String(m).padStart(3, "0")}`;
-    };
-    const id = window.setInterval(() => setNominal(acak()), 140);
-    return () => window.clearInterval(id);
-  }, [kurangiGerak, terlihat]);
-
+/** petak sawah yang satu per satu berubah jadi bangunan */
+function VisualSawahHilang() {
+  const berubah = [2, 6, 9, 13];
   return (
-    <span ref={ref} className="absolute inset-0">
-      <span className="absolute top-1 right-3 flex w-[118px] flex-col gap-1 rounded-[8px] border border-dashed border-white/15 bg-[#0d181b] px-2.5 py-2">
-        <span className="text-[9px] tracking-[0.06em] text-white/40 uppercase">Retribusi</span>
-        <span className="tabular-nums text-[13px] leading-none font-medium text-[#ebc064]">Rp {nominal}</span>
-      </span>
-      {/* jejak laporan yang hilang */}
-      <span className="absolute right-3 bottom-0 flex w-[118px] items-center justify-between px-1">
-        {[0, 1, 2, 3, 4].map((i) => (
-          <span key={i} className="jejak-hilang size-1.5 rounded-full bg-[#6ccbcf]" style={{ animationDelay: `${i * 260}ms` }} />
-        ))}
-      </span>
+    <span className="absolute top-1 right-3 grid grid-cols-5 gap-1.5">
+      {Array.from({ length: 15 }, (_, i) => {
+        const urut = berubah.indexOf(i);
+        return (
+          <span key={i} className="relative size-5 rounded-[4px] border border-[#7fb685]/40 bg-[#7fb685]/20">
+            {urut >= 0 && (
+              <span
+                className="jejak-hilang absolute inset-0 rounded-[3px] bg-[var(--color-status-pelanggaran-fg)]"
+                style={{ animationDelay: `${urut * 420}ms` }}
+              />
+            )}
+          </span>
+        );
+      })}
     </span>
   );
 }

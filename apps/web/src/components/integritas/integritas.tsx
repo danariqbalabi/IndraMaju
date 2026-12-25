@@ -50,7 +50,7 @@ function unduhCsv(events: StatusEvent[]) {
   const url = URL.createObjectURL(new Blob([isi], { type: "text/csv;charset=utf-8" }));
   const a = document.createElement("a");
   a.href = url;
-  a.download = "semaruang-log-audit.csv";
+  a.download = "indramaju-log-audit.csv";
   a.click();
   URL.revokeObjectURL(url);
 }

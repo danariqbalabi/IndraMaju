@@ -6,7 +6,7 @@ import { useEffect, useRef } from "react";
 // jadi bukitnya pelan "bernapas"), lalu garis ketinggian ditarik dengan marching squares.
 // Kursor mengangkat tanah di bawahnya (muncul lingkaran kontur yang mengikuti), klik mengirim riak.
 // Setiap garis ke-5 lebih tebal seperti garis indeks di peta topografi.
-// Dibuat sendiri untuk SEMARuANG (canvas 2D murni, tanpa pustaka).
+// Untuk hero beranda (canvas 2D murni, tanpa pustaka).
 
 /* ---------- noise Perlin 3D (Ken Perlin, versi "improved") ---------- */
 

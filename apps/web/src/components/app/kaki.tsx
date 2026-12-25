@@ -15,7 +15,7 @@ const KOLOM: { judul: string; tautan: Tautan[] }[] = [
     tautan: [
       { href: "/peta", label: "Peta audit" },
       { href: "/pra-cek", label: "Pra-cek PBG" },
-      { href: "/simulator", label: "Simulator banjir" },
+      { href: "/simulator", label: "Simulator sawah" },
       { href: "/lapor", label: "Lapor" },
       { href: "/lacak", label: "Lacak laporan" },
     ],

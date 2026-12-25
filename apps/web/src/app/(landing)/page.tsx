@@ -20,9 +20,9 @@ import { LiquidButton, PilButton } from "@/components/ui/liquid-glass-button";
 // Referensi gaya: section fitur Plasmic + komponen 21st.dev (lihat README); isi, ilustrasi,
 // dan adegan 3D-nya buatan sendiri.
 
-const SUMBER = ["RDTR Kota Semarang", "Permen PUPR 28/PRT/M/2015", "PP 16/2021", "DEMNAS", "Perda 4/2025"];
+const SUMBER = ["UU 41/2009", "Perda 9/2024", "Perbup 50/2023", "Permen PUPR 28/2015", "Perpres 51/2016", "OpenStreetMap"];
 
-const JUDUL = ["Cek", "izin", "bangunan", "dan", "tata", "ruang", "Semarang,"];
+const JUDUL = ["Cek", "dulu", "tanahnya,", "sebelum"];
 
 /** urutan muncul hero: blur → tajam sambil naik sedikit */
 function masuk(tunda: number): React.CSSProperties {
@@ -47,7 +47,7 @@ export default function Beranda() {
             className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-[13px] text-white/70 backdrop-blur-md"
           >
             <span className="size-1.5 rounded-full bg-[#6ccbcf] shadow-[0_0_10px_#6ccbcf]" />
-            Audit publik perizinan bangunan · Kota Semarang
+            Cek lahan dan izin bangunan · Kabupaten Indramayu
           </p>
           <h1 className="text-[40px] leading-[1.04] font-medium tracking-[-0.035em] text-balance sm:text-[52px] md:text-[66px]">
             {JUDUL.map((k, i) => (
@@ -56,15 +56,15 @@ export default function Beranda() {
               </span>
             ))}
             <span className="teks-aurora inline-block" style={masuk(80 + JUDUL.length * 60)}>
-              terbuka
+              sawahnya
             </span>{" "}
             <span className="inline-block" style={masuk(140 + JUDUL.length * 60)}>
-              untuk semua.
+              hilang.
             </span>
           </h1>
           <p style={masuk(620)} className="mt-6 max-w-[600px] text-[17px] leading-relaxed text-white/60 md:text-[18px]">
-            Pilih lokasi, lihat apakah bangunannya sesuai zona, sempadan sungai, lereng, dan KDB. Laporkan yang janggal, lalu pantau sampai instansi
-            menindaklanjuti.
+            Pilih lokasi di Indramayu, lihat apakah masuk sawah lindung, sempadan sungai, atau sempadan pantai. Laporkan yang janggal, lalu pantau
+            sampai instansi menindaklanjuti.
           </p>
           <div style={masuk(740)} className="mt-9 flex w-full justify-center">
             <CariLokasi />
