@@ -36,7 +36,7 @@ Butuh Node.js 20 atau lebih baru.
 git clone https://github.com/danariqbalabi/IndraMaju.git
 cd IndraMaju
 npm install
-npm test            # 68 tes: mesin aturan, simulator, data contoh, server, dan SQL di Postgres
+npm test            # 85 tes: mesin aturan, simulator, data contoh, server, dan SQL di Postgres
 npm run lint
 npm run build
 npm run dev --workspace @indramaju/web     # http://localhost:3000
@@ -72,7 +72,7 @@ packages/server   handler API, rantai log, checkpoint, rate limit, privasi foto
 supabase/         migrasi dan data contoh
 public/data       sungai, garis pantai, zona simulasi, kasus contoh
 scripts/          pengambil data OSM, pembangun data, kunci, smoke test
-audit-anchors/    titik simpan log audit yang ditandatangani (kosong sampai ada checkpoint)
+audit-anchors/    titik simpan log audit yang ditandatangani (diterbitkan ke branch audit-anchors)
 docs/             PRD, brief desain, API, sumber aturan, keputusan, asal karya
 ```
 
@@ -92,18 +92,21 @@ Angka ada di [packages/engine/src/rules.ts](packages/engine/src/rules.ts), sumbe
 ## Batasan yang harus diketahui
 
 - **Poligon sawah lindung adalah simulasi.** Poligon LP2B resmi belum ditemukan dalam versi terbuka. Aturannya asli, poligonnya digambar tim, dan formatnya GeoJSON sehingga data resmi tinggal dimasukkan. Layar selalu memuat banner "Dataset simulasi".
+- **Di luar poligon zona**, layar menulis "belum terpetakan", bukan aman. KDB-nya dibandingkan dengan batas RTRW 60% sebagai indikasi kasar.
+- **Nilai bertanda "cek"** di layar berasal dari PRD dan belum dicocokkan dengan PDF asli peraturannya.
 - **Garis pantai dari OpenStreetMap bukan garis pasang tertinggi.** Hasil sempadan pantai selalu berlabel indikasi kasar.
 - **Atribut sungai (kedalaman, tanggul) adalah asumsi simulasi** per jenis alur, karena OpenStreetMap tidak memuatnya.
 - **Kecamatan:** OpenStreetMap hanya punya 5 dari 31 batas kecamatan Indramayu, jadi aplikasi memakai titik pusat kecamatan.
 - **Proyek, izin, dan laporan awal adalah rekaan**, koordinatnya digeser, tanpa nama pengembang atau warga.
 - **Tarif retribusi PBG tidak ditampilkan** sampai lampiran Perda 1/2025 terbaca; layar hanya menulis "Tarif resmi mengikuti Perda Kabupaten Indramayu".
 - **Log audit** hanya terlindungi sampai titik simpan terakhir. Entri setelahnya sudah berantai tetapi belum tertanda tangan.
+- **Peran demo terbuka untuk siapa saja**, jadi peran Dinas hanya bisa membuka dan memoderasi foto yang dikirim dari perangkat yang sama. Foto lain diperiksa tim lewat dasbor Supabase.
 - Libur nasional belum dihitung pada tenggat 5 hari kerja.
 - Tidak terhubung ke SIMBG, OSS, atau basis data BPN, dan tidak memberi putusan hukum.
 
 ## Log audit dan kunci
 
-Setiap perubahan status dirantai dengan hash SHA-256 (JCS). Server menandatangani kepala rantai dengan Ed25519 lalu menerbitkannya ke `audit-anchors/` di repo ini. Browser memverifikasi dengan kunci publik di bawah ini, bukan kunci yang dikirim server.
+Setiap perubahan status dirantai dengan hash SHA-256 (JCS). Server menandatangani kepala rantai dengan Ed25519 lalu menerbitkannya ke folder `audit-anchors/` di branch `audit-anchors` repo ini. Yang gagal terbit dicoba lagi pada panggilan berikutnya. Browser memverifikasi dengan kunci publik di bawah ini, bukan kunci yang dikirim server.
 
 Kunci publik checkpoint:
 

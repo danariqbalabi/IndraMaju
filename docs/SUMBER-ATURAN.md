@@ -18,6 +18,7 @@ Setiap angka di `packages/engine/src/rules.ts` punya sumber. Kolom **Status** ju
 | KDB PS | 10% | Perbup 50/2023 Lampiran V | dari PRD, cocokkan PDF |
 | KDB permukiman perdesaan di luar RDTR | 60% | Perda 9/2024 Pasal 152 | dari PRD, cocokkan PDF |
 | KDB industri di luar RDTR | 60% | Perda 9/2024 Pasal 150 | dari PRD, cocokkan PDF |
+| KDB di luar poligon zona | 60% sebagai pembanding kasar | Perda 9/2024 Pasal 150 dan 152 | keputusan tim, zona sebenarnya tidak diketahui |
 | KDB zona rawan banjir RB-1 | 70% | **tidak ada di PRD**; angka contoh demo | berlabel `nilai_contoh`, ganti bila ada sumber |
 | Toleransi KDB izin vs terukur | 10 poin | keputusan tim | keputusan |
 | Skor | `R = 35z + 30s + 20p + 15k`, ambang 40 | PRD 6.3 | keputusan tim |
@@ -34,11 +35,11 @@ Setiap angka di `packages/engine/src/rules.ts` punya sumber. Kolom **Status** ju
 | Penetapan LP2B | 92.888 ha | Media Indonesia, 19 Agu 2026 |
 | Prediksi sawah hilang | 1.602,73 ha (2020-2030), **prediksi**, bukan kejadian | Tirto, Jul 2025, riset BRIN, BIG, dan UI |
 
-Sebagian berita dibaca lewat ringkasan hasil pencarian: buka ulang tautannya sebelum dikutip di proposal.
+Sebagian berita dibaca lewat ringkasan hasil pencarian: buka ulang tautannya sebelum dikutip di proposal. Sampai itu dilakukan, sumber simulator di layar bertanda "cek" (`packages/engine/src/sawah.ts`).
 
 ## Yang masih harus dikerjakan manusia (D9)
 
-- [ ] Cocokkan semua baris "cocokkan PDF" di atas dengan PDF asli peraturannya, lalu ubah kolom status.
+- [ ] Cocokkan semua baris "cocokkan PDF" di atas dengan PDF asli peraturannya, lalu ubah kolom status di sini, ubah `"cek"` menjadi `"terverifikasi"` di `DASAR` ([rules.ts](../packages/engine/src/rules.ts)), dan jalankan `npm run data:build`. Tanda "cek" di layar hilang dengan sendirinya.
 - [ ] Cari nomor pasal sempadan pantai di Perpres 51/2016 dan tulis di `DASAR.pantai`.
 - [ ] Buka lampiran Perbup 50/2023 untuk jarak sempadan khusus, lalu putuskan apakah dipakai.
 - [ ] Baca lampiran Perda Kabupaten Indramayu 1/2025 mulai halaman 52 untuk tarif PBG. Sampai terbaca, F10 tidak ditampilkan.

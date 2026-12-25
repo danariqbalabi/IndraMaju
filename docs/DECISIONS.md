@@ -14,3 +14,9 @@ Ringkas, dengan alasannya. Perubahan rumus atau angka harus lewat Danar.
 10. **Satu migrasi bersih, bukan tambalan.** Proyek Supabase baru, jadi skema ditulis ulang dari awal (`jarak_pantai_m` menggantikan `lereng_persen`).
 11. **Kunci Ed25519 baru.** Kunci karya lama tidak dipakai ulang.
 12. **Karena waktu:** F8 (kinerja instansi) ikut dari karya lama dan jalan; F9 (simulator genangan pasang laut) belum dikerjakan; F10 (retribusi) ditahan.
+13. **Di luar poligon zona tidak pernah disebut aman.** Status sawah lindung ditulis "belum terpetakan" dan pra-cek paling baik "perlu kajian". KDB dibandingkan dengan RTRW 60% sebagai indikasi kasar, bukan aturan keras, karena zona sebenarnya tidak diketahui.
+14. **Foto yang belum disetujui terikat ke perangkat pengirim.** Peran Dinas di demo tanpa login, jadi tanpa batas ini siapa pun bisa membuka dan menyetujui foto orang lain. Juri tetap bisa mencoba alur penuh dengan mengirim laporan sendiri.
+15. **Dokumen pemilik rumah tidak dibuka ke publik.** Isinya bisa sertifikat atau KTP. Ringkasannya tetap publik.
+16. **Hasil cek laporan dihitung server**, memakai salinan data yang sama dengan browser (dijaga tes), supaya pelapor tidak bisa mengirim hasil palsu.
+17. **Titik simpan terbit di branch `audit-anchors`.** Branch terpisah tidak memicu deploy ulang produksi.
+18. **Hak akses tabel ditulis eksplisit di migrasi.** Proyek Supabase baru tidak lagi memberikannya otomatis.
