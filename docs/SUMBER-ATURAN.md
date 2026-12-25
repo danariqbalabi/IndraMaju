@@ -1,27 +1,33 @@
 # Sumber aturan dan daftar cek (D9)
 
-Setiap angka di `packages/engine/src/rules.ts` punya sumber. Kolom **Status** jujur soal apa yang sudah dicocokkan dengan dokumen asli. PRD bagian 6 menyebut nilai bertanda cek belum boleh tampil sebagai fakta, dan sebagian lain sudah terbaca lewat ekstraksi teks tetapi perlu dicocokkan sekali lagi dengan PDF asli.
+Setiap angka di `packages/engine/src/rules.ts` punya sumber. Kolom **Status** jujur soal apa yang sudah dicocokkan dengan dokumen asli. Nilai yang belum cocok diberi tanda "cek" di layar.
 
 ## Aturan mesin
 
 | Aturan | Nilai | Sumber | Status |
 |---|---|---|---|
-| Sawah lindung dilarang dibangun | zona P-1 melanggar aturan keras | UU 41/2009 Pasal 44 (alih fungsi hanya untuk kepentingan umum) | dari PRD, cocokkan PDF |
-| Izin di sawah lindung | batal demi hukum kecuali kepentingan umum; pejabat dapat dipidana | UU 41/2009 Pasal 50 dan 73 | dari PRD, cocokkan PDF |
+| Sawah lindung (LP2B) dilarang dialihfungsikan | zona P-1 simulasi dianggap berstatus LP2B dan melanggar aturan keras | UU 41/2009 Pasal 44 ayat (1)-(3), diubah UU 6/2023 Pasal 124 angka 1, dimaknai Putusan MK 112/PUU-XXIII/2025 | terverifikasi |
+| Izin di sawah lindung | batal demi hukum kecuali kepentingan umum; pejabat dapat dipidana 1-5 tahun | UU 41/2009 Pasal 50 ayat (1) dan Pasal 73 | terverifikasi |
 | Sempadan sungai | bertanggul 3 m; tanpa tanggul 10 / 15 / 30 m | Permen PUPR 28/PRT/M/2015 (kriteria perkotaan) | terverifikasi |
-| Sempadan sungai perdesaan dan jarak khusus RDTR | belum dipakai | Lampiran Perbup 50/2023 | **cek**: buka lampiran di PDF asli |
-| Sempadan pantai | minimal 100 m dari titik pasang tertinggi, pita ke 150 m | Perpres 51/2016 | dari PRD, cocokkan PDF dan nomor pasal |
-| KDB R-2 | 80% | Perbup 50/2023 Lampiran VI | dari PRD, cocokkan PDF |
-| KDB R-3 dan R-4 | 70% | Perbup 50/2023 Lampiran VI | dari PRD, cocokkan PDF |
-| KDB K-1 dan K-2 | 90% | Perbup 50/2023 Lampiran VI | dari PRD, cocokkan PDF |
-| KDB P-1 | 20% | Perbup 50/2023 Lampiran V | dari PRD, cocokkan PDF |
-| KDB PS | 10% | Perbup 50/2023 Lampiran V | dari PRD, cocokkan PDF |
-| KDB permukiman perdesaan di luar RDTR | 60% | Perda 9/2024 Pasal 152 | dari PRD, cocokkan PDF |
-| KDB industri di luar RDTR | 60% | Perda 9/2024 Pasal 150 | dari PRD, cocokkan PDF |
+| Sempadan sungai perdesaan | belum dipakai | Permen PUPR 28/PRT/M/2015 | belum dicocokkan |
+| Jarak sempadan khusus RDTR/RTRW | tidak ada; hanya syarat bangunan (KDH 40%, tinggi 12 m) | Perbup 50/2023 Pasal 49 ayat (7) dan Lampiran IX; Perda 9/2024 Pasal 159 | terverifikasi |
+| Sempadan pantai | minimal 100 m dari titik pasang tertinggi; pita ke 150 m adalah keputusan tim | Perpres 51/2016 Pasal 1 angka 2 | terverifikasi |
+| KDB R-2 | 80% | Perbup 50/2023 Lampiran VI | terverifikasi |
+| KDB R-3 dan R-4 | 70% | Perbup 50/2023 Lampiran VI | terverifikasi |
+| KDB K-1 dan K-2 | 90% | Perbup 50/2023 Lampiran VI | terverifikasi |
+| KDB P-1 | 20% | Perbup 50/2023 Lampiran VI; di luar RDTR Perda 9/2024 Pasal 147 ayat (2) huruf d | terverifikasi |
+| KDB PS | 10% | Perbup 50/2023 Lampiran VI (PRD menulis Lampiran V, itu keliru) | terverifikasi |
+| KDB permukiman perdesaan di luar RDTR | 60% | Perda 9/2024 Pasal 152 ayat (3) huruf d | terverifikasi |
+| KDB industri di luar RDTR | 60% | Perda 9/2024 Pasal 150 huruf d | terverifikasi |
 | KDB di luar poligon zona | 60% sebagai pembanding kasar | Perda 9/2024 Pasal 150 dan 152 | keputusan tim, zona sebenarnya tidak diketahui |
-| KDB zona rawan banjir RB-1 | 70% | **tidak ada di PRD**; angka contoh demo | berlabel `nilai_contoh`, ganti bila ada sumber |
+| KDB zona rawan banjir RB-1 | 70% | **tidak ada di PRD maupun RDTR**; Lampiran IX hanya menambah KDH 10% di rawan banjir tinggi | berlabel `nilai_contoh` |
 | Toleransi KDB izin vs terukur | 10 poin | keputusan tim | keputusan |
 | Skor | `R = 35z + 30s + 20p + 15k`, ambang 40 | PRD 6.3 | keputusan tim |
+
+### Catatan soal sawah lindung
+
+- **Tidak semua zona P-1 adalah LP2B.** Di RDTR, LP2B hanya 35,61 ha (SWP D Blok D.2 dan D.3). Di P-1 yang bukan LP2B atau LSD, bangunan masih bisa diizinkan dengan syarat B4 (Lampiran V), dan RTRW mengizinkan rumah tinggal tunggal di luar LP2B (Pasal 147 ayat (2) huruf b). Karena itu poligon P-1 di aplikasi diberi nama "berstatus LP2B".
+- **Pasal 44 ayat (2) sudah berubah.** UU 6/2023 menambahkan Proyek Strategis Nasional sebagai pengecualian. Putusan MK 112/PUU-XXIII/2025, diucapkan 22 Desember 2026, mewajibkan lahan pengganti yang setara ([salinan putusan](https://peraturan.bpk.go.id/DownloadUjiMateri/270/putusan_mkri_112_PUU-XXIII_2025.pdf)).
 
 ## Simulator sawah hilang
 
@@ -39,9 +45,10 @@ Sebagian berita dibaca lewat ringkasan hasil pencarian: buka ulang tautannya seb
 
 ## Yang masih harus dikerjakan manusia (D9)
 
-- [ ] Cocokkan semua baris "cocokkan PDF" di atas dengan PDF asli peraturannya, lalu ubah kolom status di sini, ubah `"cek"` menjadi `"terverifikasi"` di `DASAR` ([rules.ts](../packages/engine/src/rules.ts)), dan jalankan `npm run data:build`. Tanda "cek" di layar hilang dengan sendirinya.
-- [ ] Cari nomor pasal sempadan pantai di Perpres 51/2016 dan tulis di `DASAR.pantai`.
-- [ ] Buka lampiran Perbup 50/2023 untuk jarak sempadan khusus, lalu putuskan apakah dipakai.
+- [x] Cocokkan aturan dengan PDF asli (25 Des 2026): UU 41/2009, Perpres 51/2016, Perbup 50/2023, Perda 9/2024.
+- [x] Pasal sempadan pantai: Perpres 51/2016 Pasal 1 angka 2.
+- [x] Jarak sempadan khusus: RDTR dan RTRW tidak menetapkan angka sendiri.
+- [ ] Putuskan apakah zona PS tetap aturan keras, karena Lampiran V mengizinkan hunian dengan syarat B5.
 - [ ] Baca lampiran Perda Kabupaten Indramayu 1/2025 mulai halaman 52 untuk tarif PBG. Sampai terbaca, F10 tidak ditampilkan.
 - [ ] Ganti tautan `DASAR.retribusi` (sekarang beranda peraturan.bpk.go.id) dengan tautan langsung ke Perda.
 - [ ] Jalankan ulang skrip hujan rencana di koordinat Indramayu bila F9 dikerjakan (belum ada kode F9).

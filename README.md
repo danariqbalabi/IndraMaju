@@ -78,9 +78,9 @@ Mesin aturan berjalan di browser agar cepat dan bisa diperiksa siapa saja. Serve
 
 Angka ada di [packages/engine/src/rules.ts](packages/engine/src/rules.ts), sumbernya di [docs/SUMBER-ATURAN.md](docs/SUMBER-ATURAN.md).
 
-- **Zona**: sawah lindung dan perlindungan setempat melanggar aturan keras (UU 41/2009 Pasal 44 dan 50).
+- **Zona**: sawah lindung dan perlindungan setempat melanggar aturan keras (UU 41/2009 Pasal 44 dan 50; Perbup 50/2023 Lampiran V dan VI).
 - **Sempadan sungai**: bertanggul 3 m; tanpa tanggul 10, 15, atau 30 m menurut kedalaman (Permen PUPR 28/PRT/M/2015, kriteria perkotaan).
-- **Sempadan pantai**: minimal 100 m dari titik pasang tertinggi (Perpres 51/2016).
+- **Sempadan pantai**: minimal 100 m dari titik pasang tertinggi (Perpres 51/2016 Pasal 1 angka 2).
 - **KDB**: luas tapak dibagi luas lahan, dibanding batas zona (RDTR Perbup 50/2023; RTRW Perda 9/2024 di luar RDTR).
 - **Skor**: `R = 35z + 30s + 20p + 15k`. Status: aturan keras dilanggar tanpa izin aktif → Indikasi Pelanggaran; dengan izin aktif → Indikasi Maladministrasi Perizinan; skor ≥ 40 atau belum ada izin → Perlu Verifikasi; selain itu Patuh.
 - **Simulator sawah**: 1.583.262 ton GKG / 124.517 ha = 12,72 ton gabah per ha; × 0,576 = 7,33 ton beras; / 92,4 kg per orang = 79 orang per ha.
@@ -89,7 +89,7 @@ Angka ada di [packages/engine/src/rules.ts](packages/engine/src/rules.ts), sumbe
 
 - **Poligon sawah lindung adalah simulasi.** Poligon LP2B resmi belum ditemukan dalam versi terbuka. Aturannya asli, poligonnya digambar tim, dan formatnya GeoJSON sehingga data resmi tinggal dimasukkan. Layar selalu memuat banner "Dataset simulasi".
 - **Di luar poligon zona**, layar menulis "belum terpetakan", bukan aman. KDB-nya dibandingkan dengan batas RTRW 60% sebagai indikasi kasar.
-- **Nilai bertanda "cek"** di layar berasal dari PRD dan belum dicocokkan dengan PDF asli peraturannya.
+- **Nilai bertanda "cek"** di layar belum dicocokkan dengan dokumen aslinya. Yang tersisa: tarif retribusi dan data simulator sawah.
 - **Garis pantai dari OpenStreetMap bukan garis pasang tertinggi.** Hasil sempadan pantai selalu berlabel indikasi kasar.
 - **Atribut sungai (kedalaman, tanggul) adalah asumsi simulasi** per jenis alur, karena OpenStreetMap tidak memuatnya.
 - **Kecamatan:** OpenStreetMap hanya punya 5 dari 31 batas kecamatan Indramayu, jadi aplikasi memakai titik pusat kecamatan.
