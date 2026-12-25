@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { verifikasiRantai } from "./audit";
 import { alasanIzinJanggal, cekKepatuhan } from "./check";
 import { sinyalAnomali } from "./reports";
-import { ATURAN_KDB } from "./rules";
+import { ATURAN_KDB, BBOX_INDRAMAYU } from "./rules";
 import type { EngineData, Permit, Project, StatusEvent } from "../types";
 
 const baca = <T>(f: string): T => JSON.parse(readFileSync(fileURLToPath(new URL(`../../../public/data/${f}`, import.meta.url)), "utf8"));
@@ -115,9 +115,12 @@ describe("data dan aturan", () => {
     }
   });
 
-  it("tidak ada data lereng atau sisa Semarang di data", () => {
-    const mentah = ["zona.geojson", "sungai.geojson", "pantai.geojson", "seed/projects.json", "seed/reports.json"].map((f) => readFileSync(fileURLToPath(new URL(`../../../public/data/${f}`, import.meta.url)), "utf8")).join("\n");
-    expect(mentah).not.toMatch(/semarang|semaruang|tembalang|banyumanik|pedurungan|lereng/i);
+  it("semua proyek dan laporan contoh berada di kotak Kabupaten Indramayu", () => {
+    const laporan = baca<{ titik: [number, number] }[]>("seed/reports.json");
+    for (const { titik: [lng, lat] } of [...proyek, ...laporan]) {
+      expect(lng > BBOX_INDRAMAYU.minLng && lng < BBOX_INDRAMAYU.maxLng, `lng ${lng}`).toBe(true);
+      expect(lat > BBOX_INDRAMAYU.minLat && lat < BBOX_INDRAMAYU.maxLat, `lat ${lat}`).toBe(true);
+    }
   });
 
   it("rantai hash contoh valid dari entri pertama (tanpa checkpoint)", async () => {

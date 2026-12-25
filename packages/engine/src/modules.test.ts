@@ -144,10 +144,10 @@ describe("laporan dan SLA", () => {
   });
 });
 
-it("semua kode lacak buatan server diterima form, kode lama SR- tidak", () => {
+it("semua kode lacak buatan server diterima form, awalan lain tidak", () => {
   for (let i = 0; i < 500; i++) expect(buatKodeLacak()).toMatch(POLA_KODE_LACAK);
   expect("im-c9n4-5d2p").toMatch(POLA_KODE_LACAK);
-  expect("SR-TEMB-2A7K").not.toMatch(POLA_KODE_LACAK);
+  expect("XX-A7K2-3B8M").not.toMatch(POLA_KODE_LACAK);
 });
 
 describe("cek otomatis di titik laporan", () => {

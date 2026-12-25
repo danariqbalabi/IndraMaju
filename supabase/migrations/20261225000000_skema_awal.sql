@@ -1,7 +1,5 @@
 -- Skema awal IndraMaju. Bentuk kolom mengikuti packages/engine/types.ts (nama snake_case Indonesia).
 -- Proyek Supabase baru. Semua tulis lewat API route (service role). Publik (anon) hanya baca data publik.
--- Perubahan dari mesin dasar: kolom lereng_persen diganti jarak_pantai_m, jenis laporan ditambah
--- (alih_fungsi_sawah, relokasi_belum_jelas), kategori zona sawah_lindung dan perlindungan_setempat.
 
 -- gen_random_uuid() sudah bawaan Postgres 13+, jadi tidak perlu ekstensi pgcrypto.
 

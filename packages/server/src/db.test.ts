@@ -85,7 +85,7 @@ describe("skema dan data contoh di Postgres", () => {
     expect(await hitung("status_events")).toBe(23);
   });
 
-  it("jenis laporan lama Semarang ditolak, dua jenis baru diterima", async () => {
+  it("jenis laporan di luar daftar ditolak, jenis sawah dan relokasi diterima", async () => {
     const baris = (jenis: string, kode: string) =>
       db.query("insert into reports (kode_lacak, titik, jenis, device_hash) values ($1, '[108.3,-6.3]'::jsonb, $2, 'h')", [kode, jenis]);
     await expect(baris("alih_fungsi_lahan", "IM-UJI1-0001")).rejects.toThrow();
