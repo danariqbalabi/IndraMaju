@@ -3,7 +3,7 @@ import { buatEvent, buatKunciBaru, jcs, kunciPublik, tandatanganiCheckpoint, ver
 import { DATA_UJI, ORIGIN } from "./fixtures";
 import { geserTitik } from "./geo";
 import { peringatanLokasi, praCekPBG } from "./precheck";
-import { buatKodeLacak, cekLaporan, instansiUntuk, sinyalAnomali, tenggatSLA } from "./reports";
+import { buatKodeLacak, cekLaporan, POLA_KODE_LACAK, instansiUntuk, sinyalAnomali, tenggatSLA } from "./reports";
 import type { Checkpoint, StatusEvent } from "../types";
 
 describe("pra-cek izin (F7)", () => {
@@ -142,6 +142,12 @@ describe("laporan dan SLA", () => {
     expect(instansiUntuk("relokasi_belum_jelas")).toContain("DPUPR");
     expect(instansiUntuk("tanpa_izin")).toContain("DPUPR");
   });
+});
+
+it("semua kode lacak buatan server diterima form, kode lama SR- tidak", () => {
+  for (let i = 0; i < 500; i++) expect(buatKodeLacak()).toMatch(POLA_KODE_LACAK);
+  expect("im-c9n4-5d2p").toMatch(POLA_KODE_LACAK);
+  expect("SR-TEMB-2A7K").not.toMatch(POLA_KODE_LACAK);
 });
 
 describe("cek otomatis di titik laporan", () => {

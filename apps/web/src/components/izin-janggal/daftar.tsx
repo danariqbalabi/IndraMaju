@@ -2,8 +2,7 @@
 
 import type { FlaggedPermit } from "@indramaju/engine/types";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { muatKecamatan } from "@/lib/data-peta";
+import { useState } from "react";
 import { angka, tanggal } from "@/lib/format";
 import { usePermintaan } from "@/lib/klien";
 import { cn } from "@/lib/utils";
@@ -17,14 +16,10 @@ import { StatusBadge } from "../status";
 
 export function DaftarIzinJanggal() {
   const [kecamatan, setKecamatan] = useState("");
-  const [daftarKec, setDaftarKec] = useState<string[]>([]);
-  const q = usePermintaan<FlaggedPermit[]>(`/api/permits/flagged${kecamatan ? `?kecamatan=${encodeURIComponent(kecamatan)}` : ""}`);
-
-  useEffect(() => {
-    muatKecamatan()
-      .then((k) => setDaftarKec(k.features.map((f) => f.properties.nama).sort()))
-      .catch(() => {});
-  }, []);
+  const q = usePermintaan<FlaggedPermit[]>("/api/permits/flagged");
+  // hanya kecamatan yang memang punya izin janggal, supaya tidak ada tombol yang isinya kosong
+  const daftarKec = [...new Set((q.data ?? []).map((f) => f.project.kecamatan))].sort();
+  const tampil = (q.data ?? []).filter((f) => !kecamatan || f.project.kecamatan === kecamatan);
 
   return (
     <div className="flex flex-col gap-6">
@@ -50,15 +45,15 @@ export function DaftarIzinJanggal() {
 
       {q.memuat && <Memuat />}
       {q.galat && <KotakGalat galat={q.galat} ulangi={q.ulangi} />}
-      {q.data && q.data.length === 0 && (
-        <Kosong judul={kecamatan ? `Tidak ada izin janggal di ${kecamatan}.` : "Belum ada izin janggal."}>
+      {q.data && tampil.length === 0 && (
+        <Kosong judul="Belum ada izin janggal.">
           Mesin memeriksa setiap PBG di registri sandbox. Kalau semuanya cocok dengan aturan, daftar ini kosong.
         </Kosong>
       )}
 
-      {q.data && q.data.length > 0 && (
+      {tampil.length > 0 && (
         <ul className="flex flex-col gap-4">
-          {q.data.map((f, i) => (
+          {tampil.map((f, i) => (
             <li
               key={f.project.id}
               className="kaca muncul-gulir grid gap-6 rounded-[22px] p-6 md:grid-cols-[minmax(0,1fr)_260px] md:p-7"

@@ -13,7 +13,7 @@ import {
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { muatDataEngine, muatKecamatan, type KecamatanCollection } from "@/lib/data-peta";
+import { muatDataEngine } from "@/lib/data-peta";
 import { usePermintaan } from "@/lib/klien";
 import { cn } from "@/lib/utils";
 import { Ikon } from "../ikon";
@@ -56,18 +56,14 @@ export function PetaAudit() {
   );
   const [data, setData] = useState<EngineData | null>(null);
   const [galatData, setGalatData] = useState<string | null>(null);
-  const [kec, setKec] = useState<KecamatanCollection | null>(null);
 
   useEffect(() => {
     muatDataEngine()
       .then(setData)
       .catch(() => setGalatData("Data zona dan sungai gagal dimuat. Muat ulang halaman."));
-    muatKecamatan()
-      .then(setKec)
-      .catch(() => {});
   }, []);
 
-  const [lapisan, setLapisan] = useState<Lapisan>({ zona: true, sempadan: true, proyek: true, laporan: true, kecamatan: true });
+  const [lapisan, setLapisan] = useState<Lapisan>({ zona: true, sempadan: true, proyek: true, laporan: true });
   const [basemap, setBasemap] = useState<Basemap>("jalan");
   const [bukaLapisan, setBukaLapisan] = useState(false);
   const [bukaLegenda, setBukaLegenda] = useState(false);
@@ -236,14 +232,13 @@ export function PetaAudit() {
 
   return (
     <main id="isi" className="fixed inset-0 z-0">
-      <h1 className="sr-only">Peta audit tata ruang Kota Semarang</h1>
+      <h1 className="sr-only">Peta audit tata ruang Kabupaten Indramayu</h1>
       <div className="absolute inset-0">
         <PetaLeaflet
           basemap={basemap}
           lapisan={lapisan}
           zona={data?.zona ?? null}
           sungai={data?.sungai ?? null}
-          kecamatan={kec}
           proyek={daftar.data ?? []}
           laporan={titikLaporan}
           proyekPilih={idProyek}
@@ -295,7 +290,6 @@ export function PetaAudit() {
                   ["sempadan", "Koridor sempadan"],
                   ["proyek", "Pin proyek"],
                   ["laporan", "Laporan warga"],
-                  ["kecamatan", "Batas kecamatan"],
                 ] as const
               ).map(([k, label]) => (
                 <label key={k} className="flex cursor-pointer items-center justify-between rounded-[12px] px-2.5 py-2 text-label-m text-ink hover:bg-[color-mix(in_oklab,var(--color-text-primary)_6%,transparent)]">

@@ -28,7 +28,7 @@ const EKSTRA: HalamanPalet[] = [
 ];
 
 const KATA: Record<string, string> = {
-  "/peta": "audit zona sempadan sungai lereng kdb",
+  "/peta": "audit zona sawah lindung sempadan sungai pantai kdb",
   "/pra-cek": "pbg izin retribusi bangun rumah",
   "/simulator": "banjir debit hujan saluran kdb",
   "/izin-janggal": "pbg maladministrasi ketidaksesuaian",
@@ -113,7 +113,7 @@ export function PaletPerintah({
     baris.push({
       kunci: `tempat-${i}`,
       label: h.nama,
-      detail: h.detail || "Kota Semarang",
+      detail: h.detail || "Kabupaten Indramayu",
       ikon: "search",
       href: `/peta?titik=${h.titik[0].toFixed(6)},${h.titik[1].toFixed(6)}`,
     });
@@ -211,10 +211,10 @@ export function PaletPerintah({
             {i === aktif && <Ikon nama="arrow-right" ukuran={14} className="shrink-0 text-ink-3" />}
           </li>
         ))}
-        {menungguAlamat && <li className="px-3 py-3 text-label-s text-ink-3">Mencari alamat di Kota Semarang…</li>}
+        {menungguAlamat && <li className="px-3 py-3 text-label-s text-ink-3">Mencari alamat di Kabupaten Indramayu…</li>}
         {tempatKini?.galat && <li className="px-3 py-3 text-label-s text-ink-3">Pencarian alamat sedang tidak tersedia. Coba koordinat atau pilih di peta.</li>}
         {tempatKini && !tempatKini.galat && tempatKini.hasil.length === 0 && baris.length === 0 && (
-          <li className="px-3 py-3 text-label-s text-ink-3">Tidak ada yang cocok. Coba nama jalan, kelurahan, atau kode SR-XXXX-XXXX.</li>
+          <li className="px-3 py-3 text-label-s text-ink-3">Tidak ada yang cocok. Coba nama jalan, desa, atau kode IM-XXXX-XXXX.</li>
         )}
       </ul>
 

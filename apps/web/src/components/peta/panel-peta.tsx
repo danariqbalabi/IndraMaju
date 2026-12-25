@@ -60,7 +60,7 @@ export function PanelAwal({
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <h2 className="text-[26px] leading-[1.1] font-medium tracking-[-0.025em] text-ink">Peta audit</h2>
-        <p className="text-body-m text-pretty text-ink-2">Klik titik mana pun di peta untuk mengecek zona, sempadan sungai, lereng, dan KDB-nya.</p>
+        <p className="text-body-m text-pretty text-ink-2">Klik titik mana pun di peta untuk mengecek sawah lindung, sempadan sungai, sempadan pantai, dan KDB-nya.</p>
       </div>
       <CariTempat awal={cariAwal} onPilih={onCari} />
       {ada && (

@@ -1,6 +1,6 @@
 "use client";
 
-import { SLA_HARI_KERJA } from "@indramaju/engine";
+import { POLA_KODE_LACAK, SLA_HARI_KERJA } from "@indramaju/engine";
 import { LABEL_PERAN_HAK_JAWAB, type ProjectDetail, type Report } from "@indramaju/engine/types";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -8,6 +8,7 @@ import { useId, useState, useSyncExternalStore } from "react";
 import { koordinat, tanggal, waktu } from "@/lib/format";
 import { usePermintaan } from "@/lib/klien";
 import { kodeSaya } from "@/lib/perangkat";
+import { RingkasCek } from "../app/hasil-cek";
 import { AlurKasus, ChipKasus, HitungMundurSLA, RiwayatStatus } from "../app/kasus";
 import { KotakGalat, Memuat } from "../app/keadaan";
 import { Ikon } from "../ikon";
@@ -21,8 +22,6 @@ export type LaporanLacak = Report & {
   sla_deadline?: string | null;
   riwayat: { seq?: number; from_status: string | null; to_status: string; payload?: Record<string, unknown>; ts: string }[];
 };
-
-const POLA = /^SR-[A-Z]{4}-[A-Z0-9]{4}$/;
 
 const kosong: string[] = [];
 const langgananKosong = () => () => {};
@@ -47,7 +46,7 @@ export function CariKode() {
         onSubmit={(e) => {
           e.preventDefault();
           const k = kode.trim().toUpperCase();
-          if (!POLA.test(k)) return setGalat("Format kode: SR-XXXX-XXXX, mis. SR-TEMB-2A7K.");
+          if (!POLA_KODE_LACAK.test(k)) return setGalat("Format kode: IM-XXXX-XXXX, mis. IM-A7K2-3B8M.");
           router.push(`/lacak/${k}`);
         }}
         className="flex flex-col gap-2"
@@ -63,7 +62,7 @@ export function CariKode() {
               setKode(e.target.value);
               setGalat(null);
             }}
-            placeholder="SR-XXXX-XXXX"
+            placeholder="IM-XXXX-XXXX"
             autoCapitalize="characters"
             spellCheck={false}
             aria-invalid={!!galat || undefined}
@@ -179,6 +178,7 @@ export function DetailLacak({ kode }: { kode: string }) {
                 </>
               )}
             </dl>
+            {r.hasil_cek && <RingkasCek cek={r.hasil_cek} />}
             <div className="flex flex-wrap gap-2">
               <Link
                 href={r.project_id ? `/peta?proyek=${r.project_id.replace(/^proyek-/, "")}` : `/peta?titik=${r.titik[0]},${r.titik[1]}`}

@@ -8,7 +8,7 @@ import { useEffect, useMemo } from "react";
 import { Circle, CircleMarker, GeoJSON, MapContainer, Marker, Polygon, Polyline, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import buffer from "@turf/buffer";
 import { hitungGS, type LngLat, type Polygon as Poly, type Project, type RiverCollection, type ZoneCollection } from "@indramaju/engine";
-import type { KecamatanCollection } from "@/lib/data-peta";
+import { KOTAK_INDRAMAYU, PUSAT_PETA } from "@/lib/data-peta";
 import { htmlPin } from "./pin";
 import { WARNA_LAPORAN, WARNA_ZONA, type AksiPeta, type Basemap, type Lapisan, type TitikLaporan } from "./peta-tipe";
 
@@ -21,7 +21,6 @@ type Props = {
   lapisan: Lapisan;
   zona: ZoneCollection | null;
   sungai: RiverCollection | null;
-  kecamatan: KecamatanCollection | null;
   proyek: Project[];
   laporan?: TitikLaporan[];
   proyekPilih: string | null;
@@ -69,7 +68,7 @@ function Pengendali({
 }
 
 export default function PetaLeaflet(props: Props) {
-  const { basemap, lapisan, zona, sungai, kecamatan, proyek, laporan = [], proyekPilih, titik, tapak, simpulGambar, aksi, onKlik, onPilihProyek, zoomRef } = props;
+  const { basemap, lapisan, zona, sungai, proyek, laporan = [], proyekPilih, titik, tapak, simpulGambar, aksi, onKlik, onPilihProyek, zoomRef } = props;
 
   // koridor sempadan = buffer garis tengah sebesar offset + GS (d_eff < GS ⇔ d_garis < offset + GS);
   // garis putus-putus = batas pita peringatan 1,5·GS
@@ -113,28 +112,20 @@ export default function PetaLeaflet(props: Props) {
 
   return (
     <MapContainer
-      center={[-7.05, 110.45]}
+      center={ll(PUSAT_PETA)}
       zoom={13}
-      minZoom={11}
+      minZoom={10}
       maxZoom={19}
       zoomControl={false}
       attributionControl
       maxBounds={[
-        [-7.3, 110.15],
-        [-6.8, 110.65],
+        [KOTAK_INDRAMAYU.selatan - 0.1, KOTAK_INDRAMAYU.barat - 0.1],
+        [KOTAK_INDRAMAYU.utara + 0.1, KOTAK_INDRAMAYU.timur + 0.1],
       ]}
       className={`peta-audit h-full w-full ${simpulGambar ? "mode-gambar" : ""}`}
     >
       <TileLayer key={ubin.url} url={ubin.url} attribution={ubin.attr} maxNativeZoom={ubin.maks} maxZoom={19} />
       <Pengendali aksi={aksi} onKlik={onKlik} zoomRef={zoomRef} />
-
-      {lapisan.kecamatan && kecamatan && (
-        <GeoJSON
-          data={kecamatan as unknown as GeoJSON.FeatureCollection}
-          interactive={false}
-          style={{ color: "#eef0ea", weight: 1, opacity: 0.35, dashArray: "4 6", fill: false }}
-        />
-      )}
 
       {lapisan.zona && zona && (
         <GeoJSON

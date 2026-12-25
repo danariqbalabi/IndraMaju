@@ -1,18 +1,18 @@
 "use client";
 
-import type { LngLat } from "@indramaju/engine/types";
+import { POLA_KODE_LACAK, type LngLat } from "@indramaju/engine";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { KOTAK_INDRAMAYU } from "@/lib/data-peta";
 import { cn } from "@/lib/utils";
 import { Ikon } from "../ikon";
 
-// Cari alamat (geocoder Photon/OSM, dibatasi kotak Kota Semarang), koordinat "lat, lng",
-// atau kode lacak laporan (SR-XXXX-XXXX → halaman lacak).
+// Cari alamat (geocoder Photon/OSM, dibatasi kotak Kabupaten Indramayu), koordinat "lat, lng",
+// atau kode lacak laporan (IM-XXXX-XXXX → halaman lacak).
 
 export type HasilTempat = { nama: string; detail: string; titik: LngLat };
 
-export const POLA_KODE = /^SR-[A-Z]{4}-[A-Z0-9]{4}$/i;
+export const POLA_KODE = POLA_KODE_LACAK;
 export const POLA_KOORD = /^\s*(-?\d{1,2}\.\d+)\s*[,\s]\s*(\d{2,3}\.\d+)\s*$/;
 
 export async function cariPhoton(q: string, sinyal?: AbortSignal): Promise<HasilTempat[]> {
@@ -70,7 +70,7 @@ export function CariTempat({
       cariPhoton(teks, ac.signal)
         .then((h) => {
           setHasil(h);
-          setGalat(h.length ? null : "Alamat tidak ditemukan di Kota Semarang. Coba nama jalan atau kelurahan.");
+          setGalat(h.length ? null : "Alamat tidak ditemukan di Kabupaten Indramayu. Coba nama jalan atau desa.");
           setSorot(0);
         })
         .catch((e: unknown) => {

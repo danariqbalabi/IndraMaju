@@ -70,6 +70,9 @@ export function cekLaporan(titik: LngLat, jenis: JenisDugaan, data: EngineData):
   };
 }
 
+/** Bentuk kode lacak yang diterima form (huruf besar/kecil bebas) */
+export const POLA_KODE_LACAK = /^IM-[A-Z0-9]{4}-[A-Z0-9]{4}$/i;
+
 /** Kode lacak berawalan IM, 8 karakter tanpa huruf/angka yang mirip (0/O, 1/I) */
 export function buatKodeLacak(acak: (n: number) => Uint8Array = (n) => globalThis.crypto.getRandomValues(new Uint8Array(n))): string {
   const abjad = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
