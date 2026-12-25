@@ -27,10 +27,12 @@ Tanpa akun. Peran demo dikirim lewat header `x-demo-role: warga | dinas | pengem
 | `POST /api/reports/{id}/verify` | dinas | `{ keputusan: klarifikasi \| selesai \| ditindaklanjuti, catatan }` |
 | `POST /api/reports/{id}/foto` | dinas | `{ setujui: boolean }`, dengan `x-device-id` perangkat pengirim (selain itu `403 foto_terkunci`). Foto baru tampil publik setelah disetujui; bila ditolak file dihapus |
 | `POST /api/projects/{id}/verify` | dinas | `{ keputusan: verifikasi_dinas \| selesai \| ditindaklanjuti, catatan }` |
-| `POST /api/replies` | dinas, pengembang, warga | hak jawab, multipart: `project_id`, `peran` (`dinas`, `pengembang`, atau `pemilik_rumah` untuk warga), `jenis_dokumen`, `ringkasan`, `dokumen?` (PDF/JPEG/PNG maks 5 MB). Dokumen pemilik rumah tidak dibuka ke publik (`dokumen_tertutup`) |
+| `POST /api/replies` | dinas, pengembang, warga | hak jawab, multipart: `project_id`, `peran` (`dinas`, `pengembang`, atau `pemilik_rumah` untuk warga), `jenis_dokumen`, `ringkasan`, `dokumen?` (PDF/JPEG/PNG maks 4 MB, di bawah batas body Vercel 4,5 MB). Dokumen pemilik rumah tidak dibuka ke publik (`dokumen_tertutup`) |
 | `POST /api/audit/checkpoint` | cron | `Authorization: Bearer $CRON_SECRET`; menandatangani kepala rantai lalu menerbitkannya ke branch `audit-anchors`. Setiap panggilan juga menerbitkan titik simpan yang dulu gagal |
 
 Jenis laporan: `bangunan_dekat_sungai`, `tanpa_izin`, `alih_fungsi_sawah`, `relokasi_belum_jelas`, `pungutan_tidak_resmi`, `lainnya`. Instansi penanggung jawab diisi otomatis dari jenis (alih fungsi sawah ke Dinas Pertanian, selain itu ke DPUPR). Pembagian ini bagian dari simulasi dan perlu dikonfirmasi bila dipakai sungguhan.
+
+Teks bebas (`deskripsi`, `catatan`, `ringkasan`) ditolak `400` bila memuat tautan, email, nomor telepon, NIK, atau kata kasar. Isi berkas dicocokkan dengan jenisnya, bukan hanya tipe kiriman browser.
 
 ## Berkas
 

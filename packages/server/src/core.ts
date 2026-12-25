@@ -60,12 +60,17 @@ export function pastikan(kondisi: unknown, pesan: string): asserts kondisi {
   if (!kondisi) throw new GagalValidasi(pesan);
 }
 
+/** Kode galat Postgres yang diteruskan Supabase, mis. "23505" */
+export const kodeGalat = (e: unknown) => (e as { code?: string } | null)?.code;
+
 /** Bungkus handler: validasi → 400, error lain → 500 tanpa bocor detail */
 export async function jalankan<T>(fn: () => Promise<Hasil<T>>): Promise<Hasil<T>> {
   try {
     return await fn();
   } catch (e) {
     if (e instanceof GagalValidasi) return gagal(400, "input_tidak_valid", e.message);
+    // Postgres menolak karakter NUL di teks (22021) dan jsonb (22P05): salah pengirim, bukan server
+    if (["22021", "22P05"].includes(kodeGalat(e) ?? "")) return gagal(400, "input_tidak_valid", "Teks memuat karakter yang tidak didukung.");
     console.error(e);
     return gagal(500, "kesalahan_server", "Terjadi kesalahan di server. Coba lagi sebentar.");
   }

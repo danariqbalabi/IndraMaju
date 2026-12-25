@@ -40,8 +40,9 @@ import { kepalaRantai, tambahEvent, type PatchStatus } from "./chain";
 import { gagal, jalankan, ok, pastikan, sekarang, type Ctx, type Hasil } from "./core";
 import { csv } from "./csv";
 import dataSpasial from "./data-spasial.json";
-import { BATAS_UKURAN_FOTO, hapusExifJpeg, hashPerangkat, jenisDokumenValid, jenisFotoValid } from "./media";
+import { BATAS_UKURAN_DOKUMEN, BATAS_UKURAN_FOTO, hapusExifJpeg, hashPerangkat, isiSesuaiTipe, jenisDokumenValid, jenisFotoValid } from "./media";
 import { cekBatasIP } from "./ratelimit";
+import { pastikanTeksAman } from "./teks";
 
 const KOLOM_PROJECT =
   "id, nama_fiktif, kecamatan, titik, tapak, luas_lahan_m2, pbg_id, status_kepatuhan, status_kasus, flags, skor, jarak_pantai_m, hunian_lama, instansi, sla_deadline";
@@ -50,6 +51,14 @@ const KOLOM_REPORT = "id, kode_lacak, titik, jenis, deskripsi, foto_path, status
 /** Salinan public/data yang dibuat scripts/build-zona.ts: sungai, pantai, dan zona simulasi */
 const DATA_SPASIAL = dataSpasial as unknown as EngineData;
 
+const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+/** Buang berkas yang terlanjur diunggah saat penyimpanan datanya gagal. Gagal hapus cukup dicatat: bucket-nya privat. */
+async function hapusBerkas(ctx: Ctx, bucket: "bukti" | "dokumen", path: string | null): Promise<void> {
+  if (!path) return;
+  const { error } = await ctx.db.storage.from(bucket).remove([path]);
+  if (error) console.error(error);
+}
 
 export interface Berkas {
   bytes: Uint8Array;
@@ -184,10 +193,12 @@ export function kirimLaporan(ctx: Ctx, input: CreateReportRequest & { device_id:
     pastikan(titikValid(input.titik), "Titik harus berada di wilayah Kabupaten Indramayu.");
     pastikan(JENIS_DUGAAN_VALID.includes(input.jenis), "Jenis laporan tidak dikenal.");
     pastikan(typeof input.deskripsi === "string" && input.deskripsi.length <= 1000, "Deskripsi maksimal 1000 karakter.");
+    pastikanTeksAman(input.deskripsi, "Deskripsi");
     pastikan(typeof input.device_id === "string" && input.device_id.length >= 16 && input.device_id.length <= 64, "Perangkat tidak dikenali.");
     if (input.foto) {
       pastikan(jenisFotoValid(input.foto.tipe), "Foto harus JPEG (aplikasi mengubahnya otomatis sebelum unggah).");
       pastikan(input.foto.bytes.length <= BATAS_UKURAN_FOTO, "Ukuran foto maksimal 3 MB.");
+      pastikan(isiSesuaiTipe(input.foto.bytes, input.foto.tipe), "Isi berkas foto bukan JPEG.");
     }
 
     const now = sekarang(ctx);
@@ -234,13 +245,20 @@ export function kirimLaporan(ctx: Ctx, input: CreateReportRequest & { device_id:
         .select("id")
         .single();
       if (!error) id = data.id;
-      else if (error.code !== "23505") throw error;
+      else if (error.code !== "23505") {
+        await hapusBerkas(ctx, "bukti", foto_path);
+        throw error;
+      }
     }
-    pastikan(id, "Gagal membuat kode lacak, coba lagi.");
+    if (!id) {
+      await hapusBerkas(ctx, "bukti", foto_path);
+      throw new Error("kode lacak bentrok tiga kali");
+    }
     try {
       await tambahEvent(ctx, { entity_type: "report", entity_id: id, from_status: null, to_status: status, payload: { jenis: input.jenis, aksi: "laporan_masuk", project_id: proyek?.id ?? null, cek: { status: hasil_cek.status, skor: hasil_cek.skor } } });
     } catch (e) {
       await ctx.db.from("reports").delete().eq("id", id); // laporan tanpa jejak log tidak boleh ada
+      await hapusBerkas(ctx, "bukti", foto_path);
       throw e;
     }
 
@@ -301,6 +319,7 @@ export function mulaiVerifikasi(ctx: Ctx, id: string, peran: string | null, ip?:
     if (peran !== "dinas") return gagal(403, "peran_salah", "Hanya peran Dinas yang bisa memverifikasi.");
     const tolak = await cekBatasIP(ctx, ip, "dinas");
     if (tolak) return tolak;
+    if (!UUID.test(id)) return gagal(404, "tidak_ditemukan", "Laporan tidak ditemukan.");
     const { data: r, error } = await ctx.db.from("reports").select("status, project_id").eq("id", id).maybeSingle();
     if (error) throw error;
     if (!r) return gagal(404, "tidak_ditemukan", "Laporan tidak ditemukan.");
@@ -332,8 +351,10 @@ export function verifikasiLaporan(ctx: Ctx, id: string, peran: string | null, in
     if (peran !== "dinas") return gagal(403, "peran_salah", "Hanya peran Dinas yang bisa memverifikasi.");
     pastikan(["klarifikasi", "selesai", "ditindaklanjuti"].includes(input.keputusan), "Keputusan tidak dikenal.");
     pastikan(typeof input.catatan === "string" && input.catatan.trim().length > 0 && input.catatan.length <= 1000, "Catatan wajib diisi (maks 1000 karakter).");
+    pastikanTeksAman(input.catatan, "Catatan");
     const tolak = await cekBatasIP(ctx, ip, "dinas");
     if (tolak) return tolak;
+    if (!UUID.test(id)) return gagal(404, "tidak_ditemukan", "Laporan tidak ditemukan.");
     const { data: r, error } = await ctx.db.from("reports").select("status, responded_at").eq("id", id).maybeSingle();
     if (error) throw error;
     if (!r) return gagal(404, "tidak_ditemukan", "Laporan tidak ditemukan.");
@@ -352,6 +373,7 @@ export function moderasiFoto(ctx: Ctx, id: string, peran: string | null, input: 
     pastikan(typeof input.setujui === "boolean", "Isi setujui dengan true atau false.");
     const tolak = await cekBatasIP(ctx, ip, "dinas");
     if (tolak) return tolak;
+    if (!UUID.test(id)) return gagal(404, "tidak_ditemukan", "Laporan tidak ditemukan.");
     const { data: r, error } = await ctx.db.from("reports").select("status, foto_path, foto_disetujui, device_hash").eq("id", id).maybeSingle();
     if (error) throw error;
     if (!r) return gagal(404, "tidak_ditemukan", "Laporan tidak ditemukan.");
@@ -365,10 +387,7 @@ export function moderasiFoto(ctx: Ctx, id: string, peran: string | null, input: 
       { entity_type: "report", entity_id: id, from_status: r.status, to_status: r.status, payload: { aksi: "moderasi_foto", disetujui: input.setujui } },
       input.setujui ? { foto_disetujui: true } : { foto_path: null },
     );
-    if (!input.setujui) {
-      const { error: eHapus } = await ctx.db.storage.from("bukti").remove([r.foto_path]);
-      if (eHapus) console.error(eHapus); // berkas tersisa di bucket privat, tidak lagi dirujuk
-    }
+    if (!input.setujui) await hapusBerkas(ctx, "bukti", r.foto_path);
     return ok({ ...(await bacaLaporanPublik(ctx, id)), foto_disetujui: input.setujui });
   });
 }
@@ -381,6 +400,7 @@ export function keputusanProyek(ctx: Ctx, id: string, peran: string | null, inpu
     if (peran !== "dinas") return gagal(403, "peran_salah", "Hanya peran Dinas yang bisa memutuskan kasus.");
     pastikan(["verifikasi_dinas", "selesai", "ditindaklanjuti"].includes(input.keputusan), "Keputusan tidak dikenal.");
     pastikan(typeof input.catatan === "string" && input.catatan.trim().length > 0 && input.catatan.length <= 1000, "Catatan wajib diisi (maks 1000 karakter).");
+    pastikanTeksAman(input.catatan, "Catatan");
     const tolak = await cekBatasIP(ctx, ip, "dinas");
     if (tolak) return tolak;
     const { data: p, error } = await ctx.db.from("projects").select("status_kasus").eq("id", id).maybeSingle();
@@ -416,9 +436,11 @@ export function kirimHakJawab(ctx: Ctx, peran: string | null, input: CreateReply
     if (!sebagai || input.peran !== sebagai) return gagal(403, "peran_salah", "Hak jawab hanya untuk Dinas, Pengembang, atau pemilik rumah, sesuai peran yang dipilih.");
     pastikan(["pbg_sah", "bukti_hunian", "kajian_drainase", "surat_teguran", "revisi", "lainnya"].includes(input.jenis_dokumen), "Jenis dokumen tidak dikenal.");
     pastikan(typeof input.ringkasan === "string" && input.ringkasan.trim().length > 0 && input.ringkasan.length <= 2000, "Ringkasan wajib diisi (maks 2000 karakter).");
+    pastikanTeksAman(input.ringkasan, "Ringkasan");
     if (input.dokumen) {
       pastikan(jenisDokumenValid(input.dokumen.tipe), "Dokumen harus PDF, JPEG, atau PNG.");
-      pastikan(input.dokumen.bytes.length <= 5 * 1024 * 1024, "Ukuran dokumen maksimal 5 MB.");
+      pastikan(input.dokumen.bytes.length <= BATAS_UKURAN_DOKUMEN, "Ukuran dokumen maksimal 4 MB.");
+      pastikan(isiSesuaiTipe(input.dokumen.bytes, input.dokumen.tipe), "Isi dokumen tidak sesuai jenis berkasnya.");
     }
     const tolak = await cekBatasIP(ctx, ip, "hak_jawab");
     if (tolak) return tolak;
@@ -440,7 +462,10 @@ export function kirimHakJawab(ctx: Ctx, peran: string | null, input: CreateReply
       .insert({ project_id: input.project_id, peran: sebagai, jenis_dokumen: input.jenis_dokumen, ringkasan: input.ringkasan, dokumen_path })
       .select("*")
       .single();
-    if (e2) throw e2;
+    if (e2) {
+      await hapusBerkas(ctx, "dokumen", dokumen_path);
+      throw e2;
+    }
 
     const ke: StatusKasus = "klarifikasi";
     try {
@@ -451,6 +476,7 @@ export function kirimHakJawab(ctx: Ctx, peran: string | null, input: CreateReply
       );
     } catch (e) {
       await ctx.db.from("right_of_reply").delete().eq("id", data.id); // hak jawab tanpa jejak log tidak boleh ada
+      await hapusBerkas(ctx, "dokumen", dokumen_path);
       throw e;
     }
     return ok((await bentukHakJawab(ctx, [data as BarisHakJawab]))[0]!, 201);

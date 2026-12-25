@@ -4,7 +4,9 @@ import { bentukHakJawab, bentukLaporan, type BarisHakJawab, type BarisLaporan } 
 import type { Ctx } from "./core";
 import { keputusanProyek, kirimHakJawab, kirimLaporan, moderasiFoto, mulaiVerifikasi, titikValid } from "./handlers";
 import { csv } from "./csv";
-import { hapusExifJpeg, hashPerangkat } from "./media";
+import { hapusExifJpeg, hashPerangkat, isiSesuaiTipe } from "./media";
+import { jalankan } from "./core";
+import { pastikanTeksAman } from "./teks";
 
 describe("csv", () => {
   it("escape petik, koma, dan cegah formula injection", () => {
@@ -68,6 +70,40 @@ describe("validasi laporan (sebelum menyentuh database)", () => {
   it("foto selain JPEG ditolak", async () => {
     const r = await kirimLaporan(ctx, { ...dasar, foto: { bytes: new Uint8Array([1]), tipe: "image/png", nama: "a.png" } });
     expect(r.status).toBe(400);
+  });
+});
+
+describe("isi berkas dan teks bebas", () => {
+  const ctx = { db: null, env: {} } as unknown as Ctx;
+  const teks = (s: string) => new TextEncoder().encode(s);
+
+  it("byte awal harus cocok dengan tipe kiriman", async () => {
+    expect(isiSesuaiTipe(teks("%PDF-1.7"), "application/pdf")).toBe(true);
+    expect(isiSesuaiTipe(teks("<html>"), "application/pdf")).toBe(false);
+    expect(isiSesuaiTipe(new Uint8Array(), "image/jpeg")).toBe(false);
+    const r = await kirimLaporan(ctx, { titik: [108.3229, -6.3265], jenis: "lainnya", deskripsi: "", device_id: "perangkat-uji-123456", foto: { bytes: teks("<html>"), tipe: "image/jpeg", nama: "a.jpg" } });
+    expect(r.status).toBe(400);
+  });
+
+  it("dokumen di atas 4 MB ditolak server, bukan dipotong Vercel", async () => {
+    const r = await kirimHakJawab(ctx, "dinas", { project_id: "proyek-c", peran: "dinas", jenis_dokumen: "lainnya", ringkasan: "x", dokumen: { bytes: new Uint8Array(4 * 1024 * 1024 + 1), tipe: "application/pdf", nama: "a.pdf" } });
+    expect(r).toMatchObject({ status: 400, body: { pesan: "Ukuran dokumen maksimal 4 MB." } });
+  });
+
+  it("data pribadi, tautan, dan kata kasar ditolak", () => {
+    for (const s of ["hubungi 0812-3456-7890", "+62 812 3456 7890", "a@b.co", "lihat https://x.id", "NIK 3212012345678901", "dasar GOBLOK", "a\u0000b"])
+      expect(() => pastikanTeksAman(s, "Catatan"), s).toThrow();
+    for (const s of ["", "Dicek lapangan 12 Des 2026, KDB 78% dari 1.000 m2.", "Izin PBG-SIM-0003 terbit 2026-04-03", "Jarak 08 m dari titik 108.32290, -6.32650"])
+      expect(() => pastikanTeksAman(s, "Catatan"), s).not.toThrow();
+  });
+
+  it("catatan keputusan ikut disaring", async () => {
+    expect((await keputusanProyek(ctx, "proyek-a", "dinas", { keputusan: "selesai", catatan: "www.judi.id" })).status).toBe(400);
+  });
+
+  it("id laporan bukan UUID → 404, karakter NUL dari Postgres → 400", async () => {
+    expect((await mulaiVerifikasi(ctx, "bukan-uuid", "dinas")).status).toBe(404);
+    for (const code of ["22021", "22P05"]) expect((await jalankan(async () => { throw Object.assign(new Error(), { code }); })).status).toBe(400);
   });
 });
 

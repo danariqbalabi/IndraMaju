@@ -22,6 +22,7 @@ async function bacaGalat(res: Response): Promise<GalatApi> {
     const j = (await res.json()) as Partial<ApiError>;
     if (j?.pesan) return new GalatApi(res.status, j.error ?? "galat", j.pesan);
   } catch {}
+  if (res.status === 413) return new GalatApi(413, "terlalu_besar", "Berkas terlalu besar. Kecilkan dulu lalu coba lagi.");
   if (res.status >= 500)
     return new GalatApi(res.status, "server", "Server belum tersambung ke basis data. Coba lagi sebentar lagi.");
   return new GalatApi(res.status, "galat", `Permintaan gagal (kode ${res.status}).`);
