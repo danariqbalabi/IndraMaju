@@ -25,12 +25,12 @@ export function DasborInstansi() {
   );
 }
 
-function Angka({ nilai, satuan, label }: { nilai: number; satuan?: string; label: string }) {
+function Angka({ nilai, satuan, label }: { nilai: number | null; satuan?: string; label: string }) {
   return (
     <div className="flex flex-col gap-1">
       <p className="flex items-baseline gap-1">
-        <AngkaNaik nilai={nilai} className="tabular-nums text-data-xl text-ink" />
-        {satuan && <span className="tabular-nums text-data-s text-ink-3">{satuan}</span>}
+        {nilai === null ? <span className="text-body-m text-ink-3">Belum ada</span> : <AngkaNaik nilai={nilai} className="tabular-nums text-data-xl text-ink" />}
+        {satuan && nilai !== null && <span className="tabular-nums text-data-s text-ink-3">{satuan}</span>}
       </p>
       <p className="text-label-s text-ink-3">{label}</p>
     </div>
@@ -46,8 +46,8 @@ function KartuInstansi({ s }: { s: AgencyStats }) {
           {s.instansi}
         </h2>
         <div className="grid grid-cols-2 gap-x-6 gap-y-6">
-          <Angka nilai={Math.round(s.persen_tepat_sla)} satuan="%" label="diverifikasi tepat SLA" />
-          <Angka nilai={Math.round(s.rata_waktu_tanggap_jam)} satuan="jam" label="rata-rata waktu tanggap" />
+          <Angka nilai={s.persen_tepat_sla} satuan="%" label="diverifikasi tepat SLA" />
+          <Angka nilai={s.rata_waktu_tanggap_jam === null ? null : Math.round(s.rata_waktu_tanggap_jam)} satuan="jam" label="rata-rata waktu tanggap" />
           <Angka nilai={s.jumlah_laporan} label="laporan ditangani" />
           <Angka nilai={s.jumlah_hak_jawab} label="hak jawab diunggah" />
         </div>
@@ -116,8 +116,8 @@ function TabelRingkas({ data }: { data: AgencyStats[] }) {
               <tr key={s.instansi} className="border-t border-line">
                 <td className="py-2 pr-4 font-sans">{s.instansi}</td>
                 <td className="py-2 pr-4">{s.jumlah_laporan}</td>
-                <td className="py-2 pr-4">{angka(s.persen_tepat_sla)}%</td>
-                <td className="py-2 pr-4">{angka(s.rata_waktu_tanggap_jam)}</td>
+                <td className="py-2 pr-4">{s.persen_tepat_sla === null ? "Belum ada" : `${angka(s.persen_tepat_sla)}%`}</td>
+                <td className="py-2 pr-4">{s.rata_waktu_tanggap_jam === null ? "Belum ada" : angka(s.rata_waktu_tanggap_jam)}</td>
                 <td className="py-2">{s.jumlah_hak_jawab}</td>
               </tr>
             ))}

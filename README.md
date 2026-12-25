@@ -32,7 +32,7 @@ Butuh Node.js 20 atau lebih baru.
 git clone https://github.com/danariqbalabi/IndraMaju.git
 cd IndraMaju
 npm install
-npm test            # 88 tes: mesin aturan, simulator, data contoh, server, dan SQL di Postgres
+npm test            # 103 tes: mesin aturan, simulator, data contoh, server, dan SQL di Postgres
 npm run lint
 npm run build
 npm run dev --workspace @indramaju/web     # http://localhost:3000
@@ -48,13 +48,17 @@ Tanpa Supabase pun, mesin aturan, peta, dan simulator sudah jalan di browser kar
 4. Di Vercel, masukkan variabel yang sama. Cron harian di `apps/web/vercel.json` memanggil `/api/audit/checkpoint`.
 5. Uji end to end: `node --env-file=.env --import tsx scripts/smoke-test.mts` (tambah `--tulis` untuk uji tulis; data uji dihapus lagi).
 
+### Mengembalikan data demo
+
+Peran demo terbuka untuk siapa saja, jadi kasus contoh bisa ditutup pengunjung. Untuk kembali ke kondisi awal, jalankan seluruh isi `supabase/reset-demo.sql` di SQL editor. Semua laporan, keputusan, log, dan titik simpan di database dihapus lalu diisi ulang. Titik simpan lama di branch `audit-anchors` tidak dihapus, jadi reset tetap terlihat dari luar.
+
 ### Membangun ulang data
 
 Data di `public/data` sudah ikut di repo. Untuk membuatnya lagi:
 
 ```bash
 npm run data:osm      # ambil sungai, garis pantai, pusat kecamatan dari OpenStreetMap (butuh internet)
-npm run data:build    # GeoJSON ringan, zona simulasi, lima kasus contoh, supabase/seed.sql
+npm run data:build    # GeoJSON ringan, zona simulasi, lima kasus contoh, supabase/seed.sql dan reset-demo.sql
 ```
 
 `data:build` berhenti dengan galat bila kasus A sampai E menghasilkan status yang berbeda dari tabel PRD bagian 7.

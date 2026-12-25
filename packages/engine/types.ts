@@ -375,8 +375,10 @@ export type IntegrityResult =
 export interface AgencyStats {
   instansi: string;
   jumlah_laporan: number;
-  persen_tepat_sla: number;
-  rata_waktu_tanggap_jam: number;
+  /** null = belum ada laporan yang dijawab atau lewat tenggat */
+  persen_tepat_sla: number | null;
+  /** null = belum ada laporan yang dijawab */
+  rata_waktu_tanggap_jam: number | null;
   jumlah_hak_jawab: number;
   tren_mingguan: { minggu: string; laporan: number; selesai: number }[];
 }

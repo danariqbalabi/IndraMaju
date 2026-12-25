@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { bentukHakJawab, bentukLaporan, type BarisHakJawab, type BarisLaporan } from "./berkas";
 import type { Ctx } from "./core";
-import { keputusanProyek, kirimHakJawab, kirimLaporan, moderasiFoto, mulaiVerifikasi, titikValid } from "./handlers";
+import { keputusanProyek, kirimHakJawab, kirimLaporan, moderasiFoto, mulaiVerifikasi, statistikInstansi, titikValid } from "./handlers";
 import { csv } from "./csv";
 import { hapusExifJpeg, hashPerangkat, isiSesuaiTipe } from "./media";
 import { jalankan } from "./core";
@@ -113,6 +113,25 @@ describe("peran", () => {
     expect((await keputusanProyek(ctx, "proyek-a", "warga", { keputusan: "selesai", catatan: "x" })).status).toBe(403);
     expect((await moderasiFoto(ctx, "id", "pengembang", { setujui: true })).status).toBe(403);
     expect((await mulaiVerifikasi(ctx, "id", null)).status).toBe(403);
+  });
+});
+
+describe("statistik instansi", () => {
+  const statistik = async (reports: object[], hak: object[] = []) => {
+    const from = (t: string) => ({ select: async () => ({ data: t === "reports" ? reports : hak, error: null }) });
+    const r = await statistikInstansi({ db: { from }, env: {}, sekarang: () => new Date("2026-12-26T00:00:00Z") } as unknown as Ctx);
+    return (r.body as { persen_tepat_sla: number | null; rata_waktu_tanggap_jam: number | null }[])[0]!;
+  };
+  const lap = (b: object) => ({ instansi: "X", status: "terpantau", sla_deadline: null, responded_at: null, created_at: "2026-12-02T03:10:00Z", ...b });
+
+  it("laporan yang tidak pernah diambil dihitung terlambat setelah 5 hari kerja", async () => {
+    expect(await statistik([lap({})])).toMatchObject({ persen_tepat_sla: 0, rata_waktu_tanggap_jam: null });
+    expect(await statistik([lap({}), lap({ status: "selesai", responded_at: "2026-12-03T03:10:00Z", sla_deadline: "2026-12-09T00:00:00+00:00" })])).toMatchObject({ persen_tepat_sla: 50, rata_waktu_tanggap_jam: 24 });
+  });
+
+  it("belum ada data → null, bukan 0", async () => {
+    expect(await statistik([lap({ created_at: "2026-12-25T00:00:00Z" })])).toMatchObject({ persen_tepat_sla: null, rata_waktu_tanggap_jam: null });
+    expect(await statistik([], [{ id: "1", projects: { instansi: "X" } }])).toMatchObject({ persen_tepat_sla: null });
   });
 });
 

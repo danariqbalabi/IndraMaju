@@ -579,7 +579,7 @@ export function statistikInstansi(ctx: Ctx) {
     ]);
     if (lap.error) throw lap.error;
     if (hak.error) throw hak.error;
-    const now = sekarang(ctx).toISOString();
+    const now = sekarang(ctx);
     const hakPer = new Map<string, number>();
     for (const h of (hak.data ?? []) as unknown as { projects: { instansi: string } | null }[]) {
       const i = h.projects?.instansi;
@@ -590,13 +590,15 @@ export function statistikInstansi(ctx: Ctx) {
     for (const i of hakPer.keys()) if (!per.has(i)) per.set(i, []);
     const hasil: AgencyStats[] = [...per.entries()].map(([instansi, rs]) => {
       const dijawab = rs.filter((r) => r.responded_at);
-      const tepat = dijawab.filter((r) => !r.sla_deadline || r.responded_at! <= r.sla_deadline);
+      // Laporan yang tidak pernah diambil tidak punya tenggat, jadi tenggatnya dihitung dari hari masuk
+      const tenggat = (r: { sla_deadline: string | null; created_at: string }) => (r.sla_deadline ? new Date(r.sla_deadline) : tenggatSLA(new Date(r.created_at)));
+      const tepat = dijawab.filter((r) => new Date(r.responded_at!) <= tenggat(r));
       // Lewat tenggat tanpa jawaban dihitung terlambat, bukan diabaikan
-      const terlambatBelumDijawab = rs.filter((r) => !r.responded_at && r.sla_deadline && r.sla_deadline < now).length;
+      const terlambatBelumDijawab = rs.filter((r) => !r.responded_at && !STATUS_FINAL.includes(r.status) && tenggat(r) < now).length;
       const penyebut = dijawab.length + terlambatBelumDijawab;
       const rataJam = dijawab.length
         ? dijawab.reduce((a, r) => a + (new Date(r.responded_at!).getTime() - new Date(r.created_at).getTime()), 0) / dijawab.length / 3600000
-        : 0;
+        : null;
       const minggu = new Map<string, { laporan: number; selesai: number }>();
       for (const r of rs) {
         const d = new Date(r.created_at);
@@ -610,8 +612,8 @@ export function statistikInstansi(ctx: Ctx) {
       return {
         instansi,
         jumlah_laporan: rs.length,
-        persen_tepat_sla: penyebut ? Math.round((tepat.length / penyebut) * 100) : 0,
-        rata_waktu_tanggap_jam: Math.round(rataJam * 10) / 10,
+        persen_tepat_sla: penyebut ? Math.round((tepat.length / penyebut) * 100) : null,
+        rata_waktu_tanggap_jam: rataJam === null ? null : Math.round(rataJam * 10) / 10,
         jumlah_hak_jawab: hakPer.get(instansi) ?? 0,
         tren_mingguan: [...minggu.entries()].sort().map(([minggu, v]) => ({ minggu, ...v })),
       };

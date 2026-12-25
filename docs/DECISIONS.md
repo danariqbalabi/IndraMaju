@@ -22,3 +22,5 @@ Ringkas, dengan alasannya. Perubahan rumus atau angka harus lewat Danar.
 18. **Hak akses tabel ditulis eksplisit di migrasi.** Proyek Supabase baru tidak lagi memberikannya otomatis.
 19. **Perubahan status memeriksa status asal di dalam transaksi.** Dua petugas yang menekan tombol bersamaan menghasilkan satu entri log; yang kalah cepat mendapat 409.
 20. **Offset sungai diukur dari poligon air OpenStreetMap** (median per ruas), bukan satu angka untuk semua sungai. Yang dipakai ruas paling menentukan, bukan garis tengah terdekat.
+21. **Nama berkas titik simpan memuat potongan tanda tangan.** Setelah data demo di-reset, nomor urut yang sama terbit sebagai berkas baru dan tidak menimpa atau bentrok dengan bukti lama.
+22. **Laporan yang dibiarkan tetap dihitung terlambat.** Kalau hanya yang diambil yang dihitung, instansi yang mengabaikan laporan justru terlihat bagus.

@@ -15,14 +15,14 @@ Tanpa akun. Peran demo dikirim lewat header `x-demo-role: warga | dinas | pengem
 | `GET /api/reports/{kode}` | pelacakan lewat kode lacak (`IM-XXXX-XXXX`) beserta riwayat |
 | `GET /api/audit/log?from_seq=` | seluruh entri log audit, tanpa batas 1000 baris |
 | `GET /api/audit/checkpoints` | titik simpan bertanda tangan dan kunci publik |
-| `GET /api/stats/agencies` | kinerja instansi: laporan, persen tepat SLA, waktu tanggap, hak jawab (P1) |
+| `GET /api/stats/agencies` | kinerja instansi: laporan, persen tepat SLA, waktu tanggap, hak jawab (P1). `null` bila belum ada datanya. Laporan yang tidak pernah diambil dihitung terlambat setelah 5 hari kerja sejak masuk |
 | `GET /api/export/{proyek,laporan,izin-janggal}.csv` | data terbuka CC BY 4.0 |
 
 ## Tulis
 
 | Metode dan jalur | Peran | Isi |
 |---|---|---|
-| `POST /api/reports` | siapa pun | multipart: `titik` (`[lng,lat]` di Kabupaten Indramayu), `jenis`, `deskripsi` (maks 1000), `device_id`, `foto?` (JPEG maks 3 MB). Server menghitung dan menyimpan `hasil_cek` di titik itu. Balasan `201 { kode_lacak, status }`. Maks 3 laporan per perangkat per hari |
+| `POST /api/reports` | siapa pun | multipart: `titik` (`[lng,lat]` di Kabupaten Indramayu), `jenis`, `deskripsi` (maks 1000), `device_id`, `foto?` (JPEG maks 3 MB). Server menghitung dan menyimpan `hasil_cek` di titik itu. Balasan `201 { kode_lacak, status }`. Maks 3 laporan per perangkat dan 30 per jaringan per hari |
 | `POST /api/reports/{id}/claim` | dinas | mulai verifikasi, SLA 5 hari kerja berjalan |
 | `POST /api/reports/{id}/verify` | dinas | `{ keputusan: klarifikasi \| selesai \| ditindaklanjuti, catatan }`. Laporan harus sudah di tahap verifikasi, selain itu `409` |
 | `POST /api/reports/{id}/foto` | dinas | `{ setujui: boolean }`, dengan `x-device-id` perangkat pengirim (selain itu `403 foto_terkunci`). Foto baru tampil publik setelah disetujui; bila ditolak file dihapus |

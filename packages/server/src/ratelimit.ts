@@ -4,7 +4,8 @@ import { hashPerangkat } from "./media";
 import { gagal, type Ctx, type Hasil } from "./core";
 
 export const BATAS_TULIS = {
-  lapor: { maks: 10, menit: 24 * 60 },
+  // Satu wifi sekolah atau kantor bisa dipakai banyak orang; per perangkat tetap 3 laporan per hari
+  lapor: { maks: 30, menit: 24 * 60 },
   dinas: { maks: 60, menit: 60 },
   hak_jawab: { maks: 20, menit: 60 },
 } as const;
@@ -23,4 +24,11 @@ export async function cekBatasIP(ctx: Ctx, ip: string | null | undefined, aksi: 
   const { error: e2 } = await ctx.db.from("rate_hits").insert({ kunci, aksi });
   if (e2) throw e2;
   return null;
+}
+
+/** Hapus catatan batas yang sudah tidak dipakai (> 2 hari). Dipanggil cron harian; gagal tidak menghentikan cron. */
+export async function bersihkanBatasIP(ctx: Ctx): Promise<void> {
+  const batas = new Date((ctx.sekarang?.() ?? new Date()).getTime() - 2 * 86_400_000).toISOString();
+  const { error } = await ctx.db.from("rate_hits").delete().lt("created_at", batas);
+  if (error) console.error(error);
 }
