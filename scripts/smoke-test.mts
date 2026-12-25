@@ -181,7 +181,21 @@ if (!TULIS) {
     cek("verifikasi laporan yang sudah final → 409", (await verifikasiLaporan(ctx, id, "dinas", { keputusan: "selesai", catatan: "lagi" })).status === 409);
 
     const h0 = await kirimHakJawab(ctx, "warga", { project_id: "proyek-c", peran: "pengembang", jenis_dokumen: "pbg_sah", ringkasan: "x" });
-    cek("hak jawab oleh warga ditolak (403)", h0.status === 403);
+    cek("warga mengaku Pengembang ditolak (403)", h0.status === 403);
+    const hw = await kirimHakJawab(ctx, "warga", {
+      project_id: "proyek-c",
+      peran: "pemilik_rumah",
+      jenis_dokumen: "bukti_hunian",
+      ringkasan: "uji smoke test: rumah sudah berdiri lama",
+      dokumen: { bytes: new TextEncoder().encode("%PDF-1.4 uji"), tipe: "application/pdf", nama: "s.pdf" },
+    });
+    const hwb = ambil<{ id: string; peran: string; dokumen_url: string | null; dokumen_tertutup?: boolean }>(hw);
+    cek("hak jawab pemilik rumah → 201, dokumennya tidak dibuka ke publik", hw.status === 201 && hwb.peran === "pemilik_rumah" && hwb.dokumen_url === null && hwb.dokumen_tertutup === true, hw);
+    if (hwb.id) {
+      dibuat.balasan.push(hwb.id);
+      const { data: dw } = await ctx.db.from("right_of_reply").select("dokumen_path").eq("id", hwb.id).single();
+      if (dw?.dokumen_path) dibuat.foto.push(`dokumen:${dw.dokumen_path}`);
+    }
     const h1 = await kirimHakJawab(ctx, "pengembang", {
       project_id: "proyek-c",
       peran: "pengembang",

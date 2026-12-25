@@ -1,7 +1,7 @@
 "use client";
 
 import { SLA_HARI_KERJA } from "@indramaju/engine";
-import type { ProjectDetail, Report } from "@indramaju/engine/types";
+import { LABEL_PERAN_HAK_JAWAB, type ProjectDetail, type Report } from "@indramaju/engine/types";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, useSyncExternalStore } from "react";
@@ -196,7 +196,7 @@ export function DetailLacak({ kode }: { kode: string }) {
   );
 }
 
-/** Kasus proyek yang tertaut ke laporan: status kasus + hak jawab Dinas/Pengembang (alur M5 lengkap) */
+/** Kasus proyek yang tertaut ke laporan: status kasus + hak jawab (alur M5 lengkap) */
 function KasusTerkait({ id }: { id: string }) {
   const q = usePermintaan<ProjectDetail>(`/api/projects/${encodeURIComponent(id)}`);
   const d = q.data;
@@ -216,15 +216,15 @@ function KasusTerkait({ id }: { id: string }) {
       <div className="flex flex-col gap-2.5">
         <p className="text-label-s text-ink-3">Hak jawab</p>
         {d.hak_jawab.length === 0 ? (
-          <p className="text-body-s text-ink-2">Belum ada hak jawab dari Dinas atau Pengembang.</p>
+          <p className="text-body-s text-ink-2">Belum ada hak jawab dari Dinas, Pengembang, atau pemilik rumah.</p>
         ) : (
           <ul className="flex flex-col gap-2.5">
             {d.hak_jawab.map((h) => (
               <li key={h.id} className="flex flex-col gap-1 rounded-[14px] border border-line p-3">
                 <p className="flex flex-wrap items-center justify-between gap-2 text-label-s text-ink-3">
                   <span className="text-label-m text-ink">{NAMA_DOKUMEN[h.jenis_dokumen] ?? h.jenis_dokumen}</span>
-                  <span className="capitalize">
-                    {h.peran} · {tanggal(h.created_at)}
+                  <span>
+                    {LABEL_PERAN_HAK_JAWAB[h.peran]} · {tanggal(h.created_at)}
                   </span>
                 </p>
                 <p className="text-body-s text-ink-2">{h.ringkasan}</p>

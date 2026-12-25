@@ -40,6 +40,15 @@ export async function bentukLaporan(ctx: Ctx, baris: BarisLaporan[], hashPeminta
 export type BarisHakJawab = Omit<RightOfReply, "dokumen_url"> & { dokumen_path: string | null };
 
 export async function bentukHakJawab(ctx: Ctx, baris: BarisHakJawab[]): Promise<RightOfReply[]> {
-  const tautan = await tautanBerkas(ctx, "dokumen", baris.flatMap((h) => (h.dokumen_path ? [h.dokumen_path] : [])));
-  return baris.map(({ dokumen_path, ...h }) => ({ ...h, dokumen_url: dokumen_path ? (tautan.get(dokumen_path) ?? null) : null }));
+  // Dokumen pemilik rumah bisa memuat data pribadi (sertifikat, KTP): keberadaannya disebut, isinya tidak dibuka
+  const terbuka = (h: BarisHakJawab) => !!h.dokumen_path && h.peran !== "pemilik_rumah";
+  const tautan = await tautanBerkas(ctx, "dokumen", baris.filter(terbuka).map((h) => h.dokumen_path!));
+  return baris.map((b) => {
+    const { dokumen_path, ...h } = b;
+    return {
+      ...h,
+      dokumen_url: dokumen_path && terbuka(b) ? (tautan.get(dokumen_path) ?? null) : null,
+      ...(dokumen_path && !terbuka(b) ? { dokumen_tertutup: true } : {}),
+    };
+  });
 }

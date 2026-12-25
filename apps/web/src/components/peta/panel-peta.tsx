@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  LABEL_PERAN_HAK_JAWAB,
   LABEL_STATUS_KEPATUHAN,
   luasM2,
   type CheckResult,
@@ -230,6 +231,7 @@ export function PanelTitik({
 
 export const NAMA_DOKUMEN: Record<string, string> = {
   pbg_sah: "PBG sah",
+  bukti_hunian: "Bukti hunian lama",
   kajian_drainase: "Kajian drainase",
   surat_teguran: "Surat teguran",
   revisi: "Revisi rencana",
@@ -316,11 +318,12 @@ export function PanelProyek({
                   <li key={h.id} className="flex flex-col gap-1 rounded-[14px] border border-line p-3.5">
                     <p className="flex flex-wrap items-center justify-between gap-2 text-label-s text-ink-3">
                       <span className="text-label-m text-ink">{NAMA_DOKUMEN[h.jenis_dokumen]}</span>
-                      <span className="capitalize">
-                        {h.peran} · {tanggal(h.created_at)}
+                      <span>
+                        {LABEL_PERAN_HAK_JAWAB[h.peran]} · {tanggal(h.created_at)}
                       </span>
                     </p>
                     <p className="text-body-s text-ink-2">{h.ringkasan}</p>
+                    {h.dokumen_tertutup && <p className="text-label-s text-ink-3">Dokumen dilampirkan, tidak ditampilkan karena bisa memuat data pribadi.</p>}
                     {h.dokumen_url && (
                       <a href={h.dokumen_url} target="_blank" rel="noreferrer" className="inline-flex w-fit items-center gap-1 text-label-s text-accent-ink hover:underline">
                         Lihat dokumen <Ikon nama="external" ukuran={12} />
@@ -355,12 +358,10 @@ export function PanelProyek({
               <Ikon nama="camera" ukuran={16} />
               Laporkan
             </Link>
-            {(peran === "dinas" || peran === "pengembang") && (
-              <Link href={`/portal?proyek=${p.id}`} className={tautanSekunder}>
-                <Ikon nama="upload" ukuran={16} />
-                Beri hak jawab
-              </Link>
-            )}
+            <Link href={`/portal?proyek=${p.id}`} className={tautanSekunder}>
+              <Ikon nama="upload" ukuran={16} />
+              {peran === "dinas" || peran === "pengembang" ? "Beri hak jawab" : "Ini rumah saya, beri hak jawab"}
+            </Link>
           </div>
         </>
       )}

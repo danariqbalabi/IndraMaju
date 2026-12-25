@@ -10,7 +10,7 @@ import { PilButton } from "../ui/liquid-glass-button";
 import { PortalDinas } from "./dinas";
 import { FormHakJawab } from "./hak-jawab";
 
-// Portal demo untuk peran Dinas dan Pengembang (role switcher, tanpa login; server memeriksa x-demo-role).
+// Portal demo untuk peran Dinas, Pengembang, dan warga pemilik rumah (role switcher, tanpa login; server memeriksa x-demo-role).
 // Setiap aksi di sini menambah satu entri ke rantai log audit.
 
 
@@ -21,9 +21,9 @@ export function Portal() {
     return (
       <div className="flex max-w-[640px] flex-col gap-6">
         <p className="text-body-l text-ink-2">
-          Portal ini untuk peran <strong className="font-medium text-ink">Dinas</strong> (memverifikasi laporan) dan{" "}
-          <strong className="font-medium text-ink">Pengembang</strong> (memberi hak jawab). Tidak perlu login; pilih peran di bawah atau di kepala
-          halaman.
+          Rumahmu masuk daftar pemeriksaan? Kamu berhak menjawab lewat formulir di bawah. Portal ini juga dipakai{" "}
+          <strong className="font-medium text-ink">Dinas</strong> (memverifikasi laporan) dan <strong className="font-medium text-ink">Pengembang</strong>{" "}
+          (memberi hak jawab). Tidak perlu login; pilih peran di sini atau di kepala halaman.
         </p>
         <div className="flex flex-wrap gap-2">
           <PilButton type="button" onClick={() => setPeran("dinas")} className="h-11 px-5">
@@ -33,6 +33,7 @@ export function Portal() {
             Masuk sebagai Pengembang
           </button>
         </div>
+        <FormHakJawab peran="pemilik_rumah" />
       </div>
     );
   }

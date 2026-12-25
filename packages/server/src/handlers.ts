@@ -25,6 +25,7 @@ import {
   type FlaggedPermit,
   type LngLat,
   type ModerateFotoRequest,
+  type PeranHakJawab,
   type Permit,
   type Project,
   type ProjectDetail,
@@ -406,11 +407,14 @@ export function keputusanProyek(ctx: Ctx, id: string, peran: string | null, inpu
 
 // --- Hak jawab ---------------------------------------------------------------
 
+/** Peran demo → pihak hak jawab. Warga menjawab sebagai pemilik rumah yang diperiksa (PRD F5). */
+const PERAN_HAK_JAWAB: Record<string, PeranHakJawab | undefined> = { dinas: "dinas", pengembang: "pengembang", warga: "pemilik_rumah" };
+
 export function kirimHakJawab(ctx: Ctx, peran: string | null, input: CreateReplyRequest & { dokumen?: Berkas }, ip?: string | null) {
   return jalankan(async (): Promise<Hasil<RightOfReply>> => {
-    if (peran !== "dinas" && peran !== "pengembang") return gagal(403, "peran_salah", "Hak jawab hanya untuk peran Dinas atau Pengembang.");
-    pastikan(input.peran === peran, "Peran tidak cocok.");
-    pastikan(["pbg_sah", "kajian_drainase", "surat_teguran", "revisi", "lainnya"].includes(input.jenis_dokumen), "Jenis dokumen tidak dikenal.");
+    const sebagai = PERAN_HAK_JAWAB[peran ?? ""];
+    if (!sebagai || input.peran !== sebagai) return gagal(403, "peran_salah", "Hak jawab hanya untuk Dinas, Pengembang, atau pemilik rumah, sesuai peran yang dipilih.");
+    pastikan(["pbg_sah", "bukti_hunian", "kajian_drainase", "surat_teguran", "revisi", "lainnya"].includes(input.jenis_dokumen), "Jenis dokumen tidak dikenal.");
     pastikan(typeof input.ringkasan === "string" && input.ringkasan.trim().length > 0 && input.ringkasan.length <= 2000, "Ringkasan wajib diisi (maks 2000 karakter).");
     if (input.dokumen) {
       pastikan(jenisDokumenValid(input.dokumen.tipe), "Dokumen harus PDF, JPEG, atau PNG.");
@@ -433,7 +437,7 @@ export function kirimHakJawab(ctx: Ctx, peran: string | null, input: CreateReply
     }
     const { data, error: e2 } = await ctx.db
       .from("right_of_reply")
-      .insert({ project_id: input.project_id, peran, jenis_dokumen: input.jenis_dokumen, ringkasan: input.ringkasan, dokumen_path })
+      .insert({ project_id: input.project_id, peran: sebagai, jenis_dokumen: input.jenis_dokumen, ringkasan: input.ringkasan, dokumen_path })
       .select("*")
       .single();
     if (e2) throw e2;
@@ -442,7 +446,7 @@ export function kirimHakJawab(ctx: Ctx, peran: string | null, input: CreateReply
     try {
       await tambahEvent(
         ctx,
-        { entity_type: "project", entity_id: input.project_id, from_status: p.status_kasus, to_status: ke, payload: { aksi: "hak_jawab", peran, jenis_dokumen: input.jenis_dokumen, reply_id: data.id } },
+        { entity_type: "project", entity_id: input.project_id, from_status: p.status_kasus, to_status: ke, payload: { aksi: "hak_jawab", peran: sebagai, jenis_dokumen: input.jenis_dokumen, reply_id: data.id } },
         { status_kasus: ke },
       );
     } catch (e) {

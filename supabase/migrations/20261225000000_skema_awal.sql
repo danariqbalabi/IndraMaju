@@ -87,8 +87,8 @@ create index reports_device_created on reports (device_hash, created_at);
 create table right_of_reply (
   id uuid primary key default gen_random_uuid(),
   project_id text not null references projects(id),
-  peran text not null check (peran in ('dinas','pengembang')),
-  jenis_dokumen text not null check (jenis_dokumen in ('pbg_sah','kajian_drainase','surat_teguran','revisi','lainnya')),
+  peran text not null check (peran in ('dinas','pengembang','pemilik_rumah')),
+  jenis_dokumen text not null check (jenis_dokumen in ('pbg_sah','bukti_hunian','kajian_drainase','surat_teguran','revisi','lainnya')),
   dokumen_path text,                  -- path di bucket privat 'dokumen'
   ringkasan text not null check (char_length(ringkasan) <= 2000),
   created_at timestamptz not null default now()

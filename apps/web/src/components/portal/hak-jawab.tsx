@@ -1,6 +1,6 @@
 "use client";
 
-import type { Peran, Project, RightOfReply } from "@indramaju/engine/types";
+import type { PeranHakJawab, Project, RightOfReply } from "@indramaju/engine/types";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useId, useRef, useState } from "react";
@@ -11,11 +11,22 @@ import { kelasSekunder } from "../app/kontrol";
 import { Ikon } from "../ikon";
 import { PilButton } from "../ui/liquid-glass-button";
 
-// Form hak jawab (Dinas dan Pengembang): ringkasan + dokumen pendukung, tercatat di log audit.
+// Form hak jawab (Dinas, Pengembang, dan pemilik rumah): ringkasan + dokumen pendukung, tercatat di log audit.
 
 export const kotak = "kaca flex flex-col gap-5 rounded-[22px] p-6";
 
-const DOKUMEN: Record<"dinas" | "pengembang", { nilai: RightOfReply["jenis_dokumen"]; label: string }[]> = {
+const TEKS: Record<PeranHakJawab, { judul: string; contoh: string }> = {
+  dinas: { judul: "Unggah tanggapan dinas", contoh: "mis. Teguran tertulis pertama dikirim 10 Des." },
+  pengembang: { judul: "Ajukan hak jawab", contoh: "mis. PBG terbit 2025; KDB terukur termasuk kanopi non-permanen." },
+  pemilik_rumah: { judul: "Jawab sebagai pemilik rumah", contoh: "mis. Rumah ini sudah kami tempati sejak 1995. Kami minta penjelasan soal relokasi dan ganti rugi." },
+};
+
+const DOKUMEN: Record<PeranHakJawab, { nilai: RightOfReply["jenis_dokumen"]; label: string }[]> = {
+  pemilik_rumah: [
+    { nilai: "bukti_hunian", label: "Bukti hunian lama" },
+    { nilai: "pbg_sah", label: "PBG/IMB sah" },
+    { nilai: "lainnya", label: "Lainnya" },
+  ],
   pengembang: [
     { nilai: "pbg_sah", label: "PBG sah" },
     { nilai: "kajian_drainase", label: "Kajian drainase" },
@@ -29,7 +40,7 @@ const DOKUMEN: Record<"dinas" | "pengembang", { nilai: RightOfReply["jenis_dokum
   ],
 };
 
-export function FormHakJawab({ peran }: { peran: Extract<Peran, "dinas" | "pengembang"> }) {
+export function FormHakJawab({ peran }: { peran: PeranHakJawab }) {
   const sp = useSearchParams();
   const id = useId();
   const proyek = usePermintaan<Project[]>("/api/projects");
@@ -57,7 +68,7 @@ export function FormHakJawab({ peran }: { peran: Extract<Peran, "dinas" | "penge
     f.set("ringkasan", ringkasan.trim());
     if (dokumen) f.set("dokumen", dokumen);
     try {
-      setTerkirim(await kirim<RightOfReply>("/api/replies", f, peran));
+      setTerkirim(await kirim<RightOfReply>("/api/replies", f, peran === "pemilik_rumah" ? "warga" : peran));
       setRingkasan("");
       setDokumen(null);
     } catch (err) {
@@ -71,7 +82,7 @@ export function FormHakJawab({ peran }: { peran: Extract<Peran, "dinas" | "penge
     <section aria-labelledby={`${id}-judul`} className={kotak}>
       <div className="flex flex-col gap-1">
         <h2 id={`${id}-judul`} className="text-h3 text-ink">
-          {peran === "dinas" ? "Unggah tanggapan dinas" : "Ajukan hak jawab"}
+          {TEKS[peran].judul}
         </h2>
         <p className="text-body-s text-ink-2">Masuk ke log audit publik dan status kasus proyek berubah jadi Klarifikasi.</p>
       </div>
@@ -127,7 +138,7 @@ export function FormHakJawab({ peran }: { peran: Extract<Peran, "dinas" | "penge
             maxLength={2000}
             value={ringkasan}
             onChange={(e) => setRingkasan(e.target.value)}
-            placeholder={peran === "pengembang" ? "mis. PBG terbit 2025; KDB terukur termasuk kanopi non-permanen." : "mis. Teguran tertulis pertama dikirim 10 Des."}
+            placeholder={TEKS[peran].contoh}
             className="resize-none rounded-md border border-line-strong bg-surface px-3.5 py-3 text-body-m text-ink outline-none placeholder:text-ink-3 focus:border-focus"
           />
         </div>
@@ -156,6 +167,9 @@ export function FormHakJawab({ peran }: { peran: Extract<Peran, "dinas" | "penge
               setDokumen(f);
             }}
           />
+          {peran === "pemilik_rumah" && (
+            <p className="text-label-s text-ink-3">Dokumenmu tidak ditampilkan ke publik. Jangan tulis nama lengkap, NIK, atau nomor telepon di ringkasan.</p>
+          )}
           {galatDok && <p className="text-label-s text-[var(--color-status-pelanggaran-fg)]">{galatDok}</p>}
         </div>
 

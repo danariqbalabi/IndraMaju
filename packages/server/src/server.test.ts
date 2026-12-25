@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { bentukLaporan, type BarisLaporan } from "./berkas";
+import { bentukHakJawab, bentukLaporan, type BarisHakJawab, type BarisLaporan } from "./berkas";
 import type { Ctx } from "./core";
-import { keputusanProyek, kirimLaporan, moderasiFoto, mulaiVerifikasi, titikValid } from "./handlers";
+import { keputusanProyek, kirimHakJawab, kirimLaporan, moderasiFoto, mulaiVerifikasi, titikValid } from "./handlers";
 import { csv } from "./csv";
 import { hapusExifJpeg, hashPerangkat } from "./media";
 
@@ -104,5 +104,19 @@ describe("foto laporan", () => {
   it("disetujui atau tanpa foto", async () => {
     expect((await bentukLaporan(ctx, [baris({ foto_disetujui: true, device_hash: "h1" })]))[0]!.foto_url).toContain("token=");
     expect((await bentukLaporan(ctx, [baris({ foto_path: null })]))[0]).toEqual({ id: "1", foto_url: null });
+  });
+
+  it("dokumen pemilik rumah tidak dibuka, dokumen Pengembang dibuka", async () => {
+    const h = (peran: string) => ({ id: "1", peran, dokumen_path: "d.pdf" }) as BarisHakJawab;
+    const [warga, pengembang] = await bentukHakJawab(ctx, [h("pemilik_rumah"), h("pengembang")]);
+    expect(warga).toEqual({ id: "1", peran: "pemilik_rumah", dokumen_url: null, dokumen_tertutup: true });
+    expect(pengembang!.dokumen_url).toContain("d.pdf");
+  });
+
+  it("hak jawab memakai pihak yang sesuai peran", async () => {
+    const isi = { project_id: "proyek-c", jenis_dokumen: "lainnya" as const, ringkasan: "x" };
+    expect((await kirimHakJawab(ctx, "warga", { ...isi, peran: "pengembang" })).status).toBe(403);
+    expect((await kirimHakJawab(ctx, "pengembang", { ...isi, peran: "pemilik_rumah" })).status).toBe(403);
+    expect((await kirimHakJawab(ctx, null, { ...isi, peran: "dinas" })).status).toBe(403);
   });
 });

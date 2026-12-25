@@ -309,14 +309,26 @@ export interface Report {
   foto_terkunci?: boolean;
 }
 
+/** Pihak yang boleh memberi hak jawab (PRD F5) */
+export type PeranHakJawab = Extract<Peran, "dinas" | "pengembang"> | "pemilik_rumah";
+
+export const LABEL_PERAN_HAK_JAWAB: Record<PeranHakJawab, string> = {
+  dinas: "Dinas",
+  pengembang: "Pengembang",
+  pemilik_rumah: "Pemilik rumah",
+};
+
 /** Tabel right_of_reply */
 export interface RightOfReply {
   id: string;
   project_id: string;
-  peran: Extract<Peran, "dinas" | "pengembang">;
-  jenis_dokumen: "pbg_sah" | "kajian_drainase" | "surat_teguran" | "revisi" | "lainnya";
+  /** pemilik_rumah = warga yang rumahnya diperiksa, mis. rumah lama di bantaran (dikirim dengan x-demo-role: warga) */
+  peran: PeranHakJawab;
+  jenis_dokumen: "pbg_sah" | "bukti_hunian" | "kajian_drainase" | "surat_teguran" | "revisi" | "lainnya";
   /** Tautan sementara (1 jam) */
   dokumen_url: string | null;
+  /** true bila ada dokumen dari pemilik rumah: tidak dibuka ke publik karena bisa memuat data pribadi */
+  dokumen_tertutup?: boolean;
   ringkasan: string;
   created_at: string;
 }
