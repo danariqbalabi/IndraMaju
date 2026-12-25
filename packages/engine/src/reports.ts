@@ -1,5 +1,6 @@
 // Aturan laporan dan SLA (M5).
-import type { JenisDugaan, LngLat } from "../types";
+import type { EngineData, HasilCekLaporan, JenisDugaan, LngLat } from "../types";
+import { cekKepatuhan } from "./check";
 import { jarakTitik } from "./geo";
 import { ANOMALI, SLA_HARI_KERJA } from "./rules";
 
@@ -53,6 +54,20 @@ export const INSTANSI = {
 
 export function instansiUntuk(jenis: JenisDugaan): string {
   return jenis === "alih_fungsi_sawah" ? INSTANSI.pertanian : INSTANSI.tata_ruang;
+}
+
+/**
+ * Cek otomatis di titik laporan (PRD F5: laporan berisi titik, foto, dan hasil cek).
+ * Laporan relokasi datang dari penghuni lama, jadi hasilnya memakai bahasa pendampingan.
+ */
+export function cekLaporan(titik: LngLat, jenis: JenisDugaan, data: EngineData): HasilCekLaporan {
+  const r = cekKepatuhan({ titik, pbg: null, hunian_lama: jenis === "relokasi_belum_jelas" }, data);
+  return {
+    status: r.status,
+    skor: r.skor.total,
+    pendampingan: r.pendampingan,
+    pemeriksaan: r.pemeriksaan.map(({ jenis, nilai, batas, satuan, aturan_keras, indikasi_kasar, dihitung }) => ({ jenis, nilai, batas, satuan, aturan_keras, indikasi_kasar, dihitung })),
+  };
 }
 
 /** Kode lacak berawalan IM, 8 karakter tanpa huruf/angka yang mirip (0/O, 1/I) */

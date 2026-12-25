@@ -9,6 +9,7 @@ import {
   LABEL_STATUS_KEPATUHAN,
   BBOX_INDRAMAYU,
   buatKodeLacak,
+  cekLaporan,
   instansiUntuk,
   jarakTitik,
   sinyalAnomali,
@@ -16,6 +17,7 @@ import {
   type AgencyStats,
   type AuditLogResponse,
   type CheckpointsResponse,
+  type EngineData,
   type CreateReplyRequest,
   type CreateReportRequest,
   type CreateReportResponse,
@@ -35,12 +37,16 @@ import {
 import { tambahEvent, type PatchStatus } from "./chain";
 import { gagal, jalankan, ok, pastikan, sekarang, type Ctx, type Hasil } from "./core";
 import { csv } from "./csv";
+import dataSpasial from "./data-spasial.json";
 import { BATAS_UKURAN_FOTO, hapusExifJpeg, hashPerangkat, jenisDokumenValid, jenisFotoValid } from "./media";
 import { cekBatasIP } from "./ratelimit";
 
 const KOLOM_PROJECT =
   "id, nama_fiktif, kecamatan, titik, tapak, luas_lahan_m2, pbg_id, status_kepatuhan, status_kasus, flags, skor, jarak_pantai_m, hunian_lama, instansi, sla_deadline";
-const KOLOM_REPORT = "id, kode_lacak, titik, jenis, deskripsi, foto_url, status, project_id, instansi, created_at";
+const KOLOM_REPORT = "id, kode_lacak, titik, jenis, deskripsi, foto_url, status, project_id, instansi, hasil_cek, created_at";
+
+/** Salinan public/data yang dibuat scripts/build-zona.ts: sungai, pantai, dan zona simulasi */
+const DATA_SPASIAL = dataSpasial as unknown as EngineData;
 
 
 export interface Berkas {
@@ -214,6 +220,7 @@ export function kirimLaporan(ctx: Ctx, input: CreateReportRequest & { device_id:
     const anomali = sinyalAnomali(input.titik, semua);
     const status: StatusKasus = anomali ? "sinyal_anomali" : "terpantau";
     const proyek = await proyekTerdekat(ctx, input.titik);
+    const hasil_cek = cekLaporan(input.titik, input.jenis, DATA_SPASIAL);
 
     let kode_lacak = "";
     let id = "";
@@ -221,7 +228,7 @@ export function kirimLaporan(ctx: Ctx, input: CreateReportRequest & { device_id:
       kode_lacak = buatKodeLacak();
       const { data, error } = await ctx.db
         .from("reports")
-        .insert({ kode_lacak, titik: input.titik, jenis: input.jenis, deskripsi: input.deskripsi, foto_url, status, device_hash, project_id: proyek?.id ?? null, instansi: instansiUntuk(input.jenis) })
+        .insert({ kode_lacak, titik: input.titik, jenis: input.jenis, deskripsi: input.deskripsi, foto_url, status, device_hash, project_id: proyek?.id ?? null, instansi: instansiUntuk(input.jenis), hasil_cek })
         .select("id")
         .single();
       if (!error) id = data.id;
@@ -229,7 +236,7 @@ export function kirimLaporan(ctx: Ctx, input: CreateReportRequest & { device_id:
     }
     pastikan(id, "Gagal membuat kode lacak, coba lagi.");
     try {
-      await tambahEvent(ctx, { entity_type: "report", entity_id: id, from_status: null, to_status: status, payload: { jenis: input.jenis, aksi: "laporan_masuk", project_id: proyek?.id ?? null } });
+      await tambahEvent(ctx, { entity_type: "report", entity_id: id, from_status: null, to_status: status, payload: { jenis: input.jenis, aksi: "laporan_masuk", project_id: proyek?.id ?? null, cek: { status: hasil_cek.status, skor: hasil_cek.skor } } });
     } catch (e) {
       await ctx.db.from("reports").delete().eq("id", id); // laporan tanpa jejak log tidak boleh ada
       throw e;

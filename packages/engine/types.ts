@@ -277,6 +277,14 @@ export type JenisDugaan =
   | "pungutan_tidak_resmi"
   | "lainnya";
 
+/** Ringkasan cek otomatis yang disimpan bersama laporan. Dihitung server dari titik laporan, bukan dari kiriman pelapor. */
+export interface HasilCekLaporan {
+  status: StatusKepatuhan;
+  skor: number;
+  pendampingan: boolean;
+  pemeriksaan: Pick<CheckItem, "jenis" | "nilai" | "batas" | "satuan" | "aturan_keras" | "indikasi_kasar" | "dihitung">[];
+}
+
 /** Tabel reports (bentuk publik: tanpa device_hash) */
 export interface Report {
   id: string;
@@ -292,6 +300,8 @@ export interface Report {
   sla_deadline?: string | null;
   /** Instansi penanggung jawab laporan, ditentukan dari jenis laporan */
   instansi?: string;
+  /** Hasil mesin empat pemeriksaan di titik laporan; izin belum diperiksa (dianggap tidak diketahui) */
+  hasil_cek?: HasilCekLaporan | null;
   created_at: string;
   /** Hanya di antrean Dinas: foto sudah lolos moderasi */
   foto_disetujui?: boolean;

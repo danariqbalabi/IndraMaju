@@ -3,7 +3,7 @@ import { buatEvent, buatKunciBaru, jcs, kunciPublik, tandatanganiCheckpoint, ver
 import { DATA_UJI, ORIGIN } from "./fixtures";
 import { geserTitik } from "./geo";
 import { peringatanLokasi, praCekPBG } from "./precheck";
-import { buatKodeLacak, instansiUntuk, sinyalAnomali, tenggatSLA } from "./reports";
+import { buatKodeLacak, cekLaporan, instansiUntuk, sinyalAnomali, tenggatSLA } from "./reports";
 import type { Checkpoint, StatusEvent } from "../types";
 
 describe("pra-cek izin (F7)", () => {
@@ -141,5 +141,14 @@ describe("laporan dan SLA", () => {
     expect(instansiUntuk("alih_fungsi_sawah")).toContain("Pertanian");
     expect(instansiUntuk("relokasi_belum_jelas")).toContain("DPUPR");
     expect(instansiUntuk("tanpa_izin")).toContain("DPUPR");
+  });
+});
+
+describe("cek otomatis di titik laporan", () => {
+  it("laporan sawah menyimpan temuan zona, laporan relokasi memakai bahasa pendampingan", () => {
+    const sawah = cekLaporan(geserTitik(ORIGIN, 500, 600), "alih_fungsi_sawah", DATA_UJI);
+    expect(sawah).toMatchObject({ status: "indikasi_pelanggaran", skor: 35, pendampingan: false });
+    expect(sawah.pemeriksaan.find((p) => p.jenis === "zona")).toMatchObject({ nilai: "P-1", aturan_keras: true });
+    expect(cekLaporan(geserTitik(ORIGIN, 1860, 6), "relokasi_belum_jelas", DATA_UJI).pendampingan).toBe(true);
   });
 });

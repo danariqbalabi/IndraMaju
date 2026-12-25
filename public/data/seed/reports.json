@@ -11,6 +11,49 @@
     "foto_url": null,
     "status": "terpantau",
     "project_id": "proyek-a",
+    "hasil_cek": {
+      "status": "indikasi_pelanggaran",
+      "skor": 35,
+      "pendampingan": false,
+      "pemeriksaan": [
+        {
+          "jenis": "zona",
+          "nilai": "P-1",
+          "batas": null,
+          "satuan": null,
+          "aturan_keras": true,
+          "indikasi_kasar": false,
+          "dihitung": true
+        },
+        {
+          "jenis": "sempadan",
+          "nilai": 9901.7,
+          "batas": 15,
+          "satuan": "m",
+          "aturan_keras": false,
+          "indikasi_kasar": false,
+          "dihitung": true
+        },
+        {
+          "jenis": "pantai",
+          "nilai": 2939.5,
+          "batas": 100,
+          "satuan": "m",
+          "aturan_keras": false,
+          "indikasi_kasar": true,
+          "dihitung": true
+        },
+        {
+          "jenis": "kdb",
+          "nilai": null,
+          "batas": 20,
+          "satuan": "%",
+          "aturan_keras": false,
+          "indikasi_kasar": false,
+          "dihitung": false
+        }
+      ]
+    },
     "sla_deadline": null,
     "instansi": "Dinas Pertanian Kabupaten Indramayu",
     "created_at": "2026-12-02T03:10:00.000Z"
@@ -27,6 +70,49 @@
     "foto_url": null,
     "status": "verifikasi_dinas",
     "project_id": "proyek-a",
+    "hasil_cek": {
+      "status": "indikasi_pelanggaran",
+      "skor": 35,
+      "pendampingan": false,
+      "pemeriksaan": [
+        {
+          "jenis": "zona",
+          "nilai": "P-1",
+          "batas": null,
+          "satuan": null,
+          "aturan_keras": true,
+          "indikasi_kasar": false,
+          "dihitung": true
+        },
+        {
+          "jenis": "sempadan",
+          "nilai": 9993.1,
+          "batas": 15,
+          "satuan": "m",
+          "aturan_keras": false,
+          "indikasi_kasar": false,
+          "dihitung": true
+        },
+        {
+          "jenis": "pantai",
+          "nilai": 2893,
+          "batas": 100,
+          "satuan": "m",
+          "aturan_keras": false,
+          "indikasi_kasar": true,
+          "dihitung": true
+        },
+        {
+          "jenis": "kdb",
+          "nilai": null,
+          "batas": 20,
+          "satuan": "%",
+          "aturan_keras": false,
+          "indikasi_kasar": false,
+          "dihitung": false
+        }
+      ]
+    },
     "sla_deadline": "2026-12-17T02:00:00.000Z",
     "instansi": "Dinas Pertanian Kabupaten Indramayu",
     "created_at": "2026-12-03T08:40:00.000Z"
@@ -43,6 +129,49 @@
     "foto_url": null,
     "status": "selesai",
     "project_id": "proyek-e",
+    "hasil_cek": {
+      "status": "indikasi_pelanggaran",
+      "skor": 41,
+      "pendampingan": true,
+      "pemeriksaan": [
+        {
+          "jenis": "zona",
+          "nilai": "RB-1",
+          "batas": null,
+          "satuan": null,
+          "aturan_keras": false,
+          "indikasi_kasar": false,
+          "dihitung": true
+        },
+        {
+          "jenis": "sempadan",
+          "nilai": 30,
+          "batas": 15,
+          "satuan": "m",
+          "aturan_keras": false,
+          "indikasi_kasar": false,
+          "dihitung": true
+        },
+        {
+          "jenis": "pantai",
+          "nilai": 17.7,
+          "batas": 100,
+          "satuan": "m",
+          "aturan_keras": true,
+          "indikasi_kasar": true,
+          "dihitung": true
+        },
+        {
+          "jenis": "kdb",
+          "nilai": null,
+          "batas": 70,
+          "satuan": "%",
+          "aturan_keras": false,
+          "indikasi_kasar": false,
+          "dihitung": false
+        }
+      ]
+    },
     "sla_deadline": "2026-12-11T02:00:00.000Z",
     "instansi": "DPUPR Kabupaten Indramayu",
     "created_at": "2026-12-04T02:00:00.000Z"
@@ -59,6 +188,49 @@
     "foto_url": null,
     "status": "klarifikasi",
     "project_id": "proyek-c",
+    "hasil_cek": {
+      "status": "perlu_verifikasi",
+      "skor": 0,
+      "pendampingan": false,
+      "pemeriksaan": [
+        {
+          "jenis": "zona",
+          "nilai": "R-2",
+          "batas": null,
+          "satuan": null,
+          "aturan_keras": false,
+          "indikasi_kasar": false,
+          "dihitung": true
+        },
+        {
+          "jenis": "sempadan",
+          "nilai": 807.9,
+          "batas": 10,
+          "satuan": "m",
+          "aturan_keras": false,
+          "indikasi_kasar": false,
+          "dihitung": true
+        },
+        {
+          "jenis": "pantai",
+          "nilai": 4589.5,
+          "batas": 100,
+          "satuan": "m",
+          "aturan_keras": false,
+          "indikasi_kasar": true,
+          "dihitung": true
+        },
+        {
+          "jenis": "kdb",
+          "nilai": null,
+          "batas": 80,
+          "satuan": "%",
+          "aturan_keras": false,
+          "indikasi_kasar": false,
+          "dihitung": false
+        }
+      ]
+    },
     "sla_deadline": "2026-11-30T02:00:00.000Z",
     "instansi": "DPUPR Kabupaten Indramayu",
     "created_at": "2026-11-20T04:00:00.000Z"

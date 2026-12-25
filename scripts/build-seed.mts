@@ -13,11 +13,12 @@ import { buatEvent } from "../packages/engine/src/audit";
 import { alasanIzinJanggal, cariZona, cekKepatuhan, jarakPantaiTerdekat } from "../packages/engine/src/check";
 import { persegi } from "../packages/engine/src/fixtures";
 import { jarakKeGaris, jarakTitik } from "../packages/engine/src/geo";
-import { instansiUntuk, tenggatSLA } from "../packages/engine/src/reports";
+import { cekLaporan, instansiUntuk, tenggatSLA } from "../packages/engine/src/reports";
 import { ATURAN_KDB } from "../packages/engine/src/rules";
 import type {
   CheckResult,
   EngineData,
+  HasilCekLaporan,
   JenisDugaan,
   LngLat,
   Permit,
@@ -182,6 +183,7 @@ interface Laporan {
   foto_url: null;
   status: StatusKasus;
   project_id: string;
+  hasil_cek: HasilCekLaporan;
   device_hash: string;
   sla_deadline: string | null;
   instansi: string;
@@ -198,6 +200,7 @@ const lap = (n: number, kode: string, proj: string, t: LngLat, jenis: JenisDugaa
   foto_url: null,
   status: "terpantau",
   project_id: idProyek(proj),
+  hasil_cek: cekLaporan(t, jenis, data),
   device_hash: sha(`perangkat-simulasi-${n}`),
   sla_deadline: null,
   instansi: instansiUntuk(jenis),
@@ -350,8 +353,8 @@ sql += ins(
 );
 sql += ins(
   "reports",
-  ["id", "kode_lacak", "titik", "jenis", "deskripsi", "foto_url", "status", "project_id", "device_hash", "sla_deadline", "instansi", "created_at", "responded_at"],
-  laporan.map((r) => [q(r.id), q(r.kode_lacak), jb(r.titik), q(r.jenis), q(r.deskripsi), "null", q(r.status), q(r.project_id), q(r.device_hash), q(r.sla_deadline), q(r.instansi), q(r.created_at), q(r.responded_at)]),
+  ["id", "kode_lacak", "titik", "jenis", "deskripsi", "foto_url", "status", "project_id", "hasil_cek", "device_hash", "sla_deadline", "instansi", "created_at", "responded_at"],
+  laporan.map((r) => [q(r.id), q(r.kode_lacak), jb(r.titik), q(r.jenis), q(r.deskripsi), "null", q(r.status), q(r.project_id), jb(r.hasil_cek), q(r.device_hash), q(r.sla_deadline), q(r.instansi), q(r.created_at), q(r.responded_at)]),
 );
 sql += ins(
   "right_of_reply",

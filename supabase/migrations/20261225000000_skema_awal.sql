@@ -75,6 +75,7 @@ create table reports (
   foto_disetujui boolean not null default false,  -- foto tidak tampil publik sebelum disetujui petugas
   status text not null default 'terpantau' check (status in ('terpantau','sinyal_anomali','verifikasi_dinas','klarifikasi','selesai','ditindaklanjuti')),
   project_id text references projects(id),
+  hasil_cek jsonb,                    -- ringkasan mesin empat pemeriksaan di titik laporan (HasilCekLaporan), dihitung server
   device_hash text not null,          -- privat, tidak pernah dikirim ke publik
   sla_deadline timestamptz,
   instansi text not null default 'DPUPR Kabupaten Indramayu',
@@ -130,7 +131,7 @@ create table checkpoints (
 create view reports_public with (security_invoker = false) as
   select id, kode_lacak, titik, jenis, deskripsi,
          case when foto_disetujui then foto_url end as foto_url,
-         status, project_id, instansi, sla_deadline, created_at
+         status, project_id, instansi, hasil_cek, sla_deadline, created_at
   from reports;
 
 -- ---------------------------------------------------------------------------

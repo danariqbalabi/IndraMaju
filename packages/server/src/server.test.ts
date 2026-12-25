@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Ctx } from "./core";
 import { keputusanProyek, kirimLaporan, moderasiFoto, mulaiVerifikasi, titikValid } from "./handlers";
@@ -75,5 +76,13 @@ describe("peran", () => {
     expect((await keputusanProyek(ctx, "proyek-a", "warga", { keputusan: "selesai", catatan: "x" })).status).toBe(403);
     expect((await moderasiFoto(ctx, "id", "pengembang", { setujui: true })).status).toBe(403);
     expect((await mulaiVerifikasi(ctx, "id", null)).status).toBe(403);
+  });
+});
+
+describe("data spasial server", () => {
+  it("sama persis dengan public/data yang dipakai browser", () => {
+    const baca = (p: string) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8"));
+    const s = baca("./data-spasial.json");
+    for (const k of ["zona", "sungai", "pantai"]) expect(s[k], k).toEqual(baca(`../../../public/data/${k}.geojson`));
   });
 });

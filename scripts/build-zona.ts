@@ -70,4 +70,7 @@ for (const f of pantai.features) {
 }
 
 writeFileSync(new URL("../public/data/zona.geojson", import.meta.url), JSON.stringify({ type: "FeatureCollection", features: fitur }) + "\n");
+// Salinan untuk server: cek otomatis di titik laporan memakai data yang sama dengan browser (dijaga tes server).
+const spasial = { zona: { type: "FeatureCollection", features: fitur }, sungai: baca("sungai.geojson"), pantai };
+writeFileSync(new URL("../packages/server/src/data-spasial.json", import.meta.url), JSON.stringify(spasial) + "\n");
 console.log(`zona simulasi: ${fitur.length} poligon (${[...new Set(fitur.map((f) => f.properties.kode_zona))].join(", ")})`);
