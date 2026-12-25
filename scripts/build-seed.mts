@@ -325,13 +325,14 @@ const arr = (a: string[]) => (a.length ? `array[${a.map(q).join(",")}]::text[]` 
 const ins = (tabel: string, kolom: string[], baris: string[][]) =>
   baris.length ? `insert into ${tabel} (${kolom.join(", ")}) values\n${baris.map((b) => `  (${b.join(", ")})`).join(",\n")};\n` : "";
 
+const TABEL = "status_events, checkpoints, right_of_reply, reports, projects, pbg_registry, river_segments, zoning_rules";
 let sql = `-- DATA CONTOH IndraMaju. Dibuat otomatis oleh scripts/build-seed.mts, jangan edit tangan.
 -- Semua proyek REKAAN dan koordinatnya digeser (dataset simulasi). Jalankan SETELAH migrasi.
 -- Hanya untuk tabel KOSONG (tidak ada perintah hapus). Mengulang tanpa mengosongkan tabel akan gagal karena duplikat.
--- Untuk mengosongkan ulang di database demo, jalankan manual (hapus tanda -- di depan baris ini):
--- truncate status_events, checkpoints, right_of_reply, reports, projects, pbg_registry, river_segments, zoning_rules cascade;
+-- Untuk mengembalikan database demo yang sudah terisi ke kondisi awal, pakai supabase/reset-demo.sql.
 
 `;
+const kepala = sql.length;
 sql += ins(
   "zoning_rules",
   ["kode_zona", "nama", "kategori", "kdb_maks", "dasar_hukum", "nilai_contoh"],
@@ -369,6 +370,21 @@ sql += ins(
 );
 mkdirSync(new URL("../supabase/", import.meta.url), { recursive: true });
 writeFileSync(new URL("../supabase/seed.sql", import.meta.url), sql);
+writeFileSync(
+  new URL("../supabase/reset-demo.sql", import.meta.url),
+  `-- KEMBALIKAN DATABASE DEMO KE KONDISI AWAL. Dibuat otomatis oleh scripts/build-seed.mts, jangan edit tangan.
+-- MENGHAPUS semua laporan, hak jawab, keputusan, log audit, dan titik simpan, lalu mengisi ulang data contoh.
+-- Satu transaksi: bila ada galat, tidak ada yang berubah. Jalankan utuh di SQL editor Supabase.
+-- Berkas di Storage tidak ikut terhapus (privat dan tidak lagi dirujuk). Titik simpan lama di branch
+-- audit-anchors sengaja dibiarkan sebagai jejak bahwa data pernah di-reset.
+
+begin;
+truncate ${TABEL}, rate_hits;
+
+${sql.slice(kepala)}
+commit;
+`,
+);
 
 console.log("status dihitung engine:");
 for (const p of proyek) console.log(`  ${p.id} (${p.kecamatan}): ${p.status_kepatuhan}, skor ${p.skor}, kasus ${p.status_kasus}, flags [${p.flags.join(", ")}], pantai ${p.jarak_pantai_m} m`);

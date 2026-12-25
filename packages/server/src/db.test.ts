@@ -132,6 +132,22 @@ describe("skema dan data contoh di Postgres", () => {
   });
 });
 
+describe("reset data demo", () => {
+  it("mengembalikan database yang sudah diacak ke kondisi seed", async () => {
+    const d = new PGlite();
+    await d.exec(TIRUAN_SUPABASE);
+    for (const f of ["20261225000000_skema_awal", "20261225010000_rantai_dan_batas", "20261226000000_moderasi_dan_kunci_status"]) await d.exec(sql(`migrations/${f}.sql`));
+    await d.exec(sql("seed.sql"));
+    const isi = async () => (await d.query("select * from status_events order by seq")).rows.concat((await d.query("select * from projects order by id")).rows, (await d.query("select * from reports order by id")).rows);
+    const awal = await isi();
+    await d.exec("update projects set status_kasus = 'selesai'; update reports set status = 'selesai'; insert into rate_hits (kunci, aksi) values ('k', 'lapor'); insert into checkpoints select seq, hash, ts, 'x', null from status_events limit 1;");
+    await d.exec(sql("reset-demo.sql"));
+    expect(await isi()).toEqual(awal);
+    for (const t of ["rate_hits", "checkpoints"]) expect((await d.query(`select * from ${t}`)).rows).toEqual([]);
+    await d.close();
+  });
+});
+
 describe("hak akses peran (proyek Supabase baru tidak memberi hak otomatis)", () => {
   const sebagai = async (peran: string, q: string) => {
     await db.exec(`set role ${peran}`);

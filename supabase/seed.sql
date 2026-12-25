@@ -1,8 +1,7 @@
 -- DATA CONTOH IndraMaju. Dibuat otomatis oleh scripts/build-seed.mts, jangan edit tangan.
 -- Semua proyek REKAAN dan koordinatnya digeser (dataset simulasi). Jalankan SETELAH migrasi.
 -- Hanya untuk tabel KOSONG (tidak ada perintah hapus). Mengulang tanpa mengosongkan tabel akan gagal karena duplikat.
--- Untuk mengosongkan ulang di database demo, jalankan manual (hapus tanda -- di depan baris ini):
--- truncate status_events, checkpoints, right_of_reply, reports, projects, pbg_registry, river_segments, zoning_rules cascade;
+-- Untuk mengembalikan database demo yang sudah terisi ke kondisi awal, pakai supabase/reset-demo.sql.
 
 insert into zoning_rules (kode_zona, nama, kategori, kdb_maks, dasar_hukum, nilai_contoh) values
   ('R-2', 'Perumahan kepadatan tinggi', 'permukiman', 80, '{"rujukan":"Perbup Indramayu 50/2023 (RDTR Perkotaan Indramayu), Lampiran VI: KDB maksimum zona perumahan dan perdagangan jasa","status_verifikasi":"terverifikasi"}'::jsonb, false),

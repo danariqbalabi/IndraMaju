@@ -8,6 +8,7 @@ const kunci = buatKunciBaru();
 const env = { ED25519_PRIVATE_KEY: kunci, CRON_SECRET: "c", GITHUB_ANCHOR_TOKEN: "t", GITHUB_ANCHOR_REPO: "o/r" };
 const dasar = { seq: 22, head_hash: "ab".repeat(32), ts: "2026-12-25T00:00:00.000Z" };
 const cp = { ...dasar, signature: await tandatanganiCheckpoint(dasar, kunci) };
+const nama = (c: { signature: string }) => `audit-anchors/000022-${c.signature.slice(0, 8)}.json`;
 
 /** GitHub tiruan: menyimpan branch dan berkas seperti Contents API */
 function githubTiruan(awal: { branch?: string[]; mati?: boolean } = {}) {
@@ -59,15 +60,24 @@ beforeEach(() => void vi.spyOn(console, "error").mockImplementation(() => {}));
 describe("anchor ke GitHub", () => {
   it("branch audit-anchors dibuat sendiri bila belum ada", async () => {
     const { g, fetchFn } = githubTiruan();
-    expect(await anchorKeGitHub({ env } as Ctx, cp, fetchFn)).toBe("https://github.com/baru/contents/audit-anchors/000022.json");
+    expect(await anchorKeGitHub({ env } as Ctx, cp, fetchFn)).toBe(`https://github.com/baru/contents/${nama(cp)}`);
     expect([...g.branch]).toEqual(["main", "audit-anchors"]);
   });
 
   it("diulang dengan isi sama memakai commit lama, isi berbeda ditolak", async () => {
     const { fetchFn } = githubTiruan({ branch: ["main", "audit-anchors"] });
     await anchorKeGitHub({ env } as Ctx, cp, fetchFn);
-    expect(await anchorKeGitHub({ env } as Ctx, cp, fetchFn)).toBe("https://github.com/lama/audit-anchors/000022.json");
+    expect(await anchorKeGitHub({ env } as Ctx, cp, fetchFn)).toBe(`https://github.com/lama/${nama(cp)}`);
     await expect(anchorKeGitHub({ env } as Ctx, { ...cp, head_hash: "cd".repeat(32) }, fetchFn)).rejects.toThrow("berbeda dengan database");
+  });
+
+  it("setelah data demo di-reset, seq yang sama terbit sebagai berkas baru tanpa menimpa yang lama", async () => {
+    const { g, fetchFn } = githubTiruan({ branch: ["main", "audit-anchors"] });
+    const lagi = { ...dasar, ts: "2026-12-28T00:00:00.000Z" };
+    const cp2 = { ...lagi, signature: await tandatanganiCheckpoint(lagi, kunci) };
+    await anchorKeGitHub({ env } as Ctx, cp, fetchFn);
+    expect(await anchorKeGitHub({ env } as Ctx, cp2, fetchFn)).toContain(nama(cp2));
+    expect(g.berkas.size).toBe(2);
   });
 
   it("anchor yang gagal diterbitkan lagi pada panggilan berikutnya walau tidak ada entri baru", async () => {
@@ -79,7 +89,7 @@ describe("anchor ke GitHub", () => {
     expect(checkpoints[0]!.anchor_commit_url).toBeNull();
     g.mati = false;
     expect((await buatCheckpoint(ctx, "Bearer c", {}, fetchFn)).body).toMatchObject({ dilewati: true, anchor_diterbitkan: 1 });
-    expect(checkpoints[0]!.anchor_commit_url).toContain("000022.json");
+    expect(checkpoints[0]!.anchor_commit_url).toContain("000022-");
     expect((await buatCheckpoint(ctx, "Bearer c", {}, fetchFn)).body).toMatchObject({ anchor_diterbitkan: 0 });
   });
 });

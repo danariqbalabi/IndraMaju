@@ -61,7 +61,9 @@ export async function anchorKeGitHub(ctx: Ctx, cp: Omit<Checkpoint, "anchor_comm
   const api = apiGitHub(ctx, fetchFn);
   if (!api) return null;
   const branch = ctx.env.GITHUB_ANCHOR_BRANCH ?? BRANCH_ANCHOR;
-  const path = `audit-anchors/${String(cp.seq).padStart(6, "0")}.json`;
+  // Potongan tanda tangan membuat nama unik per titik simpan: setelah data demo di-reset, seq yang sama
+  // terbit sebagai berkas baru dan berkas lama tetap ada sebagai jejak. Ulangan titik yang sama jatuh ke berkas yang sama.
+  const path = `audit-anchors/${String(cp.seq).padStart(6, "0")}-${cp.signature.slice(0, 8)}.json`;
   const { seq, head_hash, ts, signature } = cp;
   const isi = JSON.stringify({ seq, head_hash, ts, signature, pubkey: await pubkeyDariEnv(ctx), catatan: "Checkpoint log audit IndraMaju. Verifikasi di halaman /integritas." }, null, 2) + "\n";
   const tulis = () =>
