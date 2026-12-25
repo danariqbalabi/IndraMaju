@@ -1,0 +1,132 @@
+/* Tema Leaflet supaya menyatu dengan token SEMARuANG (gelap default, terang ikut data-theme). */
+
+.peta-audit.leaflet-container {
+  background: var(--color-map-land);
+  font-family: var(--font-sans);
+  outline: none;
+}
+
+.peta-audit .leaflet-control-attribution {
+  background: color-mix(in oklab, var(--color-bg-canvas) 72%, transparent);
+  color: var(--color-text-muted);
+  backdrop-filter: blur(8px);
+  border-radius: 8px 0 0 0;
+  font-size: 10px;
+  padding: 1px 6px;
+}
+.peta-audit .leaflet-control-attribution a {
+  color: var(--color-text-secondary);
+}
+
+/* kursor peta: patok survei untuk mengecek titik, sudut untuk menggambar tapak (lihat globals.css) */
+@media (pointer: fine) {
+  .peta-audit.leaflet-grab,
+  .peta-audit .leaflet-grab {
+    cursor: var(--k-patok), crosshair;
+  }
+  /* Leaflet memasang .leaflet-dragging di <body> selama peta digeser */
+  .leaflet-dragging .peta-audit.leaflet-grab,
+  .leaflet-dragging .peta-audit .leaflet-grab,
+  .leaflet-dragging .peta-audit .leaflet-interactive {
+    cursor: grabbing;
+  }
+  .peta-audit .leaflet-interactive,
+  .peta-audit .leaflet-marker-icon {
+    cursor: var(--k-pin), pointer;
+  }
+  .peta-audit.mode-gambar,
+  .peta-audit.mode-gambar .leaflet-grab,
+  .peta-audit.mode-gambar .leaflet-interactive {
+    cursor: var(--k-sudut), crosshair;
+  }
+}
+.peta-audit.mode-gambar,
+.peta-audit.mode-gambar .leaflet-interactive {
+  cursor: crosshair;
+}
+
+/* --- pin proyek --- */
+.pin-ikon {
+  background: none;
+  border: 0;
+}
+.pin-proyek {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: max-content;
+  transform: translate(-15px, -15px);
+}
+.pin-badan {
+  display: inline-flex;
+  width: 30px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 2.5px solid var(--color-bg-canvas);
+  background: var(--pin);
+  color: var(--color-bg-canvas);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.4);
+  transition: scale 240ms var(--ease-out);
+}
+.pin-label {
+  border-radius: 999px;
+  padding: 1px 8px;
+  font: 500 12px/18px var(--font-sans);
+  color: var(--color-text-primary);
+  background: color-mix(in oklab, var(--color-bg-canvas) 78%, transparent);
+  border: 1px solid var(--kaca-garis);
+  backdrop-filter: blur(6px);
+}
+.pin-cincin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--pin);
+  opacity: 0;
+}
+.pin-aktif .pin-badan {
+  scale: 1.18;
+}
+.pin-aktif .pin-cincin {
+  animation: denyut 1.8s var(--ease-out) infinite;
+}
+.leaflet-marker-icon:hover .pin-badan,
+.leaflet-marker-icon:focus-visible .pin-badan {
+  scale: 1.12;
+}
+.leaflet-marker-icon:focus-visible {
+  outline: none;
+}
+.leaflet-marker-icon:focus-visible .pin-badan {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* titik cek bebas */
+.titik-cek {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--color-text-primary);
+  border: 3px solid var(--color-bg-canvas);
+  box-shadow: 0 0 0 6px color-mix(in oklab, var(--color-text-primary) 22%, transparent), 0 2px 8px rgb(0 0 0 / 0.4);
+  transform: translate(-9px, -9px);
+}
+
+/* simpul poligon tapak saat digambar */
+.simpul-tapak {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--color-bg-canvas);
+  border: 2px solid var(--color-text-primary);
+  transform: translate(-6px, -6px);
+}

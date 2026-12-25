@@ -1,0 +1,16 @@
+node_modules/
+.next/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+.vercel/
+*.log
+.DS_Store
+.claude/settings.local.json
+scripts/.cache/
+next-env.d.ts
+apps/web/AGENTS.md
+*.tsbuildinfo
+apps/web/public/data/

@@ -1,0 +1,3 @@
+{
+  "crons": [{ "path": "/api/audit/checkpoint", "schedule": "0 0 * * *" }]
+}

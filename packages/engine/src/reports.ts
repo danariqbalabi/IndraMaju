@@ -1,0 +1,45 @@
+// Aturan laporan dan SLA (M5).
+import type { LngLat } from "../types";
+import { jarakTitik } from "./geo";
+import { ANOMALI, SLA_HARI_KERJA } from "./rules";
+
+/** ≥ 2 laporan dari perangkat berbeda dalam radius 250 m → Sinyal Anomali */
+export function sinyalAnomali(
+  titik: LngLat,
+  laporan: { titik: LngLat; device_hash: string }[],
+  radius_m: number = ANOMALI.radius_m,
+): boolean {
+  const unik = new Set(laporan.filter((l) => jarakTitik(titik, l.titik) <= radius_m).map((l) => l.device_hash));
+  return unik.size >= ANOMALI.min_laporan;
+}
+
+const WIB_MS = 7 * 3600 * 1000;
+
+/**
+ * Tenggat SLA: tambah n hari kerja (Senin–Jumat, zona WIB) dari waktu mulai.
+ * Libur nasional belum diperhitungkan (disebut di README).
+ */
+export function tenggatSLA(mulai: Date, hariKerja: number = SLA_HARI_KERJA): Date {
+  const wib = new Date(mulai.getTime() + WIB_MS);
+  let sisa = hariKerja;
+  while (sisa > 0) {
+    wib.setUTCDate(wib.getUTCDate() + 1);
+    const hari = wib.getUTCDay();
+    if (hari !== 0 && hari !== 6) sisa--;
+  }
+  return new Date(wib.getTime() - WIB_MS);
+}
+
+/** Sisa waktu SLA dalam ms (negatif = terlambat) */
+export function sisaSLA(tenggat: Date, sekarang: Date = new Date()): number {
+  return tenggat.getTime() - sekarang.getTime();
+}
+
+/** Kode lacak 8 karakter tanpa huruf/angka yang mirip (0/O, 1/I) */
+export function buatKodeLacak(acak: (n: number) => Uint8Array = (n) => globalThis.crypto.getRandomValues(new Uint8Array(n))): string {
+  const abjad = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const b = acak(8);
+  let s = "";
+  for (const x of b) s += abjad[x % abjad.length];
+  return `SR-${s.slice(0, 4)}-${s.slice(4)}`;
+}

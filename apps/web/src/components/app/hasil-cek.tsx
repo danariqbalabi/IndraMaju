@@ -1,0 +1,215 @@
+import {
+  AMBANG_SKOR,
+  BOBOT,
+  LABEL_FLAG,
+  type CheckItem,
+  type CheckResult,
+  type DasarHukum,
+  type JenisPemeriksaan,
+} from "@semaruang/engine";
+import { angka } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import { Ikon } from "../ikon";
+import { StatusBadge } from "../status";
+import { ChipCek } from "./keadaan";
+import { AngkaNaik } from "./gerak";
+
+// Tampilan hasil mesin M2. Semua angka dari engine; komponen ini hanya menyusun.
+// Tiap baris bisa dibuka ("Cara menghitung") supaya setiap angka bisa ditelusuri ke rumusnya.
+
+export const NAMA_PEMERIKSAAN: Record<JenisPemeriksaan, string> = {
+  zona: "Zona RDTR",
+  sempadan: "Sempadan sungai",
+  lereng: "Kemiringan lereng",
+  kdb: "KDB",
+};
+
+const HURUF: Record<JenisPemeriksaan, "z" | "s" | "l" | "k"> = { zona: "z", sempadan: "s", lereng: "l", kdb: "k" };
+
+function nadaItem(p: CheckItem) {
+  if (!p.dihitung) return "netral";
+  if (p.aturan_keras) return "keras";
+  if (p.komponen > 0) return "waspada";
+  return "aman";
+}
+
+const warnaNada = {
+  keras: "var(--color-status-pelanggaran-fg)",
+  waspada: "var(--color-status-verifikasi-fg)",
+  aman: "var(--color-status-patuh-fg)",
+  netral: "var(--color-text-muted)",
+} as const;
+
+export function nilaiItem(p: CheckItem) {
+  if (p.nilai === null) return "–";
+  return typeof p.nilai === "number" ? `${angka(p.nilai)}${p.satuan === "%" ? "%" : p.satuan ? ` ${p.satuan}` : ""}` : p.nilai;
+}
+
+function batasItem(p: CheckItem) {
+  if (p.batas === null) return null;
+  const b = `${angka(p.batas)}${p.satuan === "%" ? "%" : ` ${p.satuan ?? ""}`}`;
+  if (p.jenis === "sempadan") return `wajib ≥ ${b}`;
+  if (p.jenis === "lereng") return `lindung ≥ ${b}`;
+  return `maks ${b}`;
+}
+
+export function SkorRisiko({ hasil, ringkas = false }: { hasil: CheckResult; ringkas?: boolean }) {
+  const { skor } = hasil;
+  const seg: { h: "z" | "s" | "l" | "k"; label: string }[] = [
+    { h: "z", label: "Zona" },
+    { h: "s", label: "Sempadan" },
+    { h: "l", label: "Lereng" },
+    { h: "k", label: "KDB" },
+  ];
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-baseline gap-2">
+        <AngkaNaik
+          nilai={skor.total}
+          desimal={1}
+          className={cn("tabular-nums tracking-[-0.03em] text-ink", ringkas ? "text-data-l" : "text-data-xl")}
+        />
+        <span className="tabular-nums text-data-s text-ink-3">/100 skor risiko</span>
+      </div>
+      {/* lebar segmen = bobot; isi = nilai komponen */}
+      <div className="flex gap-1" role="img" aria-label={`Skor ${angka(skor.total)} dari 100`}>
+        {seg.map(({ h, label }) => (
+          <div key={h} className="flex flex-col gap-1.5" style={{ flex: BOBOT[h] }}>
+            <div className="h-1.5 overflow-hidden rounded-full bg-[color-mix(in_oklab,var(--color-text-primary)_10%,transparent)]">
+              <div
+                className="h-full origin-left animate-[tumbuh-x_700ms_var(--ease-out)_both] rounded-full transition-[width,background-color] duration-700 ease-out"
+                style={{
+                  width: `${skor[h] * 100}%`,
+                  background: skor[h] >= 1 ? warnaNada.keras : warnaNada.waspada,
+                }}
+              />
+            </div>
+            {!ringkas && (
+              <span className="tabular-nums text-[10.5px] leading-4 text-ink-3">
+                {label} {BOBOT[h]}
+              </span>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function RumusSkor({ hasil }: { hasil: CheckResult }) {
+  const { skor } = hasil;
+  return (
+    <div className="flex flex-col gap-1.5 rounded-[14px] bg-inset/60 px-4 py-3 tabular-nums text-data-s text-ink-2">
+      <span>R = 35z + 30s + 20l + 15k</span>
+      <span className="text-ink">
+        = 35·{angka(skor.z, 2)} + 30·{angka(skor.s, 2)} + 20·{angka(skor.l, 2)} + 15·{angka(skor.k, 2)} = {angka(skor.total)}
+      </span>
+      <span className="font-sans text-label-s text-ink-3">
+        Skor hanya mengurutkan. Status ditentukan aturan keras dan status izin; ambang perlu verifikasi R ≥ {AMBANG_SKOR}.
+      </span>
+    </div>
+  );
+}
+
+/** Rujukan singkat (bagian sebelum ":"), teks lengkap di tooltip */
+export function rujukanPendek(r: string) {
+  const potong = r.split(/:\s/)[0]!.split(" (")[0]!;
+  return potong.length > 96 ? `${potong.slice(0, 94).trimEnd()}…` : potong;
+}
+
+export function Dasar({ dasar, lengkap = false }: { dasar: DasarHukum; lengkap?: boolean }) {
+  const teks = lengkap ? dasar.rujukan : rujukanPendek(dasar.rujukan);
+  return (
+    <p className="flex items-start gap-1.5 text-label-s text-ink-3">
+      <Ikon nama="file-alert" ukuran={13} className="mt-px shrink-0" />
+      <span>
+        {dasar.url ? (
+          <a
+            href={dasar.url}
+            target="_blank"
+            rel="noreferrer"
+            title={dasar.rujukan}
+            className="underline decoration-line-strong underline-offset-2 hover:text-ink"
+          >
+            {teks}
+          </a>
+        ) : (
+          <span title={dasar.rujukan}>{teks}</span>
+        )}
+        {dasar.status_verifikasi === "cek" && <ChipCek className="ml-1.5" />}
+      </span>
+    </p>
+  );
+}
+
+export function BarisPemeriksaan({ p }: { p: CheckItem }) {
+  const nada = nadaItem(p);
+  const batas = batasItem(p);
+  return (
+    <details className="group border-t border-line first:border-t-0">
+      <summary className="flex cursor-pointer list-none items-center gap-3 py-3.5 [&::-webkit-details-marker]:hidden">
+        <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: warnaNada[nada] }} />
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="text-label-m text-ink">{NAMA_PEMERIKSAAN[p.jenis]}</span>
+          {batas && <span className="text-label-s text-ink-3">{batas}</span>}
+        </span>
+        <span className="flex flex-col items-end">
+          <span className="tabular-nums text-data-m" style={{ color: nada === "netral" ? undefined : warnaNada[nada] }}>
+            {nilaiItem(p)}
+          </span>
+          {p.aturan_keras && <span className="text-label-s text-[var(--color-status-pelanggaran-fg)]">aturan keras</span>}
+          {!p.dihitung && <span className="text-label-s text-ink-3">belum dihitung</span>}
+          {p.indikasi_kasar && <span className="text-label-s text-[var(--color-status-verifikasi-fg)]">indikasi kasar</span>}
+        </span>
+        <Ikon nama="chevron-down" ukuran={16} className="shrink-0 text-ink-3 transition-transform duration-fast group-open:rotate-180" />
+      </summary>
+      <div className="flex flex-col gap-2.5 pb-4 pl-5">
+        <p className="text-body-s text-ink-2">{p.penjelasan}</p>
+        <p className="tabular-nums text-data-s text-ink-3">
+          {HURUF[p.jenis]} = {angka(p.komponen, 3)} · bobot {BOBOT[HURUF[p.jenis]]}
+        </p>
+        <Dasar dasar={p.dasar_hukum} lengkap />
+      </div>
+    </details>
+  );
+}
+
+export function DaftarPemeriksaan({ hasil }: { hasil: CheckResult }) {
+  return (
+    <div className="flex flex-col">
+      {hasil.pemeriksaan.map((p) => (
+        <BarisPemeriksaan key={p.jenis} p={p} />
+      ))}
+    </div>
+  );
+}
+
+/** Ringkasan lengkap: status + flag + skor + daftar pemeriksaan + rumus */
+export function HasilCek({ hasil, className }: { hasil: CheckResult; className?: string }) {
+  return (
+    <div className={cn("flex flex-col gap-5", className)}>
+      <div className="flex flex-wrap gap-2">
+        <StatusBadge status={hasil.status} />
+        {hasil.flags
+          .filter((f) => !(f === "maladministrasi" && hasil.status === "indikasi_maladministrasi"))
+          .map((f) => (
+            <StatusBadge key={f} status={f} />
+          ))}
+      </div>
+      <SkorRisiko hasil={hasil} />
+      {hasil.selisih_kdb && (
+        <p className="text-body-s text-ink-2">
+          KDB di PBG <span className="tabular-nums text-ink">{angka(hasil.selisih_kdb.kdb_izin)}%</span>, terukur{" "}
+          <span className="tabular-nums text-ink">{angka(hasil.selisih_kdb.kdb_terukur)}%</span> (selisih{" "}
+          {angka(hasil.selisih_kdb.selisih)} poin).
+          {hasil.flags.includes("ketidaksesuaian_izin") && ` ${LABEL_FLAG.ketidaksesuaian_izin}.`}
+        </p>
+      )}
+      <div>
+        <p className="mb-1 text-label-s text-ink-3">Buka tiap baris untuk cara menghitungnya</p>
+        <DaftarPemeriksaan hasil={hasil} />
+      </div>
+      <RumusSkor hasil={hasil} />
+    </div>
+  );
+}

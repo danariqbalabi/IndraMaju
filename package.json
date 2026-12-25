@@ -1,0 +1,29 @@
+{
+  "name": "semaruang",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "lint": "npm run lint --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "data:osm": "node scripts/fetch-osm.mjs",
+    "data:build": "node scripts/build-data.mjs && tsx scripts/build-zona.ts && tsx scripts/build-seed.mts",
+    "keygen": "node scripts/keygen.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@turf/bearing": "^7.5.1",
+    "@turf/boolean-point-in-polygon": "^7.5.1",
+    "@turf/buffer": "^7.5.1",
+    "@turf/destination": "^7.5.1",
+    "@turf/helpers": "^7.5.1",
+    "@turf/nearest-point-on-line": "^7.5.1",
+    "tsx": "^4.23.15"
+  }
+}

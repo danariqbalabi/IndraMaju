@@ -1,0 +1,229 @@
+// Smoke test handler server terhadap Supabase sungguhan.
+// Pakai:
+//   node --env-file=.env --import tsx scripts/smoke-test.mts           (hanya baca, aman diulang)
+//   node --env-file=.env --import tsx scripts/smoke-test.mts --tulis   (uji tulis: lapor, verifikasi, hak jawab, checkpoint)
+// Uji tulis membuat data uji lalu MENGHAPUS-nya lagi (rantai hash kembali ke 23 entri seed).
+// Anchor GitHub dimatikan selama uji, jadi tidak ada commit ke repo. Tidak ada nilai rahasia yang dicetak.
+import { verifikasiRantai } from "../packages/engine/src/audit";
+import {
+  buatCheckpoint,
+  ctxDefault,
+  daftarCheckpoint,
+  daftarLaporan,
+  daftarProyek,
+  detailProyek,
+  ekspor,
+  izinJanggal,
+  keputusanProyek,
+  kirimHakJawab,
+  kirimLaporan,
+  lacakLaporan,
+  logAudit,
+  moderasiFoto,
+  mulaiVerifikasi,
+  pubkeyDariEnv,
+  statistikInstansi,
+  verifikasiLaporan,
+} from "../packages/server/src/index";
+import type { Ctx } from "../packages/server/src/index";
+
+const TULIS = process.argv.includes("--tulis");
+let lulus = 0;
+let gagal = 0;
+const cek = (nama: string, kondisi: boolean, info?: unknown) => {
+  if (kondisi) lulus++;
+  else gagal++;
+  console.log(`${kondisi ? "  OK  " : " GAGAL"} ${nama}${!kondisi && info !== undefined ? `  -> ${JSON.stringify(info).slice(0, 300)}` : ""}`);
+};
+const ambil = <T,>(r: { status: number; body: unknown }) => r.body as T;
+
+const ctx = ctxDefault();
+const pubkey = await pubkeyDariEnv(ctx);
+
+console.log("\n== Baca ==");
+{
+  const r = await daftarProyek(ctx, {});
+  const p = ambil<{ id: string; status_kepatuhan: string }[]>(r);
+  cek("GET proyek: 5 proyek seed", r.status === 200 && p.length === 5, r);
+  const status = Object.fromEntries(p.map((x) => [x.id, x.status_kepatuhan]));
+  cek(
+    "status A–E sesuai tabel PRD",
+    status["proyek-a"] === "indikasi_pelanggaran" &&
+      status["proyek-b"] === "indikasi_maladministrasi" &&
+      status["proyek-c"] === "perlu_verifikasi" &&
+      status["proyek-d"] === "patuh" &&
+      status["proyek-e"] === "patuh",
+    status,
+  );
+  const t = await daftarProyek(ctx, { kecamatan: "Tembalang" });
+  cek("filter kecamatan Tembalang: A dan C", ambil<{ id: string }[]>(t).map((x) => x.id).sort().join() === "proyek-a,proyek-c", t);
+}
+{
+  const r = await detailProyek(ctx, "proyek-c");
+  const d = ambil<{ pbg: { kdb_izin: number } | null; riwayat: unknown[]; hak_jawab: unknown[] }>(r);
+  cek("detail proyek C: PBG, 3 riwayat, 1 hak jawab", r.status === 200 && d.pbg?.kdb_izin === 50 && d.riwayat.length === 3 && d.hak_jawab.length === 1, r);
+  cek("detail proyek tak dikenal → 404", (await detailProyek(ctx, "tidak-ada")).status === 404);
+}
+{
+  const r = await izinJanggal(ctx, {});
+  const f = ambil<{ project: { id: string }; alasan: string[] }[]>(r);
+  cek("izin janggal: B dan C", r.status === 200 && f.map((x) => x.project.id).sort().join() === "proyek-b,proyek-c", r);
+  cek("alasan berbahasa 'indikasi yang perlu diverifikasi'", f.every((x) => x.alasan.length > 0 && x.alasan.every((a) => a.includes("perlu diverifikasi instansi"))), f);
+}
+for (const jenis of ["proyek", "izin-janggal", "laporan"]) {
+  const r = await ekspor(ctx, jenis);
+  cek(`ekspor ${jenis}.csv berlisensi`, r.status === 200 && String(r.body).startsWith("# Lisensi: CC BY 4.0") && r.headers?.["content-type"]?.includes("text/csv") === true, r.status);
+}
+cek("ekspor jenis tak dikenal → 404", (await ekspor(ctx, "rahasia")).status === 404);
+{
+  const r = await lacakLaporan(ctx, "sr-temb-3b8m");
+  const l = ambil<{ status: string; riwayat: unknown[]; device_hash?: string }>(r);
+  cek("lacak laporan (huruf kecil diterima)", r.status === 200 && l.status === "verifikasi_dinas" && l.riwayat.length === 2, r);
+  cek("laporan publik TIDAK membocorkan device_hash", !("device_hash" in l), Object.keys(l));
+  cek("kode lacak salah → 404", (await lacakLaporan(ctx, "SR-XXXX-XXXX")).status === 404);
+}
+{
+  const [log, cp] = await Promise.all([logAudit(ctx, {}), daftarCheckpoint(ctx, pubkey)]);
+  const ev = ambil<{ events: Parameters<typeof verifikasiRantai>[0] }>(log).events;
+  const c = ambil<{ checkpoints: Parameters<typeof verifikasiRantai>[1] }>(cp).checkpoints;
+  cek("log audit: 23 entri seed", ev.length === 23, ev.length);
+  const v = await verifikasiRantai(ev, c, pubkey);
+  cek("rantai hash dari database valid", v.ok === true, v);
+}
+{
+  const r = await daftarLaporan(ctx, null, {});
+  const l = ambil<Record<string, unknown>[]>(r);
+  cek("daftar laporan publik: 4 laporan seed tanpa device_hash/foto_disetujui", r.status === 200 && l.length === 4 && l.every((x) => !("device_hash" in x) && !("foto_disetujui" in x)), r);
+  const d = ambil<Record<string, unknown>[]>(await daftarLaporan(ctx, "dinas", { status: "verifikasi_dinas" }));
+  cek("antrean Dinas (status verifikasi_dinas) memuat status moderasi foto", d.length >= 1 && d.every((x) => x.status === "verifikasi_dinas" && "foto_disetujui" in x), d);
+}
+{
+  const r = await statistikInstansi(ctx);
+  const s = ambil<{ instansi: string; jumlah_laporan: number }[]>(r);
+  cek("statistik instansi: 2 instansi", r.status === 200 && s.length === 2, r);
+}
+
+if (!TULIS) {
+  console.log("\n(lewati uji tulis; jalankan dengan --tulis)");
+} else {
+  console.log("\n== Tulis (data uji dihapus di akhir) ==");
+  const dibuat = { laporan: [] as string[], balasan: [] as string[], foto: [] as string[], cp: [] as number[] };
+  const { data: kepala } = await ctx.db.from("status_events").select("seq").order("seq", { ascending: false }).limit(1);
+  const seqAwal: number = kepala?.[0]?.seq ?? 0;
+  const { data: cpAwal } = await ctx.db.from("checkpoints").select("seq");
+  const cpLama = new Set((cpAwal ?? []).map((c) => c.seq));
+  const ctxTanpaAnchor: Ctx = { ...ctx, env: { ...ctx.env, GITHUB_ANCHOR_TOKEN: undefined } };
+  const device = `uji-smoke-${Date.now()}-perangkat`;
+  const titikA: [number, number] = [110.4684, -7.0666];
+
+  try {
+    // Foto JPEG kecil berisi segmen APP1 (EXIF) palsu: server harus membuangnya
+    const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x04, 0x4a, 0x46, 0xff, 0xe1, 0x00, 0x08, 0x45, 0x78, 0x69, 0x66, 0x47, 0x50, 0xff, 0xda, 0x00, 0x02, 0x11, 0x22, 0xff, 0xd9]);
+    const r1 = await kirimLaporan(ctx, { titik: titikA, jenis: "bangunan_dekat_sungai", deskripsi: "uji smoke test", device_id: device, foto: { bytes: jpeg, tipe: "image/jpeg", nama: "u.jpg" } });
+    const b1 = ambil<{ kode_lacak: string; status: string }>(r1);
+    cek("lapor 3 langkah → 201 + kode lacak", r1.status === 201 && /^SR-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(b1.kode_lacak), r1);
+    cek("laporan dekat 2 laporan lain dari perangkat berbeda → Sinyal Anomali", b1.status === "sinyal_anomali", b1);
+    const { data: row } = await ctx.db.from("reports").select("id, foto_url, device_hash").eq("kode_lacak", b1.kode_lacak).single();
+    if (row) dibuat.laporan.push(row.id);
+    cek("device_hash tersimpan sebagai hash, bukan id mentah", !!row && row.device_hash !== device && row.device_hash.length === 64, row?.device_hash?.length);
+    if (row?.foto_url) {
+      dibuat.foto.push(row.foto_url.split("/bukti/")[1]!);
+      const res = await fetch(row.foto_url);
+      const bytes = new Uint8Array(await res.arrayBuffer());
+      cek("file foto tersimpan (nama acak)", res.ok, res.status);
+      cek("EXIF (APP1) sudah dibuang dari file tersimpan", !bytes.some((b, i) => b === 0xff && bytes[i + 1] === 0xe1), bytes.length);
+    } else cek("foto tersimpan di bucket 'bukti'", false, row);
+    const { data: tautan } = await ctx.db.from("reports").select("project_id").eq("kode_lacak", b1.kode_lacak).single();
+    cek("laporan tertaut ke proyek terdekat dalam 250 m (proyek-a)", tautan?.project_id === "proyek-a", tautan);
+    const lacak1 = ambil<{ foto_url: string | null }>(await lacakLaporan(ctx, b1.kode_lacak));
+    cek("foto belum dimoderasi TIDAK tampil di data publik", lacak1.foto_url === null, lacak1);
+    const png = await kirimLaporan(ctx, { titik: titikA, jenis: "lainnya", deskripsi: "", device_id: `${device}-png`, foto: { bytes: new Uint8Array([0x89, 0x50, 0x4e, 0x47]), tipe: "image/png", nama: "u.png" } });
+    cek("foto non-JPEG ditolak (400)", png.status === 400, png);
+
+    const r2 = await kirimLaporan(ctx, { titik: [0, 0], jenis: "lainnya", deskripsi: "", device_id: device });
+    cek("titik di luar Semarang ditolak (400)", r2.status === 400, r2);
+    const r3 = await kirimLaporan(ctx, { titik: titikA, jenis: "ngawur" as never, deskripsi: "", device_id: device });
+    cek("jenis dugaan tak valid ditolak (400)", r3.status === 400, r3);
+
+    for (let i = 0; i < 2; i++) {
+      const r = await kirimLaporan(ctx, { titik: titikA, jenis: "lainnya", deskripsi: `uji ${i}`, device_id: device });
+      const { data } = await ctx.db.from("reports").select("id").eq("kode_lacak", ambil<{ kode_lacak: string }>(r).kode_lacak).maybeSingle();
+      if (data) dibuat.laporan.push(data.id);
+    }
+    const r4 = await kirimLaporan(ctx, { titik: titikA, jenis: "lainnya", deskripsi: "ke-4", device_id: device });
+    cek("laporan ke-4 hari ini dari perangkat sama → 429", r4.status === 429, r4);
+
+    const id = row!.id;
+    cek("moderasi foto oleh warga ditolak (403)", (await moderasiFoto(ctx, id, "warga", { setujui: true })).status === 403);
+    const mf = await moderasiFoto(ctx, id, "dinas", { setujui: true });
+    cek("Dinas menyetujui foto → 200", mf.status === 200 && ambil<{ foto_disetujui: boolean }>(mf).foto_disetujui === true, mf);
+    const lacak2 = ambil<{ foto_url: string | null }>(await lacakLaporan(ctx, b1.kode_lacak));
+    cek("foto yang disetujui tampil di data publik", !!lacak2.foto_url, lacak2);
+    cek("klaim oleh warga ditolak (403)", (await mulaiVerifikasi(ctx, id, "warga")).status === 403);
+    const k = await mulaiVerifikasi(ctx, id, "dinas");
+    const kb = ambil<{ status: string; sla_deadline: string | null }>(k);
+    cek("klaim oleh Dinas → verifikasi_dinas", k.status === 200 && kb.status === "verifikasi_dinas", k);
+    const { data: sla } = await ctx.db.from("reports").select("sla_deadline").eq("id", id).single();
+    cek("SLA 5 hari kerja terisi", !!sla?.sla_deadline && new Date(sla.sla_deadline).getTime() > Date.now(), sla);
+    cek("klaim ulang → 409", (await mulaiVerifikasi(ctx, id, "dinas")).status === 409);
+    cek("verifikasi tanpa catatan → 400", (await verifikasiLaporan(ctx, id, "dinas", { keputusan: "selesai", catatan: " " })).status === 400);
+    const v = await verifikasiLaporan(ctx, id, "dinas", { keputusan: "selesai", catatan: "uji smoke test" });
+    cek("verifikasi Dinas → selesai", v.status === 200 && ambil<{ status: string }>(v).status === "selesai", v);
+    cek("verifikasi laporan yang sudah final → 409", (await verifikasiLaporan(ctx, id, "dinas", { keputusan: "selesai", catatan: "lagi" })).status === 409);
+
+    const h0 = await kirimHakJawab(ctx, "warga", { project_id: "proyek-c", peran: "pengembang", jenis_dokumen: "pbg_sah", ringkasan: "x" });
+    cek("hak jawab oleh warga ditolak (403)", h0.status === 403);
+    const h1 = await kirimHakJawab(ctx, "pengembang", {
+      project_id: "proyek-c",
+      peran: "pengembang",
+      jenis_dokumen: "revisi",
+      ringkasan: "uji smoke test: revisi PBG diajukan",
+      dokumen: { bytes: new TextEncoder().encode("%PDF-1.4 uji"), tipe: "application/pdf", nama: "u.pdf" },
+    });
+    const hb = ambil<{ id: string; dokumen_url: string | null }>(h1);
+    cek("hak jawab Pengembang → 201 + dokumen tersimpan", h1.status === 201 && !!hb.dokumen_url, h1);
+    if (hb.id) dibuat.balasan.push(hb.id);
+    if (hb.dokumen_url) dibuat.foto.push(`dokumen:${hb.dokumen_url.split("/dokumen/")[1]}`);
+
+    cek("keputusan kasus oleh warga ditolak (403)", (await keputusanProyek(ctx, "proyek-c", "warga", { keputusan: "selesai", catatan: "x" })).status === 403);
+    const kp = await keputusanProyek(ctx, "proyek-c", "dinas", { keputusan: "selesai", catatan: "uji smoke test: kasus ditutup" });
+    cek("Dinas menutup kasus proyek C → selesai", kp.status === 200 && ambil<{ status_kasus: string }>(kp).status_kasus === "selesai", kp);
+    cek("kasus yang sudah ditutup → 409", (await keputusanProyek(ctx, "proyek-c", "dinas", { keputusan: "selesai", catatan: "lagi" })).status === 409);
+    cek("menutup kasus yang belum diverifikasi (proyek-d terpantau) → 409", (await keputusanProyek(ctx, "proyek-d", "dinas", { keputusan: "selesai", catatan: "x" })).status === 409);
+
+    const { data: e } = await ctx.db.from("status_events").select("seq").gt("seq", seqAwal);
+    cek("setiap perubahan status menambah event ke rantai", (e?.length ?? 0) >= 8, e?.length);
+
+    const salah = await buatCheckpoint(ctxTanpaAnchor, "Bearer salah", { paksa: true });
+    cek("checkpoint dengan token salah → 401", salah.status === 401);
+    const cp = await buatCheckpoint(ctxTanpaAnchor, `Bearer ${ctx.env.CRON_SECRET}`, { paksa: true });
+    const cpb = ambil<{ seq: number; signature: string }>(cp);
+    cek("checkpoint ditandatangani (201)", cp.status === 201 && cpb.signature?.length === 128, cp);
+    if (cpb.seq) dibuat.cp.push(cpb.seq);
+
+    const [log, cps] = await Promise.all([logAudit(ctx, {}), daftarCheckpoint(ctx, pubkey)]);
+    const hasil = await verifikasiRantai(ambil<{ events: Parameters<typeof verifikasiRantai>[0] }>(log).events, ambil<{ checkpoints: Parameters<typeof verifikasiRantai>[1] }>(cps).checkpoints, pubkey);
+    cek("rantai + tanda tangan checkpoint valid setelah semua perubahan", hasil.ok === true, hasil);
+  } finally {
+    console.log("\n== Bersihkan data uji ==");
+    // checkpoint baru → event baru → entitas uji → file
+    const cpBaru = await ctx.db.from("checkpoints").select("seq");
+    for (const c of cpBaru.data ?? []) if (!cpLama.has(c.seq)) await ctx.db.from("checkpoints").delete().eq("seq", c.seq);
+    await ctx.db.from("status_events").delete().gt("seq", seqAwal);
+    await ctx.db.from("projects").update({ status_kasus: "klarifikasi" }).eq("id", "proyek-c"); // kembalikan status seed
+    if (dibuat.balasan.length) await ctx.db.from("right_of_reply").delete().in("id", dibuat.balasan);
+    if (dibuat.laporan.length) await ctx.db.from("reports").delete().in("id", dibuat.laporan);
+    const bukti = dibuat.foto.filter((p) => !p.startsWith("dokumen:"));
+    const dok = dibuat.foto.filter((p) => p.startsWith("dokumen:")).map((p) => p.slice(8));
+    if (bukti.length) await ctx.db.storage.from("bukti").remove(bukti);
+    if (dok.length) await ctx.db.storage.from("dokumen").remove(dok);
+    const { data: sisa } = await ctx.db.from("status_events").select("seq");
+    const { count: nLap } = await ctx.db.from("reports").select("id", { count: "exact", head: true });
+    const { count: nHak } = await ctx.db.from("right_of_reply").select("id", { count: "exact", head: true });
+    const { data: cpSisa } = await ctx.db.from("checkpoints").select("seq");
+    cek("database kembali ke kondisi seed (23 event, 4 laporan, 2 hak jawab)", sisa?.length === 23 && nLap === 4 && nHak === 2 && (cpSisa?.length ?? 0) === cpLama.size, { event: sisa?.length, laporan: nLap, hak: nHak });
+  }
+}
+
+console.log(`\n${lulus} lulus, ${gagal} gagal`);
+process.exit(gagal ? 1 : 0);
