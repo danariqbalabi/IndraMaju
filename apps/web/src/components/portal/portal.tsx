@@ -6,7 +6,7 @@ import { Kerangka, KotakGalat } from "../app/keadaan";
 import { kelasSekunder } from "../app/kontrol";
 import { usePeran } from "../peran";
 import { StatusPin } from "../status";
-import { PilButton } from "../ui/liquid-glass-button";
+import { Tombol } from "../tombol";
 import { PortalDinas } from "./dinas";
 import { FormHakJawab } from "./hak-jawab";
 
@@ -26,9 +26,9 @@ export function Portal() {
           (memberi hak jawab). Tidak perlu login; pilih peran di sini atau di kepala halaman.
         </p>
         <div className="flex flex-wrap gap-2">
-          <PilButton type="button" onClick={() => setPeran("dinas")} className="h-11 px-5">
+          <Tombol ikon={null} type="button" onClick={() => setPeran("dinas")} className="h-11 px-5">
             Masuk sebagai Dinas
-          </PilButton>
+          </Tombol>
           <button type="button" onClick={() => setPeran("pengembang")} className={kelasSekunder}>
             Masuk sebagai Pengembang
           </button>

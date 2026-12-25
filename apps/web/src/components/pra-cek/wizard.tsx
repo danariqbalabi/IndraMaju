@@ -23,7 +23,7 @@ import { kelasSekunder, LangkahWizard, Segmen, Stepper } from "../app/kontrol";
 import { Field } from "../field";
 import { Ikon } from "../ikon";
 import { PetaPilih } from "../peta/peta-pilih";
-import { PilButton } from "../ui/liquid-glass-button";
+import { Tombol } from "../tombol";
 
 // Wizard pra-cek PBG (M3): lokasi → rencana → hasil. Semua hitungan oleh engine di browser.
 
@@ -84,16 +84,6 @@ export function WizardPraCek() {
   }, [data, titik, rencanaLengkap, fungsi, lahan, dasar, lantai, kompleksitas, permanen]);
 
   function cetak() {
-    // cetak selalu terang, lalu kembalikan tema
-    const html = document.documentElement;
-    const semula = html.dataset.theme;
-    html.dataset.theme = "light";
-    const pulihkan = () => {
-      if (semula) html.dataset.theme = semula;
-      else delete html.dataset.theme;
-      window.removeEventListener("afterprint", pulihkan);
-    };
-    window.addEventListener("afterprint", pulihkan);
     window.print();
   }
 
@@ -123,10 +113,10 @@ export function WizardPraCek() {
               <p className="text-body-s text-ink-2">Cari alamat atau klik langsung di peta. Zona dan koridor sungai ikut tampil.</p>
             )}
             {peringatan && <StatusSawah p={peringatan} />}
-            <PilButton type="button" disabled={!titik} onClick={() => setLangkah(1)} className="h-12 w-fit px-6">
+            <Tombol ikon={null} type="button" disabled={!titik} onClick={() => setLangkah(1)} className="h-12 w-fit px-6">
               Lanjut ke rencana
               <Ikon nama="arrow-right" ukuran={16} />
-            </PilButton>
+            </Tombol>
           </div>
         </section>
       )}
@@ -196,19 +186,19 @@ export function WizardPraCek() {
             </div>
           </div>
 
-          <aside className="kaca flex h-fit flex-col gap-5 rounded-[20px] p-6 lg:sticky lg:top-32">
+          <aside className="kotak flex h-fit flex-col gap-5 rounded-sm p-6 lg:sticky lg:top-32">
             <p className="text-label-s text-ink-3">KDB rencana</p>
-            <p className="tabular-nums text-data-xl tracking-[-0.03em] text-ink">{kdbRencana === null ? "–" : `${angka(kdbRencana)}%`}</p>
+            <p className="tabular-nums text-data-xl text-ink">{kdbRencana === null ? "–" : `${angka(kdbRencana)}%`}</p>
             <p className="text-body-s text-ink-2">Luas lantai dasar dibagi luas lahan. Batas zonanya dicek di langkah berikut.</p>
             <div className="flex flex-wrap gap-2">
               <button type="button" onClick={() => setLangkah(0)} className={kelasSekunder}>
                 <Ikon nama="arrow-left" ukuran={16} />
                 Lokasi
               </button>
-              <PilButton type="button" disabled={!rencanaLengkap} onClick={() => setLangkah(2)} className="h-11 px-5">
+              <Tombol ikon={null} type="button" disabled={!rencanaLengkap} onClick={() => setLangkah(2)} className="h-11 px-5">
                 Lihat hasil
                 <Ikon nama="arrow-right" ukuran={16} />
-              </PilButton>
+              </Tombol>
             </div>
           </aside>
         </section>
@@ -232,7 +222,7 @@ function StatusSawah({ p }: { p: PeringatanLokasi }) {
   return (
     <div
       role={p.sawah_lindung ? "alert" : "status"}
-      className="flex items-start gap-3 rounded-[16px] border p-4"
+      className="flex items-start gap-3 rounded-sm border p-4"
       style={{
         borderColor: `color-mix(in oklab, var(--color-status-${token}-fg) 35%, transparent)`,
         background: `color-mix(in oklab, var(--color-status-${token}-bg) 60%, transparent)`,
@@ -279,7 +269,7 @@ function HasilPraCek({
       <section className="flex flex-col gap-5 border-b border-line pb-8 lg:flex-row lg:items-end lg:justify-between">
         <div className="flex flex-col gap-3">
           <p className="text-label-s text-ink-3">Kelayakan awal</p>
-          <p className="flex items-center gap-3 text-[34px] leading-[1.1] font-medium tracking-[-0.03em] md:text-[44px]" style={{ color: `var(--color-status-${n.token}-fg)` }}>
+          <p className="flex items-center gap-3 text-[34px] leading-[1.1] font-medium md:text-[44px]" style={{ color: `var(--color-status-${n.token}-fg)` }}>
             <Ikon nama={n.ikon} ukuran={36} />
             {LABEL_KELAYAKAN[hasil.kelayakan_awal]}
           </p>
@@ -292,17 +282,17 @@ function HasilPraCek({
           <button type="button" onClick={onUbah} className={kelasSekunder}>
             Ubah rencana
           </button>
-          <PilButton type="button" onClick={onCetak} className="h-11 px-5">
+          <Tombol ikon={null} type="button" onClick={onCetak} className="h-11 px-5">
             <Ikon nama="printer" ukuran={16} />
             Cetak ringkasan
-          </PilButton>
+          </Tombol>
         </div>
       </section>
 
       {/* pesan tetap soal biaya resmi */}
       <p
         role="note"
-        className="flex items-start gap-3 rounded-[18px] border border-[color-mix(in_oklab,var(--color-status-ketidaksesuaian-fg)_30%,transparent)] bg-[color-mix(in_oklab,var(--color-status-ketidaksesuaian-bg)_70%,transparent)] p-5 text-body-m text-ink"
+        className="flex items-start gap-3 rounded-sm border border-[color-mix(in_oklab,var(--color-status-ketidaksesuaian-fg)_30%,transparent)] bg-[color-mix(in_oklab,var(--color-status-ketidaksesuaian-bg)_70%,transparent)] p-5 text-body-m text-ink"
       >
         <Ikon nama="shield-check" ukuran={20} className="mt-0.5 shrink-0 text-[var(--color-status-ketidaksesuaian-fg)]" />
         <span>
@@ -331,7 +321,7 @@ function HasilPraCek({
             ) : (
               <ul className="flex flex-col gap-3">
                 {hasil.potensi_penolakan.map((p) => (
-                  <li key={p.masalah} className="flex flex-col gap-2 rounded-[16px] border border-line p-4">
+                  <li key={p.masalah} className="flex flex-col gap-2 rounded-sm border border-line p-4">
                     <p className="text-label-m text-ink">{p.masalah}</p>
                     <p className="flex gap-2 text-body-s text-ink-2">
                       <Ikon nama="arrow-right" ukuran={14} className="mt-[3px] shrink-0 text-accent-ink" />
@@ -353,7 +343,7 @@ function HasilPraCek({
         </div>
 
         <div className="flex flex-col gap-10">
-          <section aria-labelledby="judul-retribusi" className="kaca flex flex-col gap-4 rounded-[20px] p-6 print:border print:shadow-none">
+          <section aria-labelledby="judul-retribusi" className="kotak flex flex-col gap-4 rounded-sm p-6 print:border print:shadow-none">
             <h2 id="judul-retribusi" className="text-h3 text-ink">
               Retribusi
             </h2>
@@ -372,7 +362,7 @@ function HasilPraCek({
                     <input type="checkbox" className="peer sr-only" />
                     <span
                       aria-hidden
-                      className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-[6px] border border-line-strong text-transparent transition-colors peer-checked:border-accent peer-checked:bg-accent peer-checked:text-on-accent peer-focus-visible:outline-2 peer-focus-visible:outline-focus"
+                      className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-sm border border-line-strong text-transparent transition-colors peer-checked:border-accent peer-checked:bg-accent peer-checked:text-on-accent peer-focus-visible:outline-2 peer-focus-visible:outline-focus"
                     >
                       <Ikon nama="check" ukuran={13} />
                     </span>

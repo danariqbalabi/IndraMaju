@@ -32,7 +32,7 @@ export function DaftarIzinJanggal() {
               aria-pressed={kecamatan === k}
               onClick={() => setKecamatan(k)}
               className={cn(
-                "rounded-full border px-3.5 py-1.5 text-label-m transition-colors",
+                "rounded-sm border px-3.5 py-1.5 text-label-m transition-colors",
                 kecamatan === k ? "border-transparent bg-inverse text-ink-inverse" : "border-line-strong text-ink-2 hover:text-ink",
               )}
             >
@@ -56,7 +56,7 @@ export function DaftarIzinJanggal() {
           {tampil.map((f, i) => (
             <li
               key={f.project.id}
-              className="kaca muncul-gulir grid gap-6 rounded-[22px] p-6 md:grid-cols-[minmax(0,1fr)_260px] md:p-7"
+              className="kotak grid gap-6 rounded-sm p-6 md:grid-cols-[minmax(0,1fr)_260px] md:p-7"
             >
               <div className="flex flex-col gap-4">
                 <div className="flex flex-wrap gap-2">
@@ -65,7 +65,7 @@ export function DaftarIzinJanggal() {
                   ))}
                 </div>
                 <div className="flex flex-col gap-1">
-                  <h2 className="text-[22px] leading-[1.25] font-medium tracking-[-0.02em] text-ink">{f.project.nama_fiktif}</h2>
+                  <h2 className="text-[22px] leading-[1.25] font-medium text-ink">{f.project.nama_fiktif}</h2>
                   <p className="text-label-s text-ink-3">Kec. {f.project.kecamatan}</p>
                 </div>
                 <ul className="flex flex-col gap-2.5">
@@ -90,7 +90,7 @@ export function DaftarIzinJanggal() {
                 </dl>
                 <Link
                   href={`/peta?proyek=${f.project.id.replace(/^proyek-/, "")}`}
-                  className="inline-flex h-10 w-fit items-center gap-2 rounded-full border border-line-strong px-4 text-label-m text-ink transition-colors hover:border-ink-3"
+                  className="inline-flex h-10 w-fit items-center gap-2 rounded-sm border border-line-strong px-4 text-label-m text-ink transition-colors hover:border-ink-3"
                 >
                   Lihat di peta
                   <Ikon nama="arrow-right" ukuran={16} />

@@ -102,7 +102,7 @@ export function CariTempat({
 
   return (
     <form role="search" onSubmit={kirim} className={cn("relative", className)}>
-      <div className="flex h-12 items-center gap-2.5 rounded-full border border-line-strong bg-[color-mix(in_oklab,var(--color-bg-surface)_70%,transparent)] pr-1.5 pl-4 transition-colors focus-within:border-focus">
+      <div className="flex h-12 items-center gap-2.5 rounded-sm border border-line-strong bg-[color-mix(in_oklab,var(--color-bg-surface)_70%,transparent)] pr-1.5 pl-4 transition-colors focus-within:border-focus">
         <Ikon nama="search" ukuran={18} className="shrink-0 text-ink-3" />
         <input
           ref={ref}
@@ -142,7 +142,7 @@ export function CariTempat({
         <ul
           id={`${id}-daftar`}
           role="listbox"
-          className="kaca-pekat absolute inset-x-0 top-[calc(100%+6px)] z-20 flex flex-col overflow-hidden rounded-[18px] p-1.5"
+          className="kotak absolute inset-x-0 top-[calc(100%+6px)] z-20 flex flex-col overflow-hidden rounded-sm p-1.5"
         >
           {hasil.map((h, i) => (
             <li
@@ -155,7 +155,7 @@ export function CariTempat({
                 pilih(h);
               }}
               onMouseEnter={() => setSorot(i)}
-              className={cn("flex cursor-pointer items-start gap-3 rounded-[12px] px-3 py-2.5", i === sorot && "bg-[color-mix(in_oklab,var(--color-text-primary)_7%,transparent)]")}
+              className={cn("flex cursor-pointer items-start gap-3 rounded-sm px-3 py-2.5", i === sorot && "bg-[color-mix(in_oklab,var(--color-text-primary)_7%,transparent)]")}
             >
               <Ikon nama="map-pin" ukuran={16} className="mt-0.5 shrink-0 text-ink-3" />
               <span className="flex min-w-0 flex-col">

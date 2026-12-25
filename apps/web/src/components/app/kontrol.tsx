@@ -30,7 +30,7 @@ export function Segmen<T extends string>({
             <label
               key={p.nilai}
               className={cn(
-                "flex cursor-pointer flex-col rounded-[14px] border px-4 py-2.5 transition-colors duration-fast has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus",
+                "flex cursor-pointer flex-col rounded-sm border px-4 py-2.5 transition-colors duration-fast has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus",
                 aktif ? "border-transparent bg-inverse text-ink-inverse" : "border-line-strong text-ink hover:border-ink-3",
               )}
             >
@@ -62,7 +62,7 @@ export function Stepper({
 }) {
   const id = useId();
   const tombol =
-    "flex size-11 items-center justify-center rounded-full border border-line-strong text-ink transition-colors hover:border-ink-3 disabled:opacity-40";
+    "flex size-11 items-center justify-center rounded-sm border border-line-strong text-ink transition-colors hover:border-ink-3 disabled:opacity-40";
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-label-s text-ink-2">
@@ -106,7 +106,7 @@ export function LangkahWizard({ langkah, aktif, onPilih }: { langkah: string[]; 
               type="button"
               disabled={!bisa}
               onClick={() => bisa && onPilih(i)}
-              className={cn("flex items-center gap-2 rounded-full py-1 pr-3 pl-1 text-label-m", bisa && "hover:bg-[color-mix(in_oklab,var(--color-text-primary)_6%,transparent)]")}
+              className={cn("flex items-center gap-2 rounded-sm py-1 pr-3 pl-1 text-label-m", bisa && "hover:bg-[color-mix(in_oklab,var(--color-text-primary)_6%,transparent)]")}
             >
               <span
                 className={cn(
@@ -126,6 +126,6 @@ export function LangkahWizard({ langkah, aktif, onPilih }: { langkah: string[]; 
 }
 
 const kelasSekunder =
-  "inline-flex h-11 items-center justify-center gap-2 rounded-full border border-line-strong px-5 text-label-m text-ink transition-colors hover:border-ink-3 disabled:pointer-events-none disabled:opacity-40";
+  "inline-flex h-11 items-center justify-center gap-2 rounded-sm border border-line-strong px-5 text-label-m text-ink transition-colors hover:border-ink-3 disabled:pointer-events-none disabled:opacity-40";
 
 export { kelasSekunder };

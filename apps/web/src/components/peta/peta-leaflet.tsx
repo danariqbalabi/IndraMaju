@@ -10,7 +10,7 @@ import buffer from "@turf/buffer";
 import { hitungGS, type LngLat, type Polygon as Poly, type Project, type RiverCollection, type ZoneCollection } from "@indramaju/engine";
 import { KOTAK_INDRAMAYU, PUSAT_PETA } from "@/lib/data-peta";
 import { htmlPin } from "./pin";
-import { WARNA_LAPORAN, WARNA_ZONA, type AksiPeta, type Basemap, type Lapisan, type TitikLaporan } from "./peta-tipe";
+import { GAYA_ZONA, WARNA_LAPORAN, type AksiPeta, type Basemap, type Lapisan, type TitikLaporan } from "./peta-tipe";
 
 // Peta Leaflet. Komponen ini hanya menggambar; semua keputusan (status, skor) dari engine di induk.
 
@@ -91,21 +91,21 @@ export default function PetaLeaflet(props: Props) {
     };
   }, [sungai]);
 
-  // Basemap tanpa API key: Esri Canvas (abu gelap, data asli s.d. zoom 16) + lapisan labelnya,
+  // Basemap tanpa API key: Esri Canvas (abu terang, data asli s.d. zoom 16) + lapisan labelnya,
   // atau citra satelit Esri. (CARTO sekarang minta API key.)
   const esri = (layanan: string) => `https://server.arcgisonline.com/ArcGIS/rest/services/${layanan}/MapServer/tile/{z}/{y}/{x}`;
   const ubin =
     basemap === "satelit"
       ? { url: esri("World_Imagery"), label: null, attr: "Citra © Esri, Maxar, Earthstar Geographics", maks: 19 }
       : {
-          url: esri("Canvas/World_Dark_Gray_Base"),
-          label: esri("Canvas/World_Dark_Gray_Reference"),
+          url: esri("Canvas/World_Light_Gray_Base"),
+          label: esri("Canvas/World_Light_Gray_Reference"),
           attr: "© Esri, HERE, Garmin, © OpenStreetMap contributors",
           maks: 16,
         };
 
-  const garisAir = "#6ccbcf";
-  const garisTapak = "#eef0ea";
+  const garisAir = "#444444";
+  const garisTapak = basemap === "satelit" ? "#ffffff" : "#111111";
 
   const ikonTitik = useMemo(() => L.divIcon({ className: "pin-ikon", html: '<span class="titik-cek"></span>', iconSize: [0, 0] }), []);
   const ikonSimpul = useMemo(() => L.divIcon({ className: "pin-ikon", html: '<span class="simpul-tapak"></span>', iconSize: [0, 0] }), []);
@@ -133,8 +133,8 @@ export default function PetaLeaflet(props: Props) {
           data={zona as unknown as GeoJSON.FeatureCollection}
           interactive={false}
           style={(f) => {
-            const w = WARNA_ZONA[(f?.properties as { kategori: string }).kategori] ?? "#9daaae";
-            return { color: w, weight: 1, opacity: 0.7, fillColor: w, fillOpacity: basemap === "satelit" ? 0.22 : 0.14 };
+            const { warna: w, garis } = GAYA_ZONA[(f?.properties as { kategori: string }).kategori] ?? { warna: "#6b6b6b" };
+            return { color: w, weight: 1.5, opacity: 0.8, dashArray: garis, fillColor: w, fillOpacity: basemap === "satelit" ? 0.22 : 0.14 };
           }}
         />
       )}
@@ -197,7 +197,7 @@ export default function PetaLeaflet(props: Props) {
             center={ll(r.titik)}
             radius={5}
             bubblingMouseEvents={false}
-            pathOptions={{ color: "#0d181b", weight: 1.5, fillColor: WARNA_LAPORAN, fillOpacity: 0.95 }}
+            pathOptions={{ color: "#ffffff", weight: 1.5, fillColor: WARNA_LAPORAN, fillOpacity: 0.95 }}
           >
             <Tooltip direction="top" offset={[0, -6]}>
               Laporan warga · {r.jenis.replace(/_/g, " ")} · {r.status.replace(/_/g, " ")}

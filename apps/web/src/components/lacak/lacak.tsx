@@ -14,7 +14,7 @@ import { KotakGalat, Memuat } from "../app/keadaan";
 import { Ikon } from "../ikon";
 import { JENIS } from "../lapor/form-lapor";
 import { NAMA_DOKUMEN } from "../peta/panel-peta";
-import { PilButton } from "../ui/liquid-glass-button";
+import { Tombol } from "../tombol";
 
 // Lacak laporan dengan kode (M5). Kode yang pernah dikirim dari perangkat ini disimpan lokal.
 
@@ -66,11 +66,11 @@ export function CariKode() {
             autoCapitalize="characters"
             spellCheck={false}
             aria-invalid={!!galat || undefined}
-            className="h-12 min-w-0 flex-1 rounded-full border border-line-strong bg-surface px-5 tabular-nums text-data-m tracking-[0.06em] text-ink uppercase outline-none placeholder:text-ink-3 placeholder:normal-case focus:border-focus"
+            className="h-12 min-w-0 flex-1 rounded-sm border border-line-strong bg-surface px-5 tabular-nums text-data-m tracking-[0.06em] text-ink uppercase outline-none placeholder:text-ink-3 placeholder:normal-case focus:border-focus"
           />
-          <PilButton type="submit" className="h-12 px-6">
+          <Tombol ikon={null} type="submit" className="h-12 px-6">
             Lacak
-          </PilButton>
+          </Tombol>
         </div>
         {galat && (
           <p role="alert" className="text-label-s text-[var(--color-status-pelanggaran-fg)]">
@@ -86,7 +86,7 @@ export function CariKode() {
           </h2>
           <ul className="flex flex-col">
             {saya.map((k) => (
-              <li key={k} className="muncul-gulir-kecil border-t border-line first:border-t-0">
+              <li key={k} className="border-t border-line first:border-t-0">
                 <Link href={`/lacak/${k}`} className="flex items-center justify-between py-3 tabular-nums text-data-m text-ink hover:text-accent-ink">
                   {k}
                   <Ikon nama="chevron-right" ukuran={16} className="text-ink-3" />
@@ -129,7 +129,7 @@ export function DetailLacak({ kode }: { kode: string }) {
       {r && (
         <div className="grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-12">
           <div className="flex flex-col gap-8">
-            <section aria-label="Status" className="kaca flex flex-col gap-6 rounded-[22px] p-6">
+            <section aria-label="Status" className="kotak flex flex-col gap-6 rounded-sm p-6">
               <div className="flex flex-wrap items-center gap-3">
                 <ChipKasus status={r.status} />
                 {r.status === "verifikasi_dinas" && r.sla_deadline && <HitungMundurSLA tenggat={r.sla_deadline} />}
@@ -162,7 +162,7 @@ export function DetailLacak({ kode }: { kode: string }) {
           <aside className="flex flex-col gap-5">
             {r.foto_url && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={r.foto_url} alt="Foto bukti laporan" className="aspect-[4/3] w-full rounded-[20px] border border-line object-cover" />
+              <img src={r.foto_url} alt="Foto bukti laporan" className="aspect-[4/3] w-full rounded-sm border border-line object-cover" />
             )}
             <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2.5 text-body-s">
               <dt className="text-ink-3">Jenis</dt>
@@ -182,7 +182,7 @@ export function DetailLacak({ kode }: { kode: string }) {
             <div className="flex flex-wrap gap-2">
               <Link
                 href={r.project_id ? `/peta?proyek=${r.project_id.replace(/^proyek-/, "")}` : `/peta?titik=${r.titik[0]},${r.titik[1]}`}
-                className="inline-flex h-10 items-center gap-2 rounded-full border border-line-strong px-4 text-label-m text-ink hover:border-ink-3"
+                className="inline-flex h-10 items-center gap-2 rounded-sm border border-line-strong px-4 text-label-m text-ink hover:border-ink-3"
               >
                 <Ikon nama="map-pin" ukuran={16} />
                 {r.project_id ? "Lihat proyek terkait" : "Lihat di peta"}
@@ -202,7 +202,7 @@ function KasusTerkait({ id }: { id: string }) {
   const d = q.data;
   if (!d) return null;
   return (
-    <section aria-labelledby="judul-kasus-terkait" className="kaca flex flex-col gap-4 rounded-[20px] p-5">
+    <section aria-labelledby="judul-kasus-terkait" className="kotak flex flex-col gap-4 rounded-sm p-5">
       <div className="flex flex-col gap-2">
         <h2 id="judul-kasus-terkait" className="text-label-m text-ink">
           Kasus proyek terkait
@@ -220,7 +220,7 @@ function KasusTerkait({ id }: { id: string }) {
         ) : (
           <ul className="flex flex-col gap-2.5">
             {d.hak_jawab.map((h) => (
-              <li key={h.id} className="flex flex-col gap-1 rounded-[14px] border border-line p-3">
+              <li key={h.id} className="flex flex-col gap-1 rounded-sm border border-line p-3">
                 <p className="flex flex-wrap items-center justify-between gap-2 text-label-s text-ink-3">
                   <span className="text-label-m text-ink">{NAMA_DOKUMEN[h.jenis_dokumen] ?? h.jenis_dokumen}</span>
                   <span>

@@ -1,6 +1,6 @@
 import { useId, type ComponentProps } from "react";
 
-// Field (Figma: label 12 px di atas, input 16 px, satuan mono di kanan)
+// Field: label 12 px di atas, input 16 px, satuan di kanan
 
 type FieldProps = Omit<ComponentProps<"input">, "id"> & {
   label: string;

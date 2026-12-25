@@ -18,7 +18,7 @@ import { usePermintaan } from "@/lib/klien";
 import { cn } from "@/lib/utils";
 import { Kerangka, Kosong, KotakGalat } from "../app/keadaan";
 import { Ikon } from "../ikon";
-import { PilButton } from "../ui/liquid-glass-button";
+import { Tombol } from "../tombol";
 import { AngkaNaik } from "../app/gerak";
 
 // Verifikasi log audit di browser (M6). Hash tiap entri dihitung ulang di sini;
@@ -119,21 +119,21 @@ export function Integritas() {
       {galat && <KotakGalat galat={galat} ulangi={() => (log.galat ? log.ulangi() : cp.ulangi())} />}
 
       {/* ringkasan + aksi */}
-      <section className="kaca flex flex-col gap-6 rounded-[24px] p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
+      <section className="kotak flex flex-col gap-6 rounded-sm p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-col gap-3" aria-live="polite">
           {!hasil && !jalan && (
             <>
-              <p className="text-[24px] leading-[1.2] font-medium tracking-[-0.02em] text-ink">
+              <p className="text-[24px] leading-[1.2] font-medium text-ink">
                 {log.data ? (<><AngkaNaik nilai={events.length} /> entri status</>) : "Memuat log"}
                 {cp.data && <span className="text-ink-3">, {checkpoints.length} checkpoint bertanda tangan</span>}
               </p>
               <p className="text-body-s text-ink-2">Hash tiap entri dihitung ulang di browser kamu, bukan di server.</p>
             </>
           )}
-          {jalan && <p className="text-[24px] leading-[1.2] font-medium tracking-[-0.02em] text-ink">Menghitung ulang rantai…</p>}
+          {jalan && <p className="text-[24px] leading-[1.2] font-medium text-ink">Menghitung ulang rantai…</p>}
           {hasil?.ok && (
             <>
-              <p className="flex items-center gap-3 text-[26px] leading-[1.2] font-medium tracking-[-0.02em] text-[var(--color-status-patuh-fg)]">
+              <p className="flex items-center gap-3 text-[26px] leading-[1.2] font-medium text-[var(--color-status-patuh-fg)]">
                 <Ikon nama="shield-check" ukuran={28} />
                 Rantai utuh
               </p>
@@ -147,7 +147,7 @@ export function Integritas() {
           )}
           {hasil && !hasil.ok && (
             <>
-              <p className="flex items-center gap-3 text-[26px] leading-[1.2] font-medium tracking-[-0.02em] text-[var(--color-status-pelanggaran-fg)]">
+              <p className="flex items-center gap-3 text-[26px] leading-[1.2] font-medium text-[var(--color-status-pelanggaran-fg)]">
                 <Ikon nama="alert" ukuran={28} />
                 Rantai rusak di entri #{hasil.seq_rusak}
               </p>
@@ -161,16 +161,16 @@ export function Integritas() {
           )}
         </div>
         <div className="flex flex-wrap gap-2">
-          <PilButton type="button" onClick={() => verifikasi(events)} disabled={!log.data || !cp.data || jalan} className="h-12 px-6">
+          <Tombol ikon={null} type="button" onClick={() => verifikasi(events)} disabled={!log.data || !cp.data || jalan} className="h-12 px-6">
             <Ikon nama="shield-check" ukuran={18} />
             {hasil ? "Verifikasi ulang" : "Verifikasi integritas"}
-          </PilButton>
+          </Tombol>
           {log.data && asli.length > 0 && (
             <button
               type="button"
               onClick={ubahan ? kembalikan : simulasiPemalsuan}
               disabled={jalan || !cp.data}
-              className="inline-flex h-12 items-center gap-2 rounded-full border border-line-strong px-5 text-label-m text-ink hover:border-ink-3 disabled:opacity-50"
+              className="inline-flex h-12 items-center gap-2 rounded-sm border border-line-strong px-5 text-label-m text-ink hover:border-ink-3 disabled:opacity-50"
             >
               <Ikon nama={ubahan ? "shield-check" : "alert"} ukuran={16} />
               {ubahan ? "Kembalikan data asli" : "Coba palsukan satu entri"}
@@ -180,7 +180,7 @@ export function Integritas() {
             <button
               type="button"
               onClick={() => unduhCsv(events)}
-              className="inline-flex h-12 items-center gap-2 rounded-full border border-line-strong px-5 text-label-m text-ink hover:border-ink-3"
+              className="inline-flex h-12 items-center gap-2 rounded-sm border border-line-strong px-5 text-label-m text-ink hover:border-ink-3"
             >
               <Ikon nama="download" ukuran={16} />
               Unduh log (CSV)
@@ -206,8 +206,8 @@ export function Integritas() {
                   <li
                     key={e.seq}
                     className={cn(
-                      "muncul-gulir-kecil grid grid-cols-[28px_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 border-t border-line px-2 py-3 transition-colors duration-300 first:border-t-0",
-                      s === "rusak" && "rounded-[12px] border-transparent bg-[var(--color-status-pelanggaran-bg)]",
+                      " grid grid-cols-[28px_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 border-t border-line px-2 py-3 transition-colors duration-300 first:border-t-0",
+                      s === "rusak" && "rounded-sm border-transparent bg-[var(--color-status-pelanggaran-bg)]",
                     )}
                   >
                     <TandaBaris s={s} />
@@ -253,7 +253,7 @@ export function Integritas() {
           )}
           <ul className="flex flex-col gap-3">
             {[...checkpoints].reverse().map((c) => (
-              <li key={c.seq} className="muncul-gulir flex flex-col gap-2 rounded-[16px] border border-line p-4">
+              <li key={c.seq} className="flex flex-col gap-2 rounded-sm border border-line p-4">
                 <p className="flex items-baseline justify-between">
                   <span className="text-label-m text-ink">Sampai entri #{c.seq}</span>
                   <span className="text-label-s text-ink-3">{waktu(c.ts)}</span>
@@ -276,7 +276,7 @@ export function Integritas() {
           {cp.data?.pubkey && (
             <div className="flex flex-col gap-1.5">
               <p className="text-label-s text-ink-3">Kunci publik Ed25519</p>
-              <p className="rounded-[12px] bg-inset/60 px-3 py-2 tabular-nums text-data-s break-all text-ink-2">{PUBKEY_CHECKPOINT}</p>
+              <p className="rounded-sm bg-inset/60 px-3 py-2 tabular-nums text-data-s break-all text-ink-2">{PUBKEY_CHECKPOINT}</p>
               <p className="text-label-s text-ink-3">
                 {kunciBeda
                   ? "Peringatan: kunci dari server berbeda dengan kunci yang dipublikasikan di README. Verifikasi tetap memakai kunci README."
@@ -289,7 +289,7 @@ export function Integritas() {
               Entri setelah #{terakhir.seq} belum terlindungi anchor; jendela risikonya sama dengan interval checkpoint.
             </p>
           )}
-          <details className="group rounded-[16px] border border-line">
+          <details className="group rounded-sm border border-line">
             <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-label-m text-ink [&::-webkit-details-marker]:hidden">
               Cara kerjanya
               <Ikon nama="chevron-down" ukuran={16} className="text-ink-3 transition-transform group-open:rotate-180" />
@@ -318,7 +318,7 @@ function TandaBaris({ s }: { s: StatusBaris }) {
     <span
       role="img"
       aria-label={g.label}
-      className={cn("mt-0.5 flex size-6 items-center justify-center rounded-full border-2", s !== "belum" && "animate-[centang_260ms_var(--ease-out)_both]")}
+      className={cn("mt-0.5 flex size-6 items-center justify-center rounded-full border-2", s !== "belum" && "")}
       style={{ borderColor: g.warna, color: g.warna }}
     >
       {g.ikon && <Ikon nama={g.ikon} ukuran={13} strokeWidth={2.5} />}

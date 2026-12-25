@@ -3,6 +3,7 @@
 import type { GalatApi } from "@/lib/klien";
 import { cn } from "@/lib/utils";
 import { Ikon } from "../ikon";
+import { KotakGambar } from "../sketsa/kotak-gambar";
 
 // Keadaan memuat, galat, dan kosong. Galat selalu bilang apa yang terjadi + cara lanjut.
 
@@ -21,7 +22,7 @@ export function KotakGalat({
     <div
       role="alert"
       className={cn(
-        "flex flex-col items-start gap-3 rounded-[18px] border border-[color-mix(in_oklab,var(--color-status-verifikasi-fg)_28%,transparent)] bg-[color-mix(in_oklab,var(--color-status-verifikasi-bg)_70%,transparent)] p-5",
+        "flex flex-col items-start gap-3 rounded-sm border border-[color-mix(in_oklab,var(--color-status-verifikasi-fg)_28%,transparent)] bg-[color-mix(in_oklab,var(--color-status-verifikasi-bg)_70%,transparent)] p-5",
         className,
       )}
     >
@@ -36,7 +37,7 @@ export function KotakGalat({
         <button
           type="button"
           onClick={ulangi}
-          className="ml-8 inline-flex items-center gap-1.5 rounded-full border border-line-strong px-3.5 py-1.5 text-label-s text-ink transition-colors hover:border-ink-3"
+          className="ml-8 inline-flex items-center gap-1.5 rounded-sm border border-line-strong px-3.5 py-1.5 text-label-s text-ink transition-colors hover:border-ink-3"
         >
           <Ikon nama="refresh" ukuran={14} />
           Coba lagi
@@ -53,7 +54,7 @@ export function Kerangka({ baris = 3, className }: { baris?: number; className?:
       {Array.from({ length: baris }, (_, i) => (
         <div
           key={i}
-          className="h-4 animate-pulse rounded-full bg-[color-mix(in_oklab,var(--color-text-primary)_8%,transparent)]"
+          className="h-4 animate-pulse rounded-sm bg-[color-mix(in_oklab,var(--color-text-primary)_8%,transparent)]"
           style={{ width: `${92 - ((i * 17) % 40)}%` }}
         />
       ))}
@@ -72,7 +73,8 @@ export function Memuat({ label = "Memuat data" }: { label?: string }) {
 
 export function Kosong({ judul, children, className }: { judul: string; children?: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("flex flex-col items-start gap-2 rounded-[18px] border border-dashed border-line-strong p-6", className)}>
+    <div className={cn("flex flex-col items-start gap-2 rounded-sm border border-dashed border-line-strong p-6", className)}>
+      <KotakGambar className="min-h-16 w-40 p-2">Perahu (K8)</KotakGambar>
       <p className="text-label-m text-ink">{judul}</p>
       {children && <div className="text-body-s text-ink-2">{children}</div>}
     </div>
@@ -85,7 +87,7 @@ export function ChipCek({ className }: { className?: string }) {
     <span
       title="Belum diverifikasi ke dokumen resmi"
       className={cn(
-        "inline-flex items-center rounded-full bg-[var(--color-status-verifikasi-bg)] px-1.5 py-px tabular-nums text-[10.5px] leading-4 text-[var(--color-status-verifikasi-fg)]",
+        "inline-flex items-center rounded-sm bg-[var(--color-status-verifikasi-bg)] px-1.5 py-px tabular-nums text-[10.5px] leading-4 text-[var(--color-status-verifikasi-fg)]",
         className,
       )}
     >

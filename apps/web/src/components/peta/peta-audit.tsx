@@ -18,9 +18,10 @@ import { usePermintaan } from "@/lib/klien";
 import { cn } from "@/lib/utils";
 import { Ikon } from "../ikon";
 import { usePeran } from "../peran";
+import { StatusPin, type NadaStatus } from "../status";
 import { cariPhoton, type HasilTempat } from "./cari-tempat";
 import { PanelAwal, PanelProyek, PanelTitik, type KeadaanGambar } from "./panel-peta";
-import { WARNA_LAPORAN, WARNA_ZONA, type AksiPeta, type Basemap, type Lapisan } from "./peta-tipe";
+import { GAYA_ZONA, WARNA_LAPORAN, type AksiPeta, type Basemap, type Lapisan } from "./peta-tipe";
 
 const PetaLeaflet = dynamic(() => import("./peta-leaflet"), {
   ssr: false,
@@ -41,7 +42,7 @@ function titikDariParam(v: string | null): LngLat | null {
 }
 
 const kelasKontrol =
-  "kaca-pekat flex items-center justify-center text-ink-2 transition-colors hover:text-ink";
+  "kotak flex items-center justify-center text-ink-2 transition-colors hover:text-ink";
 
 export function PetaAudit() {
   const sp = useSearchParams();
@@ -67,7 +68,8 @@ export function PetaAudit() {
   const [basemap, setBasemap] = useState<Basemap>("jalan");
   const [bukaLapisan, setBukaLapisan] = useState(false);
   const [bukaLegenda, setBukaLegenda] = useState(false);
-  const [ringkas, setRingkas] = useState(false);
+  /** tinggi lembar di HP: 0 = kepala saja, 1 = setengah, 2 = hampir penuh */
+  const [tinggi, setTinggi] = useState<0 | 1 | 2>(1);
   const zoomRef = useRef<{ masuk: () => void; keluar: () => void } | null>(null);
 
   const [pilih, setPilih] = useState<Pilihan>(() => {
@@ -141,7 +143,7 @@ export function PetaAudit() {
     if (id && id !== idProyek) {
       setPilih({ jenis: "proyek", id });
       setSimpul(null);
-      setRingkas(false);
+      setTinggi(1);
       const p = daftar.data?.find((x) => x.id === id);
       if (p) setAksi({ ke: p.titik, zoom: 17, id: (aksi?.id ?? 0) + 1 });
     } else if (t && !(titikPilih && samaTitik(t, titikPilih))) {
@@ -149,7 +151,7 @@ export function PetaAudit() {
       setTapak(null);
       setLuasLahan("");
       setSimpul(null);
-      setRingkas(false);
+      setTinggi(1);
       setAksi({ ke: t, zoom: 17, id: (aksi?.id ?? 0) + 1 });
     }
   }
@@ -170,7 +172,7 @@ export function PetaAudit() {
     (id: string) => {
       setPilih({ jenis: "proyek", id });
       setSimpul(null);
-      setRingkas(false);
+      setTinggi(1);
       const p = daftar.data?.find((x) => x.id === id);
       if (p) terbang(p.titik, 17);
       tulisUrl(`proyek=${id.replace(/^proyek-/, "")}`);
@@ -183,7 +185,7 @@ export function PetaAudit() {
       setPilih({ jenis: "titik", titik: t });
       setTapak(null);
       setLuasLahan("");
-      setRingkas(false);
+      setTinggi(1);
       tulisUrl(`titik=${t[0].toFixed(6)},${t[1].toFixed(6)}`);
     },
     [tulisUrl],
@@ -253,8 +255,8 @@ export function PetaAudit() {
       </div>
 
       {/* kontrol kanan atas */}
-      <div className="absolute top-[112px] right-3 z-[500] flex flex-col items-end gap-2 xl:top-[128px] xl:right-4">
-        <div className="kaca-pekat flex rounded-full p-1 text-label-s">
+      <div className="absolute top-[92px] right-3 z-[500] flex flex-col items-end gap-2 xl:right-4">
+        <div className="kotak flex rounded-sm p-1 text-label-s">
           {(["jalan", "satelit"] as const).map((b) => (
             <button
               key={b}
@@ -262,7 +264,7 @@ export function PetaAudit() {
               onClick={() => setBasemap(b)}
               aria-pressed={basemap === b}
               className={cn(
-                "flex items-center gap-1.5 rounded-full px-3 py-1.5 transition-colors",
+                "flex items-center gap-1.5 rounded-sm px-3 py-1.5 transition-colors",
                 basemap === b ? "bg-inverse text-ink-inverse" : "text-ink-2 hover:text-ink",
               )}
             >
@@ -277,12 +279,12 @@ export function PetaAudit() {
             onClick={() => setBukaLapisan((v) => !v)}
             aria-expanded={bukaLapisan}
             aria-label="Atur lapisan peta"
-            className={cn(kelasKontrol, "size-10 rounded-full")}
+            className={cn(kelasKontrol, "size-10 rounded-sm")}
           >
             <Ikon nama="layers" ukuran={18} />
           </button>
           {bukaLapisan && (
-            <fieldset className="kaca-pekat absolute top-0 right-12 flex w-52 flex-col gap-1 rounded-[18px] p-2">
+            <fieldset className="kotak absolute top-0 right-12 flex w-52 flex-col gap-1 rounded-sm p-2">
               <legend className="sr-only">Lapisan</legend>
               {(
                 [
@@ -292,7 +294,7 @@ export function PetaAudit() {
                   ["laporan", "Laporan warga"],
                 ] as const
               ).map(([k, label]) => (
-                <label key={k} className="flex cursor-pointer items-center justify-between rounded-[12px] px-2.5 py-2 text-label-m text-ink hover:bg-[color-mix(in_oklab,var(--color-text-primary)_6%,transparent)]">
+                <label key={k} className="flex cursor-pointer items-center justify-between rounded-sm px-2.5 py-2 text-label-m text-ink hover:bg-[color-mix(in_oklab,var(--color-text-primary)_6%,transparent)]">
                   {label}
                   <input
                     type="checkbox"
@@ -309,7 +311,7 @@ export function PetaAudit() {
             </fieldset>
           )}
         </div>
-        <div className="kaca-pekat hidden flex-col overflow-hidden rounded-full sm:flex">
+        <div className="kotak hidden flex-col overflow-hidden rounded-sm sm:flex">
           <button type="button" aria-label="Perbesar" onClick={() => zoomRef.current?.masuk()} className="flex size-10 items-center justify-center text-ink-2 hover:text-ink">
             <Ikon nama="plus" ukuran={18} />
           </button>
@@ -322,7 +324,7 @@ export function PetaAudit() {
           type="button"
           onClick={() => setBukaLegenda((v) => !v)}
           aria-expanded={bukaLegenda}
-          className={cn(kelasKontrol, "h-10 gap-1.5 rounded-full px-3.5 text-label-s xl:hidden")}
+          className={cn(kelasKontrol, "h-10 gap-1.5 rounded-sm px-3.5 text-label-s xl:hidden")}
         >
           <Ikon nama="info" ukuran={14} />
           Legenda
@@ -332,8 +334,8 @@ export function PetaAudit() {
       {/* legenda: selalu terlihat di desktop */}
       <div
         className={cn(
-          "kaca-peta absolute right-3 z-[500] w-60 flex-col gap-3 rounded-[18px] p-4 xl:right-4 xl:bottom-7 xl:flex",
-          bukaLegenda ? "top-[300px] flex" : "hidden",
+          "kotak absolute right-3 z-[500] w-60 flex-col gap-3 rounded-sm p-4 xl:right-4 xl:bottom-7 xl:flex",
+          bukaLegenda ? "top-[272px] flex" : "hidden",
           "xl:top-auto",
         )}
       >
@@ -344,21 +346,26 @@ export function PetaAudit() {
       <aside
         aria-label="Hasil audit"
         className={cn(
-          "kaca-peta absolute z-[600] flex flex-col overflow-hidden rounded-[24px]",
-          "inset-x-2 bottom-[88px] xl:inset-x-auto xl:top-[128px] xl:bottom-[104px] xl:left-4 xl:w-[412px] 2xl:bottom-4",
-          ringkas ? "max-h-[64px]" : "max-h-[52dvh] xl:max-h-none",
+          "kotak absolute z-[600] flex flex-col overflow-hidden rounded-md",
+          "inset-x-2 bottom-[82px] xl:inset-x-auto xl:top-[92px] xl:left-4 xl:max-h-none xl:w-[400px]",
+          ["max-h-11", "max-h-[46dvh]", "max-h-[calc(100dvh-180px)]"][tinggi],
         )}
       >
-        <button
-          type="button"
-          onClick={() => setRingkas((r) => !r)}
-          aria-expanded={!ringkas}
-          aria-label={ringkas ? "Buka panel" : "Ciutkan panel"}
-          className="flex h-6 shrink-0 items-center justify-center xl:hidden"
-        >
-          <span className="h-1 w-10 rounded-full bg-line-strong" />
-        </button>
-        <div className="flex-1 overflow-y-auto overscroll-contain px-5 pb-6 xl:pt-6">
+        <div className="flex h-11 shrink-0 items-center gap-2 border-b-[1.5px] border-line-strong px-3">
+          <p className="min-w-0 flex-1 truncate text-label-m text-ink">
+            {pilih?.jenis === "proyek" ? (proyek?.nama_fiktif ?? "Proyek") : pilih ? "Titik pilihan" : "Peta audit"}
+          </p>
+          <span className="shrink-0 text-label-s text-ink-3">Dataset simulasi</span>
+          <div className="flex xl:hidden">
+            <button type="button" aria-label="Pendekkan panel" disabled={tinggi === 0} onClick={() => setTinggi((t) => (t === 2 ? 1 : 0))} className="flex size-9 items-center justify-center disabled:opacity-30">
+              <Ikon nama="chevron-down" ukuran={18} />
+            </button>
+            <button type="button" aria-label="Tinggikan panel" disabled={tinggi === 2} onClick={() => setTinggi((t) => (t === 0 ? 1 : 2))} className="flex size-9 items-center justify-center disabled:opacity-30">
+              <Ikon nama="chevron-down" ukuran={18} className="rotate-180" />
+            </button>
+          </div>
+        </div>
+        <div className="flex-1 overflow-y-auto overscroll-contain px-5 pt-5 pb-6">
           {pilih?.jenis === "proyek" && (
             <PanelProyek proyek={proyek} detail={detail} hasil={hasilProyek} peran={peran} onTutup={tutup} />
           )}
@@ -382,6 +389,15 @@ export function PetaAudit() {
   );
 }
 
+function ContohZona({ jenis }: { jenis: string }) {
+  const g = GAYA_ZONA[jenis]!;
+  return (
+    <svg aria-hidden width="20" height="12" className="shrink-0">
+      <rect x="1" y="1" width="18" height="10" fill={g.warna} fillOpacity="0.2" stroke={g.warna} strokeWidth="1.5" strokeDasharray={g.garis} />
+    </svg>
+  );
+}
+
 function Legenda() {
   const zona: [string, string][] = [
     ["sawah_lindung", "Sawah lindung"],
@@ -390,10 +406,10 @@ function Legenda() {
     ["permukiman", "Permukiman"],
     ["perdagangan_jasa", "Perdagangan & jasa"],
   ];
-  const status: [string, string][] = [
-    ["pelanggaran", "Indikasi pelanggaran"],
-    ["maladmin", "Indikasi maladministrasi"],
-    ["verifikasi", "Perlu verifikasi"],
+  const status: [NadaStatus, string][] = [
+    ["indikasi_pelanggaran", "Indikasi pelanggaran"],
+    ["indikasi_maladministrasi", "Indikasi maladministrasi"],
+    ["perlu_verifikasi", "Perlu verifikasi"],
     ["patuh", "Patuh"],
     ["selesai", "Selesai"],
   ];
@@ -403,29 +419,29 @@ function Legenda() {
         <p className="text-label-s text-ink-3">Zona RDTR (simulasi)</p>
         {zona.map(([k, l]) => (
           <p key={k} className="flex items-center gap-2 text-label-s text-ink-2">
-            <span className="size-3 rounded-[3px] border" style={{ background: `${WARNA_ZONA[k]}33`, borderColor: WARNA_ZONA[k] }} />
+            <ContohZona jenis={k} />
             {l}
           </p>
         ))}
       </div>
       <div className="flex flex-col gap-1.5">
         <p className="flex items-center gap-2 text-label-s text-ink-2">
-          <span className="h-3 w-5 rounded-[3px] bg-[#6ccbcf]/30 light:bg-[#17767c]/25" />
+          <span className="h-3 w-5 rounded-sm bg-[#444]/30" />
           Koridor sempadan
         </p>
         <p className="flex items-center gap-2 text-label-s text-ink-2">
-          <span className="h-0 w-5 border-t border-dashed border-[#6ccbcf] light:border-[#17767c]" />
+          <span className="h-0 w-5 border-t border-dashed border-[#444]" />
           Pita peringatan 1,5×
         </p>
         <p className="flex items-center gap-2 text-label-s text-ink-2">
-          <span className="size-3 rounded-full border border-[#0d181b]" style={{ background: WARNA_LAPORAN }} />
+          <span className="size-3 rounded-full border border-white" style={{ background: WARNA_LAPORAN }} />
           Laporan warga (radius klaster 250 m)
         </p>
       </div>
       <div className="flex flex-col gap-1.5">
         {status.map(([k, l]) => (
           <p key={k} className="flex items-center gap-2 text-label-s text-ink-2">
-            <span className="size-3 rounded-full" style={{ background: `var(--color-status-${k}-fg)` }} />
+            <StatusPin status={k} className="-my-2 -ml-1.5 scale-[0.65]" />
             {l}
           </p>
         ))}

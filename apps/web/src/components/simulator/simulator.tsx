@@ -1,57 +1,65 @@
 "use client";
 
 import { SAWAH, hitungSawahHilang, ikonOrang, langkahHitungSawah } from "@indramaju/engine";
-import { useId, useMemo, useState } from "react";
-import { AngkaNaik } from "../app/gerak";
+import { useId, useState } from "react";
 import { angka } from "@/lib/format";
+import { AngkaNaik } from "../app/gerak";
+import { Hamparan } from "../sawah/hamparan";
+import { Catatan } from "../sketsa/kotak-gambar";
+import { Tombol } from "../tombol";
 
-// Simulator sawah hilang (F3), versi fungsional. Semua angka dari engine (sawah.ts).
-// Tampilan, adegan sawah jadi atap, dan animasi digit adalah tugas K3 dan K7 (frontend).
+// Simulator sawah hilang (F3). Semua angka dari engine (sawah.ts); di sini hanya susunannya.
+
+const langkah = langkahHitungSawah();
 
 export function Simulator() {
   const idLuas = useId();
   const [luas, setLuas] = useState(2);
-  const hasil = useMemo(() => hitungSawahHilang(luas), [luas]);
-  const langkah = useMemo(() => langkahHitungSawah(), []);
+  const hasil = hitungSawahHilang(luas);
 
   return (
     <div className="flex flex-col gap-8">
-      <div className="kaca flex flex-col gap-5 rounded-[20px] p-6">
-        <label htmlFor={idLuas} className="text-label-m text-ink-2">
-          Luas yang dibangun: <span className="tabular-nums text-ink">{angka(luas, 1)} ha</span>
-        </label>
-        <input
-          id={idLuas}
-          type="range"
-          min={SAWAH.min_ha}
-          max={SAWAH.maks_ha}
-          step={0.1}
-          value={luas}
-          onChange={(e) => setLuas(Number(e.target.value))}
-          className="w-full"
-        />
-        <dl className="grid gap-4 sm:grid-cols-3">
-          <div>
-            <dt className="text-label-s text-ink-3">gabah per tahun</dt>
-            <dd className="tabular-nums text-data-l text-ink"><AngkaNaik nilai={hasil.gabah_ton} desimal={1} /> ton</dd>
-          </div>
-          <div>
-            <dt className="text-label-s text-ink-3">beras per tahun</dt>
-            <dd className="tabular-nums text-data-l text-ink"><AngkaNaik nilai={hasil.beras_ton} desimal={1} /> ton</dd>
-          </div>
-          <div>
-            <dt className="text-label-s text-ink-3">kehilangan beras setahun</dt>
-            <dd className="tabular-nums text-data-l text-ink"><AngkaNaik nilai={hasil.orang} desimal={0} /> orang</dd>
-          </div>
-        </dl>
-        <p aria-hidden className="text-body-s text-ink-3">
-          {"●".repeat(ikonOrang(hasil.orang))}
-        </p>
-        <p className="text-label-s text-ink-3">{hasil.label}</p>
+      <div className="grid items-start gap-8 lg:grid-cols-2">
+        <div className="flex flex-col gap-3">
+          <Hamparan bagianAtap={luas / SAWAH.maks_ha} />
+          <label htmlFor={idLuas} className="mt-2 flex items-baseline justify-between text-label-m text-ink">
+            Luas yang dibangun <span className="tabular-nums text-data-l">{angka(luas, 1)} ha</span>
+          </label>
+          <input id={idLuas} type="range" min={SAWAH.min_ha} max={SAWAH.maks_ha} step={0.1} value={luas} onChange={(e) => setLuas(Number(e.target.value))} className="h-6 w-full" />
+          <Tombol varian="secondary" ikon={null} className="w-fit" onClick={() => setLuas(SAWAH.min_ha)}>
+            Kembalikan sawah
+          </Tombol>
+          <Catatan tugas="K3 dan K7">Hamparan = petak sawah yang berubah jadi atap saat penggeser ditarik; angka di kanan ikut bergerak per digit.</Catatan>
+        </div>
+
+        <div className="flex flex-col gap-4">
+          <p>
+            <AngkaNaik nilai={hasil.orang} className="text-[56px] leading-none font-semibold" /> <span className="text-body-l">orang kehilangan beras setahun</span>
+          </p>
+          <p aria-hidden className="max-w-[340px] text-[18px] leading-6 tracking-[4px] text-ink-2">
+            {"○".repeat(ikonOrang(hasil.orang))}
+          </p>
+          <p className="text-label-s text-ink-3">Tiap tanda mewakili sekitar 10 orang, paling banyak 40 tanda.</p>
+          <dl className="grid grid-cols-2 border-t border-line pt-4">
+            <div className="flex flex-col-reverse">
+              <dt className="text-label-s text-ink-2">gabah per tahun</dt>
+              <dd className="text-data-l">
+                <AngkaNaik nilai={hasil.gabah_ton} desimal={1} /> ton
+              </dd>
+            </div>
+            <div className="flex flex-col-reverse">
+              <dt className="text-label-s text-ink-2">beras per tahun</dt>
+              <dd className="text-data-l">
+                <AngkaNaik nilai={hasil.beras_ton} desimal={1} /> ton
+              </dd>
+            </div>
+          </dl>
+          <p className="text-label-s text-ink-3">{hasil.label}</p>
+        </div>
       </div>
 
-      <details className="kaca rounded-[20px] p-6">
-        <summary className="cursor-pointer text-label-m text-ink">Dari mana angkanya?</summary>
+      <details className="border-t-[1.5px] border-line-strong pt-4">
+        <summary className="text-label-m text-ink">Dari mana angkanya?</summary>
         <ol className="mt-4 flex flex-col gap-4">
           {langkah.map((l) => (
             <li key={l.nama} className="flex flex-col gap-1">

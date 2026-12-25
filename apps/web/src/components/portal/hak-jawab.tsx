@@ -9,11 +9,11 @@ import { cn } from "@/lib/utils";
 import { KotakGalat } from "../app/keadaan";
 import { kelasSekunder } from "../app/kontrol";
 import { Ikon } from "../ikon";
-import { PilButton } from "../ui/liquid-glass-button";
+import { Tombol } from "../tombol";
 
 // Form hak jawab (Dinas, Pengembang, dan pemilik rumah): ringkasan + dokumen pendukung, tercatat di log audit.
 
-export const kotak = "kaca flex flex-col gap-5 rounded-[22px] p-6";
+export const kotak = "kotak flex flex-col gap-5 rounded-sm p-6";
 
 const TEKS: Record<PeranHakJawab, { judul: string; contoh: string }> = {
   dinas: { judul: "Unggah tanggapan dinas", contoh: "mis. Teguran tertulis pertama dikirim 10 Des." },
@@ -117,7 +117,7 @@ export function FormHakJawab({ peran }: { peran: PeranHakJawab }) {
               <label
                 key={d.nilai}
                 className={cn(
-                  "cursor-pointer rounded-full border px-4 py-2 text-label-m transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus",
+                  "cursor-pointer rounded-sm border px-4 py-2 text-label-m transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus",
                   jenis === d.nilai ? "border-transparent bg-inverse text-ink-inverse" : "border-line-strong text-ink hover:border-ink-3",
                 )}
               >
@@ -187,9 +187,9 @@ export function FormHakJawab({ peran }: { peran: PeranHakJawab }) {
             </Link>
           </p>
         )}
-        <PilButton type="submit" disabled={!valid || proses} className="h-11 w-fit px-5">
+        <Tombol ikon={null} type="submit" disabled={!valid || proses} className="h-11 w-fit px-5">
           {proses ? "Mengirim…" : "Kirim"}
-        </PilButton>
+        </Tombol>
       </form>
     </section>
   );

@@ -24,7 +24,7 @@ export function ChipKasus({ status, className }: { status: StatusKasus; classNam
   const g = GAYA_KASUS[status];
   return (
     <span
-      className={cn("inline-flex items-center gap-1.5 rounded-full py-[5px] pr-3 pl-2 text-label-s whitespace-nowrap", className)}
+      className={cn("inline-flex items-center gap-1.5 rounded-sm py-[5px] pr-3 pl-2 text-label-s whitespace-nowrap", className)}
       style={{
         background: `var(--color-status-${g.token}-bg)`,
         color: `var(--color-status-${g.token}-fg)`,
@@ -80,7 +80,7 @@ export function AlurKasus({ status }: { status: StatusKasus }) {
               className={cn(
                 "h-1 rounded-full",
                 lewat || kini ? "bg-accent" : "bg-[color-mix(in_oklab,var(--color-text-primary)_10%,transparent)]",
-                kini && "animate-[tumbuh-x_600ms_var(--ease-out)_both] origin-left",
+                kini && " origin-left",
               )}
             />
             <span className={cn("text-[11px] leading-[14px]", kini ? "text-ink" : lewat ? "text-ink-2" : "text-ink-3")}>
@@ -124,7 +124,7 @@ export function RiwayatStatus({ entri, className }: { entri: EntriRiwayat[]; cla
         const catatan = typeof e.payload?.catatan === "string" ? e.payload.catatan : undefined;
         const terakhir = i === urut.length - 1;
         return (
-          <li key={`${e.seq}-${e.ts}`} className="muncul-gulir-kecil relative flex gap-3 pb-5 last:pb-0">
+          <li key={`${e.seq}-${e.ts}`} className="relative flex gap-3 pb-5 last:pb-0">
             {!terakhir && <span aria-hidden className="absolute top-4 bottom-0 left-[5px] w-px bg-line-strong" />}
             <span
               aria-hidden

@@ -21,20 +21,20 @@ import { Kerangka, Kosong, KotakGalat, Memuat } from "../app/keadaan";
 import { Field } from "../field";
 import { Ikon } from "../ikon";
 import { StatusPin } from "../status";
-import { PilButton } from "../ui/liquid-glass-button";
+import { Tombol } from "../tombol";
 import { CariTempat, type HasilTempat } from "./cari-tempat";
 
 // Isi panel kiri peta: awal (cari + daftar proyek), titik bebas, dan detail proyek.
 
 const tautanSekunder =
-  "inline-flex h-10 items-center gap-2 rounded-full border border-line-strong px-4 text-label-m text-ink transition-colors hover:border-ink-3";
+  "inline-flex h-10 items-center gap-2 rounded-sm border border-line-strong px-4 text-label-m text-ink transition-colors hover:border-ink-3";
 
 function Tutup({ onTutup, label = "Semua proyek" }: { onTutup: () => void; label?: string }) {
   return (
     <button
       type="button"
       onClick={onTutup}
-      className="-ml-1 inline-flex w-fit items-center gap-1.5 rounded-full px-1 py-1 text-label-m text-ink-2 hover:text-ink"
+      className="-ml-1 inline-flex w-fit items-center gap-1.5 rounded-sm px-1 py-1 text-label-m text-ink-2 hover:text-ink"
     >
       <Ikon nama="arrow-left" ukuran={16} />
       {label}
@@ -59,15 +59,15 @@ export function PanelAwal({
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <h2 className="text-[26px] leading-[1.1] font-medium tracking-[-0.025em] text-ink">Peta audit</h2>
+        <h2 className="text-[26px] leading-[1.1] font-medium text-ink">Peta audit</h2>
         <p className="text-body-m text-pretty text-ink-2">Klik titik mana pun di peta untuk mengecek sawah lindung, sempadan sungai, sempadan pantai, dan KDB-nya.</p>
       </div>
       <CariTempat awal={cariAwal} onPilih={onCari} />
       {ada && (
-        <PilButton type="button" onClick={() => onPilihProyek("proyek-a")} className="h-11 w-fit px-5">
+        <Tombol ikon={null} type="button" onClick={() => onPilihProyek("proyek-a")} className="h-11 w-fit px-5">
           Coba kasus sampel
           <Ikon nama="arrow-right" ukuran={16} />
-        </PilButton>
+        </Tombol>
       )}
 
       <section aria-labelledby="judul-proyek" className="flex flex-col gap-2">
@@ -89,7 +89,7 @@ export function PanelAwal({
                   <button
                     type="button"
                     onClick={() => onPilihProyek(p.id)}
-                    className="flex w-full items-center gap-3 rounded-[14px] px-2 py-2.5 text-left transition-colors hover:bg-[color-mix(in_oklab,var(--color-text-primary)_6%,transparent)]"
+                    className="flex w-full items-center gap-3 rounded-sm px-2 py-2.5 text-left transition-colors hover:bg-[color-mix(in_oklab,var(--color-text-primary)_6%,transparent)]"
                   >
                     <StatusPin status={p.status_kasus === "selesai" ? "selesai" : p.status_kepatuhan} className="shrink-0 scale-90" />
                     <span className="flex min-w-0 flex-1 flex-col">
@@ -149,7 +149,7 @@ export function PanelTitik({
     <div className="flex flex-col gap-6">
       <Tutup onTutup={onTutup} label="Tutup" />
       <div className="flex flex-col gap-1">
-        <h2 className="text-[22px] leading-[1.2] font-medium tracking-[-0.02em] text-ink">Titik yang kamu pilih</h2>
+        <h2 className="text-[22px] leading-[1.2] font-medium text-ink">Titik yang kamu pilih</h2>
         <p className="tabular-nums text-data-s text-ink-3">{koordinat(titik)}</p>
       </div>
 
@@ -158,7 +158,7 @@ export function PanelTitik({
       {hasil && <HasilCek hasil={hasil} />}
 
       {/* KDB butuh tapak bangunan */}
-      <section aria-labelledby="judul-tapak" className="flex flex-col gap-3 rounded-[18px] border border-line p-4">
+      <section aria-labelledby="judul-tapak" className="flex flex-col gap-3 rounded-sm border border-line p-4">
         <h3 id="judul-tapak" className="text-label-m text-ink">
           Tapak bangunan
         </h3>
@@ -179,9 +179,9 @@ export function PanelTitik({
               {gambar.simpul.length < 3 ? `, perlu ${3 - gambar.simpul.length} lagi.` : "."}
             </p>
             <div className="flex flex-wrap gap-2">
-              <PilButton type="button" onClick={gambar.selesai} disabled={gambar.simpul.length < 3} className="h-10 px-4">
+              <Tombol ikon={null} type="button" onClick={gambar.selesai} disabled={gambar.simpul.length < 3} className="h-10 px-4">
                 Selesai
-              </PilButton>
+              </Tombol>
               <button type="button" onClick={gambar.urungkan} disabled={!gambar.simpul.length} className={cn(tautanSekunder, "disabled:opacity-40")}>
                 Urungkan
               </button>
@@ -261,7 +261,7 @@ export function PanelProyek({
       {p && (
         <>
           <div className="flex flex-col gap-2">
-            <h2 className="text-[22px] leading-[1.2] font-medium tracking-[-0.02em] text-ink">{p.nama_fiktif}</h2>
+            <h2 className="text-[22px] leading-[1.2] font-medium text-ink">{p.nama_fiktif}</h2>
             <p className="text-label-s text-ink-3">
               Kec. {p.kecamatan} · <span className="tabular-nums">{koordinat(p.titik)}</span>
             </p>
@@ -315,7 +315,7 @@ export function PanelProyek({
               </h3>
               <ul className="flex flex-col gap-3">
                 {d.hak_jawab.map((h) => (
-                  <li key={h.id} className="flex flex-col gap-1 rounded-[14px] border border-line p-3.5">
+                  <li key={h.id} className="flex flex-col gap-1 rounded-sm border border-line p-3.5">
                     <p className="flex flex-wrap items-center justify-between gap-2 text-label-s text-ink-3">
                       <span className="text-label-m text-ink">{NAMA_DOKUMEN[h.jenis_dokumen]}</span>
                       <span>
@@ -352,7 +352,7 @@ export function PanelProyek({
           <div className="flex flex-wrap gap-2">
             <Link href={`/simulator?proyek=${p.id}`} className={tautanSekunder}>
               <Ikon nama="sawah" ukuran={16} />
-              Simulasikan dampak
+              Hitung sawah yang hilang
             </Link>
             <Link href={`/lapor?titik=${p.titik[0]},${p.titik[1]}`} className={tautanSekunder}>
               <Ikon nama="camera" ukuran={16} />

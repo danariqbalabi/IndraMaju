@@ -60,7 +60,7 @@ export function StatusPin({
   const n = nada[status];
   return (
     <span
-      className={`inline-flex size-[30px] items-center justify-center rounded-full border-[2.5px] border-canvas text-canvas drop-shadow-[0_2px_3px_#00000059] transition-[scale] duration-base ease-out ${aktif ? "scale-[1.15]" : ""} ${className}`}
+      className={`inline-flex size-[30px] items-center justify-center rounded-full border-[2.5px] border-canvas text-canvas transition-[scale] duration-base ease-out ${aktif ? "scale-[1.15]" : ""} ${className}`}
       style={{ background: `var(--color-status-${n.token}-fg)` }}
       role="img"
       aria-label={n.label}

@@ -12,23 +12,17 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "@radix-ui/react-slot": "^1.5.3",
-    "@react-three/drei": "^10.7.9",
-    "@react-three/fiber": "^9.8.2",
     "@indramaju/engine": "*",
     "@indramaju/server": "*",
     "@turf/buffer": "^7.5.1",
-    "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "framer-motion": "^15.0.2",
     "leaflet": "^1.9.4",
     "next": "^16.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-leaflet": "^5.0.0",
     "recharts": "^3.11.3",
-    "tailwind-merge": "^3.7.3",
-    "three": "^0.187.0"
+    "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
@@ -36,8 +30,6 @@
     "@types/node": "^22",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19",
-    "@types/three": "^0.187.0",
-    "d3-contour": "^4.0.2",
     "eslint": "^9",
     "eslint-config-next": "^16.5.1",
     "tailwindcss": "^4.3.5",
