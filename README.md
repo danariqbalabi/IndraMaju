@@ -32,7 +32,7 @@ Butuh Node.js 20 atau lebih baru.
 git clone https://github.com/danariqbalabi/IndraMaju.git
 cd IndraMaju
 npm install
-npm test            # 85 tes: mesin aturan, simulator, data contoh, server, dan SQL di Postgres
+npm test            # 88 tes: mesin aturan, simulator, data contoh, server, dan SQL di Postgres
 npm run lint
 npm run build
 npm run dev --workspace @indramaju/web     # http://localhost:3000
@@ -78,7 +78,7 @@ Mesin aturan berjalan di browser agar cepat dan bisa diperiksa siapa saja. Serve
 
 Angka ada di [packages/engine/src/rules.ts](packages/engine/src/rules.ts), sumbernya di [docs/SUMBER-ATURAN.md](docs/SUMBER-ATURAN.md).
 
-- **Zona**: sawah lindung dan perlindungan setempat melanggar aturan keras (UU 41/2009 Pasal 44 dan 50; Perbup 50/2023 Lampiran V dan VI).
+- **Zona**: sawah lindung melanggar aturan keras (UU 41/2009 Pasal 44 dan 50); perlindungan setempat selalu perlu verifikasi karena hunian di sana bersyarat (Perbup 50/2023 Lampiran V).
 - **Sempadan sungai**: bertanggul 3 m; tanpa tanggul 10, 15, atau 30 m menurut kedalaman (Permen PUPR 28/PRT/M/2015, kriteria perkotaan).
 - **Sempadan pantai**: minimal 100 m dari titik pasang tertinggi (Perpres 51/2016 Pasal 1 angka 2).
 - **KDB**: luas tapak dibagi luas lahan, dibanding batas zona (RDTR Perbup 50/2023; RTRW Perda 9/2024 di luar RDTR).

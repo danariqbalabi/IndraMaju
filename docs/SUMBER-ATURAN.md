@@ -48,7 +48,7 @@ Sebagian berita dibaca lewat ringkasan hasil pencarian: buka ulang tautannya seb
 - [x] Cocokkan aturan dengan PDF asli (25 Des 2026): UU 41/2009, Perpres 51/2016, Perbup 50/2023, Perda 9/2024.
 - [x] Pasal sempadan pantai: Perpres 51/2016 Pasal 1 angka 2.
 - [x] Jarak sempadan khusus: RDTR dan RTRW tidak menetapkan angka sendiri.
-- [ ] Putuskan apakah zona PS tetap aturan keras, karena Lampiran V mengizinkan hunian dengan syarat B5.
+- [x] Zona PS diturunkan dari aturan keras menjadi Perlu Verifikasi, karena Lampiran V mengizinkan hunian dengan syarat B5 (keputusan Danar, 25 Des 2026). KDB di atas 10% tetap melanggar.
 - [ ] Baca lampiran Perda Kabupaten Indramayu 1/2025 mulai halaman 52 untuk tarif PBG. Sampai terbaca, F10 tidak ditampilkan.
 - [ ] Ganti tautan `DASAR.retribusi` (sekarang beranda peraturan.bpk.go.id) dengan tautan langsung ke Perda.
 - [ ] Jalankan ulang skrip hujan rencana di koordinat Indramayu bila F9 dikerjakan (belum ada kode F9).
