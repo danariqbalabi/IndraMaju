@@ -8,7 +8,7 @@ Setiap angka di `packages/engine/src/rules.ts` punya sumber. Kolom **Status** ju
 |---|---|---|---|
 | Sawah lindung dilarang dibangun | zona P-1 melanggar aturan keras | UU 41/2009 Pasal 44 (alih fungsi hanya untuk kepentingan umum) | dari PRD, cocokkan PDF |
 | Izin di sawah lindung | batal demi hukum kecuali kepentingan umum; pejabat dapat dipidana | UU 41/2009 Pasal 50 dan 73 | dari PRD, cocokkan PDF |
-| Sempadan sungai | bertanggul 3 m; tanpa tanggul 10 / 15 / 30 m | Permen PUPR 28/PRT/M/2015 (kriteria perkotaan) | terverifikasi (dari karya sebelumnya) |
+| Sempadan sungai | bertanggul 3 m; tanpa tanggul 10 / 15 / 30 m | Permen PUPR 28/PRT/M/2015 (kriteria perkotaan) | terverifikasi |
 | Sempadan sungai perdesaan dan jarak khusus RDTR | belum dipakai | Lampiran Perbup 50/2023 | **cek**: buka lampiran di PDF asli |
 | Sempadan pantai | minimal 100 m dari titik pasang tertinggi, pita ke 150 m | Perpres 51/2016 | dari PRD, cocokkan PDF dan nomor pasal |
 | KDB R-2 | 80% | Perbup 50/2023 Lampiran VI | dari PRD, cocokkan PDF |

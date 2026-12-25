@@ -9,10 +9,6 @@ Karya untuk **IT Competition 2026, cabang Web Development** (HIMATIF Politeknik 
 - Produk: [docs/PRD-IndraMaju.pdf](docs/PRD-IndraMaju.pdf)
 - Desain: [docs/Brief-Desain-IndraMaju.pdf](docs/Brief-Desain-IndraMaju.pdf)
 
-## Asal karya
-
-Mesin dasar IndraMaju dikembangkan dari karya tim sendiri, **SEMARuANG** (transparansi perizinan bangunan di Kota Semarang, [github.com/danariqbalabi/SEMARuANG](https://github.com/danariqbalabi/SEMARuANG)). Yang dipakai ulang: struktur monorepo, rantai hash log audit, alur laporan dan hak jawab, dan rangka API. Yang dibuat ulang untuk Indramayu: masalah, aturan (sawah lindung dan sempadan pantai menggantikan lereng), data, simulator sawah hilang, kasus contoh, dan seluruh tampilan. Rinciannya di [docs/ASAL-KARYA.md](docs/ASAL-KARYA.md).
-
 ## Yang bisa dilakukan
 
 | | Fitur | Prioritas |
@@ -73,7 +69,7 @@ supabase/         migrasi dan data contoh
 public/data       sungai, garis pantai, zona simulasi, kasus contoh
 scripts/          pengambil data OSM, pembangun data, kunci, smoke test
 audit-anchors/    titik simpan log audit yang ditandatangani (diterbitkan ke branch audit-anchors)
-docs/             PRD, brief desain, API, sumber aturan, keputusan, asal karya
+docs/             PRD, brief desain, API, sumber aturan, keputusan
 ```
 
 Mesin aturan berjalan di browser agar cepat dan bisa diperiksa siapa saja. Server hanya menyimpan data, menjaga rantai log, dan menandatangani titik simpan.
