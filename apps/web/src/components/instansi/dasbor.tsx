@@ -2,7 +2,7 @@
 
 import type { AgencyStats } from "@indramaju/engine/types";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { AngkaNaik, SaatTampak } from "../app/gerak";
+import { AngkaNaik } from "../app/gerak";
 import { angka, tanggal } from "@/lib/format";
 import { usePermintaan } from "@/lib/klien";
 import { Kosong, KotakGalat, Memuat } from "../app/keadaan";
@@ -29,7 +29,7 @@ function Angka({ nilai, satuan, label }: { nilai: number; satuan?: string; label
   return (
     <div className="flex flex-col gap-1">
       <p className="flex items-baseline gap-1">
-        <AngkaNaik nilai={nilai} className="tabular-nums text-data-xl tracking-[-0.03em] text-ink" />
+        <AngkaNaik nilai={nilai} className="tabular-nums text-data-xl text-ink" />
         {satuan && <span className="tabular-nums text-data-s text-ink-3">{satuan}</span>}
       </p>
       <p className="text-label-s text-ink-3">{label}</p>
@@ -40,9 +40,9 @@ function Angka({ nilai, satuan, label }: { nilai: number; satuan?: string; label
 function KartuInstansi({ s }: { s: AgencyStats }) {
   const data = s.tren_mingguan.map((t) => ({ ...t, label: tanggal(t.minggu).replace(/ \d{4}$/, "") }));
   return (
-    <section aria-labelledby={`ins-${s.instansi}`} className="kaca muncul-gulir grid gap-8 rounded-[24px] p-6 sm:p-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+    <section aria-labelledby={`ins-${s.instansi}`} className="kotak grid gap-8 rounded-sm p-6 sm:p-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       <div className="flex flex-col gap-7">
-        <h2 id={`ins-${s.instansi}`} className="text-[24px] leading-[1.2] font-medium tracking-[-0.02em] text-ink">
+        <h2 id={`ins-${s.instansi}`} className="text-[24px] leading-[1.2] font-medium text-ink">
           {s.instansi}
         </h2>
         <div className="grid grid-cols-2 gap-x-6 gap-y-6">
@@ -57,26 +57,26 @@ function KartuInstansi({ s }: { s: AgencyStats }) {
           Tren mingguan
           <span className="flex gap-4">
             <span className="flex items-center gap-1.5">
-              <span className="size-2.5 rounded-[3px]" style={{ background: SERI.laporan }} />
+              <span className="size-2.5 rounded-sm" style={{ background: SERI.laporan }} />
               Laporan masuk
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="size-2.5 rounded-[3px]" style={{ background: SERI.selesai }} />
+              <span className="size-2.5 rounded-sm" style={{ background: SERI.selesai }} />
               Selesai
             </span>
           </span>
         </figcaption>
-        <SaatTampak className="h-[220px]">
+        <div className="h-[220px]">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} barGap={2} barCategoryGap="28%" margin={{ top: 8, right: 4, bottom: 0, left: -20 }}>
               <CartesianGrid stroke="var(--grafik-grid)" vertical={false} />
               <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: "var(--grafik-grid)" }} stroke="var(--color-text-muted)" tick={{ fontSize: 11 }} />
-              <YAxis allowDecimals={false} tickLine={false} axisLine={false} stroke="var(--color-text-muted)" tick={{ fontSize: 11, fontFamily: "var(--tabular-nums)" }} />
+              <YAxis allowDecimals={false} tickLine={false} axisLine={false} stroke="var(--color-text-muted)" tick={{ fontSize: 11 }} />
               <Tooltip
                 cursor={{ fill: "var(--grafik-grid)" }}
                 content={({ active, payload, label }) =>
                   active && payload?.length ? (
-                    <div className="kaca-pekat flex flex-col gap-1 rounded-[12px] px-3 py-2 text-label-s text-ink">
+                    <div className="kotak flex flex-col gap-1 rounded-sm px-3 py-2 text-label-s text-ink">
                       <span className="text-ink-3">Minggu {label}</span>
                       <span>
                         Masuk <span className="tabular-nums">{payload[0]?.payload.laporan}</span> · Selesai{" "}
@@ -90,7 +90,7 @@ function KartuInstansi({ s }: { s: AgencyStats }) {
               <Bar dataKey="selesai" name="Selesai" fill={SERI.selesai} radius={[4, 4, 0, 0]} isAnimationActive={false} />
             </BarChart>
           </ResponsiveContainer>
-        </SaatTampak>
+        </div>
       </figure>
     </section>
   );
@@ -98,7 +98,7 @@ function KartuInstansi({ s }: { s: AgencyStats }) {
 
 function TabelRingkas({ data }: { data: AgencyStats[] }) {
   return (
-    <details className="group rounded-[20px] border border-line">
+    <details className="group rounded-sm border border-line">
       <summary className="cursor-pointer list-none px-5 py-4 text-label-m text-ink [&::-webkit-details-marker]:hidden">Lihat sebagai tabel</summary>
       <div className="overflow-x-auto px-5 pb-5">
         <table className="w-full min-w-[560px] text-left text-body-s">

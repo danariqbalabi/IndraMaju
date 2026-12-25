@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { Halaman, KepalaHalaman } from "@/components/app/halaman";
 import { Simulator } from "@/components/simulator/simulator";
 import { LangkahBerikut } from "@/components/app/langkah-berikut";
@@ -13,9 +12,7 @@ export default function HalamanSimulator() {
         judul="Simulator sawah hilang"
         deskripsi="Kalau sawah dibangun, berapa orang yang kehilangan beras setahun? Geser luasnya dan lihat angkanya."
       />
-      <Suspense>
-        <Simulator />
-      </Suspense>
+      <Simulator />
       <LangkahBerikut
         tujuan={[
           { href: "/peta", ket: "Cek apakah petak sawah di dekatmu termasuk sawah lindung." },

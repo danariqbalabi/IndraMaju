@@ -71,7 +71,7 @@ export function EditorBuram({
   return (
     <div
       ref={bidang}
-      className="relative w-full cursor-crosshair touch-none overflow-hidden rounded-[20px] border border-line-strong select-none"
+      className="relative w-full cursor-crosshair touch-none overflow-hidden rounded-sm border border-line-strong select-none"
       style={siap ? { aspectRatio: `${siap.naturalWidth} / ${siap.naturalHeight}` } : { aspectRatio: "4 / 3" }}
       onPointerDown={(e) => {
         if ((e.target as HTMLElement).closest("button")) return;
@@ -94,7 +94,7 @@ export function EditorBuram({
         <span
           key={i}
           className={cn(
-            "absolute rounded-[6px] border-2 border-dashed",
+            "absolute rounded-sm border-2 border-dashed",
             a.otomatis ? "border-[var(--color-status-verifikasi-fg)]" : "border-white/85",
           )}
           style={{ left: `${a.x * 100}%`, top: `${a.y * 100}%`, width: `${a.w * 100}%`, height: `${a.h * 100}%` }}
@@ -103,14 +103,14 @@ export function EditorBuram({
             type="button"
             onClick={() => onUbah(area.filter((_, j) => j !== i))}
             aria-label={`Batalkan buram area ${i + 1}`}
-            className="absolute -top-3 -right-3 flex size-7 items-center justify-center rounded-full bg-inverse text-ink-inverse shadow-[0_4px_12px_-4px_rgb(0_0_0/0.6)] transition-[scale] hover:scale-110"
+            className="absolute -top-3 -right-3 flex size-7 items-center justify-center rounded-full bg-inverse text-ink-inverse transition-[scale] hover:scale-110"
           >
             <Ikon nama="x" ukuran={14} />
           </button>
         </span>
       ))}
 
-      {kotakSeret && <span className="absolute rounded-[6px] border-2 border-white bg-white/15" style={kotakSeret} />}
+      {kotakSeret && <span className="absolute rounded-sm border-2 border-white bg-white/15" style={kotakSeret} />}
     </div>
   );
 }

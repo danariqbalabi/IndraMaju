@@ -6,7 +6,7 @@ import { Logo } from "@/components/logo";
 import { StatusBadge, StatusPin, type NadaStatus } from "@/components/status";
 import { Tombol } from "@/components/tombol";
 
-// Halaman cek visual komponen vs Figma "Fondasi & Komponen". Bukan untuk pengguna.
+// Daftar komponen dasar untuk pengembangan. Bukan untuk pengguna.
 export const metadata: Metadata = { title: "Komponen · IndraMaju", robots: { index: false } };
 
 const ikon: NamaIkon[] = [
@@ -22,7 +22,7 @@ const status: NadaStatus[] = [
 ];
 
 function Judul({ children }: { children: string }) {
-  return <p className="font-mono text-overline uppercase text-ink-3">{children}</p>;
+  return <p className="text-label-m text-ink-3">{children}</p>;
 }
 
 export default function Komponen() {

@@ -46,7 +46,7 @@ export function PetaPilih({
           setAksi({ ke: h.titik, zoom: 17, id: Date.now() });
         }}
       />
-      <div className={cn("relative isolate overflow-hidden rounded-[20px] border border-line", tinggi)}>
+      <div className={cn("relative isolate overflow-hidden rounded-sm border border-line", tinggi)}>
         <PetaLeaflet
           basemap={basemap}
           lapisan={{ zona: true, sempadan: true, proyek: false, laporan: false }}
@@ -61,21 +61,21 @@ export function PetaPilih({
           onKlik={onPilih}
           onPilihProyek={() => {}}
         />
-        <div className="kaca-pekat absolute top-3 right-3 z-[500] flex rounded-full p-1 text-label-s">
+        <div className="kotak absolute top-3 right-3 z-[500] flex rounded-sm p-1 text-label-s">
           {(["jalan", "satelit"] as const).map((b) => (
             <button
               key={b}
               type="button"
               onClick={() => setBasemap(b)}
               aria-pressed={basemap === b}
-              className={cn("rounded-full px-3 py-1.5", basemap === b ? "bg-inverse text-ink-inverse" : "text-ink-2 hover:text-ink")}
+              className={cn("rounded-sm px-3 py-1.5", basemap === b ? "bg-inverse text-ink-inverse" : "text-ink-2 hover:text-ink")}
             >
               {b === "jalan" ? "Peta" : "Satelit"}
             </button>
           ))}
         </div>
         {!titik && (
-          <p className="kaca-pekat pointer-events-none absolute bottom-3 left-3 z-[500] flex items-center gap-2 rounded-full px-3.5 py-2 text-label-s text-ink">
+          <p className="kotak pointer-events-none absolute bottom-3 left-3 z-[500] flex items-center gap-2 rounded-sm px-3.5 py-2 text-label-s text-ink">
             <Ikon nama="map-pin" ukuran={14} />
             Klik lokasi di peta
           </p>

@@ -16,7 +16,9 @@ import { Ikon } from "../ikon";
 import { usePeran } from "../peran";
 import { PetaPilih } from "../peta/peta-pilih";
 import { EditorBuram } from "./editor-buram";
-import { PilButton } from "../ui/liquid-glass-button";
+import { KotakGambar } from "../sketsa/kotak-gambar";
+import { Lembar } from "../sketsa/lembar";
+import { TautanTombol, Tombol } from "../tombol";
 
 // Lapor 3 langkah tanpa login (M5): titik → foto + jenis → kode lacak.
 
@@ -56,6 +58,7 @@ export function FormLapor() {
   const [galatFoto, setGalatFoto] = useState<string | null>(null);
   const [memprosesFoto, setMemprosesFoto] = useState(false);
   const [mengirim, setMengirim] = useState(false);
+  const [konfirmasi, setKonfirmasi] = useState(false);
   const [galat, setGalat] = useState<GalatApi | null>(null);
   const [hasil, setHasil] = useState<CreateReportResponse | null>(null);
   const [gps, setGps] = useState<"diam" | "mencari" | "gagal">("diam");
@@ -137,10 +140,10 @@ export function FormLapor() {
                 <span className="tabular-nums text-data-m text-ink">{koordinat(titik)}</span>
               </p>
             )}
-            <PilButton type="button" disabled={!titik} onClick={() => setLangkah(1)} className="h-12 w-fit px-6">
+            <Tombol ikon={null} type="button" disabled={!titik} onClick={() => setLangkah(1)} className="h-12 w-fit px-6">
               Lanjut
               <Ikon nama="arrow-right" ukuran={16} />
-            </PilButton>
+            </Tombol>
           </div>
         </section>
       )}
@@ -159,7 +162,7 @@ export function FormLapor() {
                   <label
                     key={j.nilai}
                     className={cn(
-                      "cursor-pointer rounded-full border px-4 py-2 text-label-m transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus",
+                      "cursor-pointer rounded-sm border px-4 py-2 text-label-m transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus",
                       jenis === j.nilai ? "border-transparent bg-inverse text-ink-inverse" : "border-line-strong text-ink hover:border-ink-3",
                     )}
                   >
@@ -198,7 +201,7 @@ export function FormLapor() {
                   <EditorBuram foto={foto} area={area} onUbah={setArea} />
                   <p className="text-label-s text-ink-2">
                     {area.some((a) => a.otomatis)
-                      ? `${area.filter((a) => a.otomatis).length} wajah diburamkan otomatis (kotak kuning). Seret di foto kalau masih ada wajah atau pelat nomor yang kelihatan.`
+                      ? `${area.filter((a) => a.otomatis).length} wajah diburamkan otomatis (kotak putus-putus). Seret di foto kalau masih ada wajah atau pelat nomor yang kelihatan.`
                       : "Seret di foto untuk memburamkan wajah, pelat nomor, atau nomor rumah."}
                   </p>
                   <div className="flex flex-wrap gap-x-4 gap-y-1">
@@ -226,7 +229,7 @@ export function FormLapor() {
                   type="button"
                   onClick={() => inputFoto.current?.click()}
                   disabled={memprosesFoto}
-                  className="group relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-[20px] border border-dashed border-line-strong text-ink-2 transition-colors hover:border-ink-3"
+                  className="group relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-sm border border-dashed border-line-strong text-ink-2 transition-colors hover:border-ink-3"
                 >
                   {memprosesFoto ? (
                     <span className="text-label-m text-ink-3">Menyiapkan foto…</span>
@@ -262,9 +265,9 @@ export function FormLapor() {
                 <Ikon nama="arrow-left" ukuran={16} />
                 Titik
               </button>
-              <PilButton type="button" disabled={!jenis || mengirim || memprosesFoto} onClick={kirimLaporan} className="h-11 px-5">
+              <Tombol ikon={null} type="button" disabled={!jenis || mengirim || memprosesFoto} onClick={() => setKonfirmasi(true)} className="h-11 px-5">
                 {mengirim ? "Mengirim…" : "Kirim laporan"}
-              </PilButton>
+              </Tombol>
             </div>
             <p className="text-label-s text-ink-3">Tanpa akun. Batas {BATAS_LAPORAN_HARIAN} laporan per perangkat per hari.</p>
           </div>
@@ -272,6 +275,16 @@ export function FormLapor() {
       )}
 
       {langkah === 2 && hasil && <KodeLacak hasil={hasil} />}
+      <Lembar
+        buka={konfirmasi}
+        onTutup={() => setKonfirmasi(false)}
+        judul="Kirim laporan ini?"
+        batal="Periksa lagi"
+        lanjut="Kirim laporan"
+        onLanjut={kirimLaporan}
+      >
+        Foto tidak tampil ke publik sebelum disetujui petugas.
+      </Lembar>
     </div>
   );
 }
@@ -280,15 +293,15 @@ function KodeLacak({ hasil }: { hasil: CreateReportResponse }) {
   const [tersalin, setTersalin] = useState(false);
   const { setPeran } = usePeran();
   return (
-    <section aria-labelledby="judul-kode" className="flex max-w-[640px] animate-[naik_600ms_var(--ease-out)_both] flex-col gap-6">
+    <section aria-labelledby="judul-kode" className="flex max-w-[640px] flex-col gap-6">
+      <KotakGambar className="w-40">Mangga matang (K8)</KotakGambar>
       <div className="flex flex-col gap-2">
         <h2 id="judul-kode" className="text-h3 text-ink">
           Laporan tercatat di log publik.
         </h2>
         <p className="text-body-m text-ink-2">Simpan kode ini untuk melacak statusnya. Tanpa akun, kode ini satu-satunya kunci.</p>
       </div>
-      <div className="bingkai-aurora rounded-[24px] p-[1.5px]">
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[23px] bg-surface px-6 py-5">
+      <div className="kotak flex flex-wrap items-center justify-between gap-4 rounded-sm px-6 py-5">
           <span className="tabular-nums text-[32px] leading-none font-medium tracking-[0.04em] text-ink sm:text-[40px]">{hasil.kode_lacak}</span>
           <button
             type="button"
@@ -301,22 +314,16 @@ function KodeLacak({ hasil }: { hasil: CreateReportResponse }) {
             {tersalin ? "Tersalin" : "Salin"}
           </button>
         </div>
-      </div>
       <div className="flex items-center gap-3 text-body-s text-ink-2">
         Status sekarang <ChipKasus status={hasil.status} />
       </div>
       <div className="flex flex-wrap gap-2">
-        <PilButton asChild className="h-11 px-5">
-          <Link href={`/lacak/${hasil.kode_lacak}`}>
-            Lacak laporan
-            <Ikon nama="arrow-right" ukuran={16} />
-          </Link>
-        </PilButton>
+        <TautanTombol href={`/lacak/${hasil.kode_lacak}`}>Lacak laporan</TautanTombol>
         <Link href="/peta" className={kelasSekunder}>
           Kembali ke peta
         </Link>
       </div>
-      <div className="flex flex-col gap-3 rounded-[18px] border border-line p-5">
+      <div className="flex flex-col gap-3 rounded-sm border border-line p-5">
         <p className="text-label-m text-ink">Coba sisi instansinya (demo)</p>
         <p className="text-body-s text-ink-2">
           Masuk sebagai Dinas untuk mengambil laporan ini dari antrean, memeriksa fotonya, dan memutuskan tindak lanjut. Setiap langkah tercatat di log audit.

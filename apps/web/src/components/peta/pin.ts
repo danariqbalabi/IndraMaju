@@ -26,7 +26,6 @@ const TOKEN: Record<StatusKepatuhan | "selesai", string> = {
 export function htmlPin(status: StatusKepatuhan | "selesai", label: string, aktif: boolean) {
   const nama = status === "selesai" ? "Selesai" : LABEL_STATUS_KEPATUHAN[status];
   return `<span class="pin-proyek${aktif ? " pin-aktif" : ""}" style="--pin:var(--color-status-${TOKEN[status]}-fg)" role="img" aria-label="${label}: ${nama}">
-  <span class="pin-cincin"></span>
   <span class="pin-badan"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IKON[status]}</svg></span>
   <span class="pin-label">${label}</span>
 </span>`;

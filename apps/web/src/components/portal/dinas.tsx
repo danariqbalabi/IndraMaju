@@ -22,7 +22,7 @@ import { kelasSekunder, Segmen } from "../app/kontrol";
 import { Ikon } from "../ikon";
 import { JENIS } from "../lapor/form-lapor";
 import { StatusPin } from "../status";
-import { PilButton } from "../ui/liquid-glass-button";
+import { Tombol } from "../tombol";
 import { FormHakJawab, kotak } from "./hak-jawab";
 
 // Portal Dinas: antrean laporan (GET /api/reports dengan x-demo-role: dinas), moderasi foto,
@@ -60,7 +60,7 @@ export function PortalDinas() {
             <DetailLaporan key={terpilih.id} laporan={terpilih} onBerubah={segarkan} />
           ) : (
             <div className={cn(kotak, "items-center py-14 text-center")}>
-              <span className="flex size-12 items-center justify-center rounded-full bg-[color-mix(in_oklab,var(--color-text-primary)_7%,transparent)] text-ink-2">
+              <span className="flex size-12 items-center justify-center rounded-sm bg-[color-mix(in_oklab,var(--color-text-primary)_7%,transparent)] text-ink-2">
                 <Ikon nama="file-alert" ukuran={22} />
               </span>
               <p className="text-label-m text-ink">Pilih laporan dari antrean</p>
@@ -87,8 +87,8 @@ function Ringkasan({ laporan }: { laporan: LaporanDinas[] | undefined }) {
   return (
     <ul className="grid gap-3 sm:grid-cols-3">
       {angka.map((a) => (
-        <li key={a.label} className="kaca muncul-gulir flex items-center gap-4 rounded-[20px] p-5">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-[14px] bg-[color-mix(in_oklab,var(--color-text-primary)_7%,transparent)] text-ink-2">
+        <li key={a.label} className="kotak flex items-center gap-4 rounded-sm p-5">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-sm bg-[color-mix(in_oklab,var(--color-text-primary)_7%,transparent)] text-ink-2">
             <Ikon nama={a.ikon} ukuran={20} />
           </span>
           <span className="flex flex-col">
@@ -128,7 +128,7 @@ function AntreanLaporan({
         <h2 id="judul-antrean" className="text-h3 text-ink">
           Antrean laporan
         </h2>
-        <div role="tablist" aria-label="Saring antrean" className="flex rounded-full border border-line-strong p-0.5 text-label-s">
+        <div role="tablist" aria-label="Saring antrean" className="flex rounded-sm border border-line-strong p-0.5 text-label-s">
           {(
             [
               ["buka", "Perlu tindakan"],
@@ -141,7 +141,7 @@ function AntreanLaporan({
               role="tab"
               aria-selected={tab === k}
               onClick={() => setTab(k)}
-              className={cn("rounded-full px-3 py-1.5 transition-colors", tab === k ? "bg-inverse text-ink-inverse" : "text-ink-2 hover:text-ink")}
+              className={cn("rounded-sm px-3 py-1.5 transition-colors", tab === k ? "bg-inverse text-ink-inverse" : "text-ink-2 hover:text-ink")}
             >
               {l}
             </button>
@@ -152,7 +152,7 @@ function AntreanLaporan({
       <label htmlFor={idCari} className="sr-only">
         Cari kode lacak atau jenis
       </label>
-      <div className="flex h-11 items-center gap-2.5 rounded-full border border-line-strong px-4 focus-within:border-focus">
+      <div className="flex h-11 items-center gap-2.5 rounded-sm border border-line-strong px-4 focus-within:border-focus">
         <Ikon nama="search" ukuran={16} className="text-ink-3" />
         <input
           id={idCari}
@@ -180,7 +180,7 @@ function AntreanLaporan({
                 onClick={() => onPilih(r.id)}
                 aria-pressed={aktif}
                 className={cn(
-                  "flex w-full flex-col gap-2 rounded-[16px] px-3 py-3 text-left transition-colors duration-fast",
+                  "flex w-full flex-col gap-2 rounded-sm px-3 py-3 text-left transition-colors duration-fast",
                   aktif ? "bg-[color-mix(in_oklab,var(--color-text-primary)_9%,transparent)]" : "hover:bg-[color-mix(in_oklab,var(--color-text-primary)_5%,transparent)]",
                 )}
               >
@@ -244,7 +244,7 @@ function DetailLaporan({ laporan, onBerubah }: { laporan: LaporanDinas; onBeruba
   const bisaPutus = laporan.status === "verifikasi_dinas" || laporan.status === "klarifikasi";
 
   return (
-    <section aria-label={`Laporan ${laporan.kode_lacak}`} className={cn(kotak, "animate-[naik_400ms_var(--ease-out)_both]")}>
+    <section aria-label={`Laporan ${laporan.kode_lacak}`} className={kotak}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <span className="tabular-nums text-data-l text-ink">{laporan.kode_lacak}</span>
         <ChipKasus status={laporan.status} />
@@ -290,7 +290,7 @@ function DetailLaporan({ laporan, onBerubah }: { laporan: LaporanDinas; onBeruba
 
       {bisaAmbil && (
         <div className="flex flex-col gap-2 border-t border-line pt-5">
-          <PilButton
+          <Tombol ikon={null}
             type="button"
             disabled={aksi.proses}
             onClick={() =>
@@ -299,7 +299,7 @@ function DetailLaporan({ laporan, onBerubah }: { laporan: LaporanDinas; onBeruba
             className="h-11 w-fit px-5"
           >
             Mulai verifikasi
-          </PilButton>
+          </Tombol>
           <p className="text-label-s text-ink-3">Kasus proyek yang tertaut ikut masuk Verifikasi Dinas dengan tenggat yang sama.</p>
         </div>
       )}
@@ -320,7 +320,7 @@ function DetailLaporan({ laporan, onBerubah }: { laporan: LaporanDinas; onBeruba
 }
 
 const tautanLanjut =
-  "group inline-flex items-center gap-1.5 rounded-full border border-line bg-surface/60 px-3 py-1.5 text-label-s text-ink transition-[border-color,background-color] duration-fast ease-out hover:border-line-strong hover:bg-surface";
+  "group inline-flex items-center gap-1.5 rounded-sm border border-line bg-surface/60 px-3 py-1.5 text-label-s text-ink transition-[border-color,background-color] duration-fast ease-out hover:border-line-strong hover:bg-surface";
 
 function ModerasiFoto({ laporan, aksi }: { laporan: LaporanDinas; aksi: ReturnType<typeof useAksi> }) {
   const menunggu = fotoMenunggu(laporan);
@@ -338,15 +338,15 @@ function ModerasiFoto({ laporan, aksi }: { laporan: LaporanDinas; aksi: ReturnTy
         </span>
       </figcaption>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={laporan.foto_url!} alt={`Foto bukti laporan ${laporan.kode_lacak}`} className="max-h-[320px] w-full rounded-[16px] border border-line bg-inset object-contain" />
+      <img src={laporan.foto_url!} alt={`Foto bukti laporan ${laporan.kode_lacak}`} className="max-h-[320px] w-full rounded-sm border border-line bg-inset object-contain" />
       {menunggu && (
         <>
           <p className="text-body-s text-ink-2">Pastikan wajah, pelat nomor, dan data pribadi sudah buram sebelum disetujui.</p>
           <div className="flex flex-wrap gap-2">
-            <PilButton type="button" disabled={aksi.proses} onClick={() => moderasi(true)} className="h-10 px-4">
+            <Tombol ikon={null} type="button" disabled={aksi.proses} onClick={() => moderasi(true)} className="h-10 px-4">
               <Ikon nama="check" ukuran={16} />
               Setujui foto
-            </PilButton>
+            </Tombol>
             <button type="button" disabled={aksi.proses} onClick={() => moderasi(false)} className={kelasSekunder}>
               <Ikon nama="x" ukuran={16} />
               Tolak dan hapus
@@ -396,9 +396,9 @@ function FormKeputusan<T extends string>({
           className="resize-none rounded-md border border-line-strong bg-surface px-3.5 py-3 text-body-m text-ink outline-none placeholder:text-ink-3 focus:border-focus"
         />
       </div>
-      <PilButton type="submit" disabled={proses || !catatan.trim()} className="h-11 w-fit px-5">
+      <Tombol ikon={null} type="submit" disabled={proses || !catatan.trim()} className="h-11 w-fit px-5">
         {proses ? "Menyimpan…" : tombol}
-      </PilButton>
+      </Tombol>
     </form>
   );
 }
@@ -408,7 +408,7 @@ function HasilAksi({ pesan, galat, kode }: { pesan: string | null; galat: GalatA
   return (
     <>
       {pesan && (
-        <div role="status" className="flex animate-[naik_400ms_var(--ease-out)_both] flex-col gap-3 rounded-[16px] border border-[var(--color-status-patuh-fg)]/25 bg-[var(--color-status-patuh-bg)]/40 p-4">
+        <div role="status" className="flex flex-col gap-3 rounded-sm border border-[var(--color-status-patuh-fg)]/25 bg-[var(--color-status-patuh-bg)]/40 p-4">
           <p className="flex items-center gap-2 text-body-s text-[var(--color-status-patuh-fg)]">
             <Ikon nama="check-circle" ukuran={16} />
             {pesan}
@@ -454,7 +454,7 @@ function KasusProyek({ permintaan, onBerubah }: { permintaan: Permintaan<Project
   return (
     <section aria-labelledby="judul-kasus" className="flex flex-col gap-5">
       <div className="flex flex-col gap-1.5">
-        <h2 id="judul-kasus" className="geser-gulir text-h3 text-ink">
+        <h2 id="judul-kasus" className="text-h3 text-ink">
           Kasus proyek
         </h2>
         <p className="max-w-[640px] text-body-s text-ink-3">
@@ -467,7 +467,7 @@ function KasusProyek({ permintaan, onBerubah }: { permintaan: Permintaan<Project
       {permintaan.data && daftar.length === 0 && <Kosong judul="Semua kasus proyek sudah ditutup." />}
       <ul className="grid gap-3 md:grid-cols-2">
         {daftar.map((p) => (
-          <li key={p.id} className="kaca muncul-gulir flex flex-col gap-4 rounded-[20px] p-5">
+          <li key={p.id} className="kotak flex flex-col gap-4 rounded-sm p-5">
             <div className="flex items-start gap-3">
               <StatusPin status={p.status_kepatuhan} className="mt-0.5 shrink-0 scale-90" />
               <span className="flex min-w-0 flex-1 flex-col gap-1">
