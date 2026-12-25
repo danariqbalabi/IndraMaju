@@ -11,7 +11,7 @@ import {
   type CheckpointsResponse,
   type IntegrityResult,
   type StatusEvent,
-} from "@semaruang/engine";
+} from "@indramaju/engine";
 import { useState } from "react";
 import { pendekHash, waktu } from "@/lib/format";
 import { usePermintaan } from "@/lib/klien";

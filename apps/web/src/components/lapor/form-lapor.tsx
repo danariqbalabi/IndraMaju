@@ -1,6 +1,6 @@
 "use client";
 
-import { BATAS_LAPORAN_HARIAN, type CreateReportResponse, type JenisDugaan, type LngLat } from "@semaruang/engine";
+import { BATAS_LAPORAN_HARIAN, type CreateReportResponse, type JenisDugaan, type LngLat } from "@indramaju/engine";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useId, useRef, useState } from "react";

@@ -1,4 +1,4 @@
-import { ctxDefault, logAudit } from "@semaruang/server";
+import { ctxDefault, logAudit } from "@indramaju/server";
 import { kirim } from "@/lib/api";
 
 export const dynamic = "force-dynamic";

@@ -10,7 +10,7 @@ import {
   SLA_HARI_KERJA,
   TOLERANSI_KDB,
   type DasarHukum,
-} from "@semaruang/engine";
+} from "@indramaju/engine";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { TombolEkspor } from "@/components/app/ekspor";

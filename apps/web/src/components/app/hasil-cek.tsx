@@ -6,7 +6,7 @@ import {
   type CheckResult,
   type DasarHukum,
   type JenisPemeriksaan,
-} from "@semaruang/engine";
+} from "@indramaju/engine";
 import { angka } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Ikon } from "../ikon";

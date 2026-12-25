@@ -1,5 +1,5 @@
 {
-  "name": "@semaruang/web",
+  "name": "@indramaju/web",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -15,8 +15,8 @@
     "@radix-ui/react-slot": "^1.5.3",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
-    "@semaruang/engine": "*",
-    "@semaruang/server": "*",
+    "@indramaju/engine": "*",
+    "@indramaju/server": "*",
     "@turf/buffer": "^7.5.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

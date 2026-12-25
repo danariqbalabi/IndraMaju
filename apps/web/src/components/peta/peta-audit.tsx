@@ -10,7 +10,7 @@ import {
   type ProjectDetail,
   type Report,
   type SlopeResult,
-} from "@semaruang/engine";
+} from "@indramaju/engine";
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";

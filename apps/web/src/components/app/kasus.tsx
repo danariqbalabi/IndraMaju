@@ -1,7 +1,7 @@
 "use client";
 
-import { SLA_HARI_KERJA } from "@semaruang/engine";
-import { LABEL_STATUS_KASUS, LABEL_STATUS_KEPATUHAN, type StatusKasus } from "@semaruang/engine/types";
+import { SLA_HARI_KERJA } from "@indramaju/engine";
+import { LABEL_STATUS_KASUS, LABEL_STATUS_KEPATUHAN, type StatusKasus } from "@indramaju/engine/types";
 import { useEffect, useState } from "react";
 import { durasi, pendekHash, waktu } from "@/lib/format";
 import { cn } from "@/lib/utils";

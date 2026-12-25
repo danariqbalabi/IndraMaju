@@ -1,6 +1,6 @@
 "use client";
 
-import type { ApiError, Peran } from "@semaruang/engine/types";
+import type { ApiError, Peran } from "@indramaju/engine/types";
 import { useCallback, useEffect, useState } from "react";
 
 // Klien API untuk halaman aplikasi. Selalu ke /api asli (packages/server lewat route Next);

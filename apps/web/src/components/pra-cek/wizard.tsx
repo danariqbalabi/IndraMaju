@@ -9,7 +9,7 @@ import {
   type LngLat,
   type PreCheckResult,
   type SlopeResult,
-} from "@semaruang/engine";
+} from "@indramaju/engine";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";

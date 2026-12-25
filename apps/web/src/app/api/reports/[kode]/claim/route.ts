@@ -1,4 +1,4 @@
-import { ctxDefault, mulaiVerifikasi } from "@semaruang/server";
+import { ctxDefault, mulaiVerifikasi } from "@indramaju/server";
 import { ipKlien, kirim, peranDemo } from "@/lib/api";
 
 export const dynamic = "force-dynamic";

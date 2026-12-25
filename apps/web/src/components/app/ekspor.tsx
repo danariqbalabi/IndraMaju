@@ -1,6 +1,6 @@
 "use client";
 
-import type { ExportJenis } from "@semaruang/engine/types";
+import type { ExportJenis } from "@indramaju/engine/types";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { Ikon } from "../ikon";

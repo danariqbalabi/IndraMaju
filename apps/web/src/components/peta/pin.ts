@@ -1,5 +1,5 @@
-import type { StatusKepatuhan } from "@semaruang/engine/types";
-import { LABEL_STATUS_KEPATUHAN } from "@semaruang/engine/types";
+import type { StatusKepatuhan } from "@indramaju/engine/types";
+import { LABEL_STATUS_KEPATUHAN } from "@indramaju/engine/types";
 
 // HTML pin untuk L.divIcon. Sama dengan <StatusPin> (status.tsx) tapi berupa string,
 // karena marker Leaflet butuh HTML mentah (react-dom/server tidak boleh di komponen klien).

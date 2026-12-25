@@ -1,6 +1,6 @@
 "use client";
 
-import type { EngineData, LngLat } from "@semaruang/engine";
+import type { EngineData, LngLat } from "@indramaju/engine";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { muatDataEngine } from "@/lib/data-peta";

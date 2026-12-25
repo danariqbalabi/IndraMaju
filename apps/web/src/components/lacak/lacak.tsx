@@ -1,7 +1,7 @@
 "use client";
 
-import { SLA_HARI_KERJA } from "@semaruang/engine";
-import type { ProjectDetail, Report } from "@semaruang/engine/types";
+import { SLA_HARI_KERJA } from "@indramaju/engine";
+import type { ProjectDetail, Report } from "@indramaju/engine/types";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, useSyncExternalStore } from "react";

@@ -1,4 +1,4 @@
-import { SLA_HARI_KERJA } from "@semaruang/engine";
+import { SLA_HARI_KERJA } from "@indramaju/engine";
 import type { Metadata } from "next";
 import { Halaman, KepalaHalaman } from "@/components/app/halaman";
 import { DasborInstansi } from "@/components/instansi/dasbor";

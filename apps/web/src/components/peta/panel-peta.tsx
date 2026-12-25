@@ -9,7 +9,7 @@ import {
   type Polygon,
   type Project,
   type ProjectDetail,
-} from "@semaruang/engine";
+} from "@indramaju/engine";
 import Link from "next/link";
 import { angka, koordinat, tanggal } from "@/lib/format";
 import type { Permintaan } from "@/lib/klien";

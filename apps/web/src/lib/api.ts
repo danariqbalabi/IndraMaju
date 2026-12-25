@@ -1,4 +1,4 @@
-import type { Hasil, Berkas } from "@semaruang/server";
+import type { Hasil, Berkas } from "@indramaju/server";
 
 /** Ubah hasil handler (framework-agnostic) jadi Response Next. */
 export function kirim<T>(r: Hasil<T>): Response {

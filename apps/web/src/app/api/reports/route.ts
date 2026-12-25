@@ -1,5 +1,5 @@
-import type { JenisDugaan } from "@semaruang/engine";
-import { ctxDefault, daftarLaporan, kirimLaporan } from "@semaruang/server";
+import type { JenisDugaan } from "@indramaju/engine";
+import { ctxDefault, daftarLaporan, kirimLaporan } from "@indramaju/server";
 import { bacaBerkas, ipKlien, kirim, peranDemo, teks } from "@/lib/api";
 
 export const dynamic = "force-dynamic";

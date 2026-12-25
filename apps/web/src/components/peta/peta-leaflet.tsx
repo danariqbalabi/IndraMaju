@@ -7,7 +7,7 @@ import L from "leaflet";
 import { useEffect, useMemo } from "react";
 import { Circle, CircleMarker, GeoJSON, MapContainer, Marker, Polygon, Polyline, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import buffer from "@turf/buffer";
-import { hitungGS, type LngLat, type Polygon as Poly, type Project, type RiverCollection, type ZoneCollection } from "@semaruang/engine";
+import { hitungGS, type LngLat, type Polygon as Poly, type Project, type RiverCollection, type ZoneCollection } from "@indramaju/engine";
 import type { KecamatanCollection } from "@/lib/data-peta";
 import { htmlPin } from "./pin";
 import { WARNA_LAPORAN, WARNA_ZONA, type AksiPeta, type Basemap, type Lapisan, type TitikLaporan } from "./peta-tipe";

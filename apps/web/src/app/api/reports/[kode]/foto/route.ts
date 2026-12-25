@@ -1,5 +1,5 @@
-import type { ModerateFotoRequest } from "@semaruang/engine";
-import { ctxDefault, moderasiFoto } from "@semaruang/server";
+import type { ModerateFotoRequest } from "@indramaju/engine";
+import { ctxDefault, moderasiFoto } from "@indramaju/server";
 import { bacaJson, ipKlien, kirim, peranDemo } from "@/lib/api";
 
 export const dynamic = "force-dynamic";

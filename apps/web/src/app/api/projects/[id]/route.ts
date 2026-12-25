@@ -1,4 +1,4 @@
-import { ctxDefault, detailProyek } from "@semaruang/server";
+import { ctxDefault, detailProyek } from "@indramaju/server";
 import { kirim } from "@/lib/api";
 
 export const dynamic = "force-dynamic";

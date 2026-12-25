@@ -1,6 +1,6 @@
 "use client";
 
-import type { AgencyStats } from "@semaruang/engine/types";
+import type { AgencyStats } from "@indramaju/engine/types";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { AngkaNaik, SaatTampak } from "../app/gerak";
 import { angka, tanggal } from "@/lib/format";

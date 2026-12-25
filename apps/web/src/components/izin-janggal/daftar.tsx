@@ -1,6 +1,6 @@
 "use client";
 
-import type { FlaggedPermit } from "@semaruang/engine/types";
+import type { FlaggedPermit } from "@indramaju/engine/types";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { muatKecamatan } from "@/lib/data-peta";

@@ -1,5 +1,5 @@
-import type { VerifyReportRequest } from "@semaruang/engine";
-import { ctxDefault, verifikasiLaporan } from "@semaruang/server";
+import type { VerifyReportRequest } from "@indramaju/engine";
+import { ctxDefault, verifikasiLaporan } from "@indramaju/server";
 import { bacaJson, ipKlien, kirim, peranDemo } from "@/lib/api";
 
 export const dynamic = "force-dynamic";

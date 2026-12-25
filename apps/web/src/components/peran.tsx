@@ -1,6 +1,6 @@
 "use client";
 
-import type { Peran } from "@semaruang/engine/types";
+import type { Peran } from "@indramaju/engine/types";
 import { createContext, useCallback, useContext, useSyncExternalStore } from "react";
 
 // Role switcher demo (tanpa login). Disimpan di localStorage biar tetap waktu pindah halaman.

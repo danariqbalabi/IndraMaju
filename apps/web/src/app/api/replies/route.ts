@@ -1,5 +1,5 @@
-import type { CreateReplyRequest } from "@semaruang/engine";
-import { ctxDefault, kirimHakJawab } from "@semaruang/server";
+import type { CreateReplyRequest } from "@indramaju/engine";
+import { ctxDefault, kirimHakJawab } from "@indramaju/server";
 import { bacaBerkas, ipKlien, kirim, peranDemo, teks } from "@/lib/api";
 
 export const dynamic = "force-dynamic";

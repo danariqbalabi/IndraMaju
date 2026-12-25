@@ -10,7 +10,7 @@ import {
   type SlopeResult,
   type SlopeTile,
   type ZoneCollection,
-} from "@semaruang/engine";
+} from "@indramaju/engine";
 
 // Data statis yang dimuat browser dari /data (disalin dari public/data oleh scripts/salin-data.mjs).
 // Di-cache per sesi; engine jalan di browser (PRD: perhitungan aturan di browser).

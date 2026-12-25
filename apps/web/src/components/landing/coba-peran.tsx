@@ -1,6 +1,6 @@
 "use client";
 
-import type { Peran } from "@semaruang/engine/types";
+import type { Peran } from "@indramaju/engine/types";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Ikon, type NamaIkon } from "../ikon";

@@ -1,6 +1,6 @@
 "use client";
 
-import type { LngLat } from "@semaruang/engine/types";
+import type { LngLat } from "@indramaju/engine/types";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { KOTAK_SEMARANG } from "@/lib/data-peta";

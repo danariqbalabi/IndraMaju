@@ -8,7 +8,7 @@ import {
   type Channel,
   type HydroInput,
   type ProjectDetail,
-} from "@semaruang/engine";
+} from "@indramaju/engine";
 import { useSearchParams } from "next/navigation";
 import { useId, useMemo, useState } from "react";
 import { CartesianGrid, Line, LineChart, ReferenceDot, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";

@@ -1,6 +1,6 @@
 "use client";
 
-import { LABEL_STATUS_KASUS, type Project } from "@semaruang/engine/types";
+import { LABEL_STATUS_KASUS, type Project } from "@indramaju/engine/types";
 import { usePermintaan } from "@/lib/klien";
 import { Kerangka, KotakGalat } from "../app/keadaan";
 import { kelasSekunder } from "../app/kontrol";

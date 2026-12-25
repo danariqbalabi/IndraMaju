@@ -1,4 +1,4 @@
-import type { LngLat } from "@semaruang/engine/types";
+import type { LngLat } from "@indramaju/engine/types";
 
 // Tipe & konstanta peta yang aman diimpor di server (tanpa Leaflet).
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { SLA_HARI_KERJA } from "@semaruang/engine";
+import { SLA_HARI_KERJA } from "@indramaju/engine";
 import {
   LABEL_STATUS_KASUS,
   type Project,
@@ -8,7 +8,7 @@ import {
   type StatusKasus,
   type VerifyProjectRequest,
   type VerifyReportRequest,
-} from "@semaruang/engine/types";
+} from "@indramaju/engine/types";
 import Link from "next/link";
 import { useId, useState } from "react";
 import { koordinat, waktu } from "@/lib/format";

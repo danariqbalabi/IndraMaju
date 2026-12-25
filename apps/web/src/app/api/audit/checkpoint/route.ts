@@ -1,4 +1,4 @@
-import { buatCheckpoint, ctxDefault } from "@semaruang/server";
+import { buatCheckpoint, ctxDefault } from "@indramaju/server";
 import { kirim } from "@/lib/api";
 
 export const dynamic = "force-dynamic";

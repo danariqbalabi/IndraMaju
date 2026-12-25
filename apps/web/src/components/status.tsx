@@ -3,7 +3,7 @@ import {
   LABEL_STATUS_KEPATUHAN,
   type PermitFlag,
   type StatusKepatuhan,
-} from "@semaruang/engine/types";
+} from "@indramaju/engine/types";
 import { Ikon, type NamaIkon } from "./ikon";
 
 // Status audit. Warna nggak pernah dipakai sendirian: selalu ikon + label.

@@ -1,4 +1,4 @@
-import { ctxDefault, daftarCheckpoint, pubkeyDariEnv } from "@semaruang/server";
+import { ctxDefault, daftarCheckpoint, pubkeyDariEnv } from "@indramaju/server";
 import { kirim } from "@/lib/api";
 
 export const dynamic = "force-dynamic";

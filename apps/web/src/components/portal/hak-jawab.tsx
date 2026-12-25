@@ -1,6 +1,6 @@
 "use client";
 
-import type { Peran, Project, RightOfReply } from "@semaruang/engine/types";
+import type { Peran, Project, RightOfReply } from "@indramaju/engine/types";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useId, useRef, useState } from "react";
