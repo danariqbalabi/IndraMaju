@@ -1,41 +1,20 @@
 "use client";
 
-import { diIndramayu, POLA_KODE_LACAK, type LngLat } from "@indramaju/engine";
+import { POLA_KODE_LACAK } from "@indramaju/engine";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
-import { KOTAK_INDRAMAYU } from "@/lib/data-peta";
+import { cariTempat, type HasilTempat } from "@/lib/cari-tempat";
 import { cn } from "@/lib/utils";
 import { Ikon } from "../ikon";
 
-// Cari alamat (geocoder Photon/OSM, hasil di luar Kabupaten Indramayu dibuang), koordinat "lat, lng",
+// Cari nama desa atau alamat (lib/cari-tempat.ts), koordinat "lat, lng",
 // atau kode lacak laporan (IM-XXXX-XXXX → halaman lacak).
-
-export type HasilTempat = { nama: string; detail: string; titik: LngLat };
 
 export const POLA_KODE = POLA_KODE_LACAK;
 export const TIDAK_KETEMU = "Tidak ketemu di Kabupaten Indramayu. Coba nama desa atau jalan lain, atau ketuk langsung di peta.";
 export const CARI_GANGGUAN = "Pencarian alamat sedang tidak tersedia. Ketuk langsung di peta saja.";
 
 export const POLA_KOORD = /^\s*(-?\d{1,2}\.\d+)\s*[,\s]\s*(\d{2,3}\.\d+)\s*$/;
-
-export async function cariPhoton(q: string, sinyal?: AbortSignal): Promise<HasilTempat[]> {
-  const { barat, selatan, timur, utara } = KOTAK_INDRAMAYU;
-  const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=15&bbox=${barat},${selatan},${timur},${utara}`;
-  const res = await fetch(url, { signal: sinyal });
-  if (!res.ok) throw new Error("photon");
-  const j = (await res.json()) as {
-    features: { geometry: { coordinates: [number, number] }; properties: Record<string, string | undefined> }[];
-  };
-  // desa atau kecamatan yang namanya cocok didahulukan daripada jalan dan stasiun
-  const cocok = (p: Record<string, string | undefined>) => (p.osm_key === "place" && p.name?.toLowerCase().startsWith(q.trim().toLowerCase()) ? 0 : 1);
-  const urut = j.features.filter((f) => diIndramayu(f.geometry.coordinates)).sort((a, b) => cocok(a.properties) - cocok(b.properties));
-  return urut.slice(0, 5).map((f) => {
-    const p = f.properties;
-    const nama = p.name ?? [p.street, p.housenumber].filter(Boolean).join(" ") ?? "Tanpa nama";
-    const detail = [p.street && p.name ? p.street : null, p.district, p.city ?? p.county].filter(Boolean).join(", ");
-    return { nama: nama || "Tanpa nama", detail, titik: f.geometry.coordinates };
-  });
-}
 
 export function CariTempat({
   awal = "",
@@ -73,11 +52,10 @@ export function CariTempat({
     if (teks.length < 3 || POLA_KODE.test(teks) || POLA_KOORD.test(teks)) return;
     const ac = new AbortController();
     const t = setTimeout(() => {
-      cariPhoton(teks, ac.signal)
+      cariTempat(teks, { sinyal: ac.signal, lokalDulu: (h) => (setHasil(h), setGalat(null), setSorot(0)) })
         .then((h) => {
           setHasil(h);
           setGalat(h.length ? null : TIDAK_KETEMU);
-          setSorot(0);
         })
         .catch((e: unknown) => {
           if ((e as Error).name !== "AbortError") setGalat(CARI_GANGGUAN);
@@ -105,7 +83,7 @@ export function CariTempat({
     // Enter ditekan sebelum sarannya datang: cari sekarang juga
     if (teks.length < 3) return;
     setBuka(true);
-    cariPhoton(teks)
+    cariTempat(teks, { cepat: true })
       .then((h) => {
         setHasil(h);
         if (h[0]) pilih(h[0]);

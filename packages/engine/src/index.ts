@@ -7,3 +7,4 @@ export * from "./audit";
 export * from "./reports";
 export * from "./sawah";
 export * from "./wilayah";
+export * from "./tempat";

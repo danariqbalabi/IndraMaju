@@ -1,6 +1,6 @@
 # Sumber aturan dan daftar cek (D9)
 
-Setiap angka di `packages/engine/src/rules.ts` punya sumber. Kolom **Status** jujur soal apa yang sudah dicocokkan dengan dokumen asli. Nilai yang belum cocok diberi tanda "cek" di layar.
+Setiap angka di `packages/engine/src/rules.ts` punya sumber. Kolom **Status** jujur soal apa yang sudah dicocokkan dengan dokumen asli. Nilai yang belum cocok diberi tanda "belum dicocokkan" di layar.
 
 ## Aturan mesin
 
@@ -41,7 +41,7 @@ Setiap angka di `packages/engine/src/rules.ts` punya sumber. Kolom **Status** ju
 | Penetapan LP2B | 92.888 ha | Media Indonesia, 19 Agu 2026 |
 | Prediksi sawah hilang | 1.602,73 ha (2020-2030), **prediksi**, bukan kejadian | Tirto, Jul 2025, riset BRIN, BIG, dan UI |
 
-Sebagian berita dibaca lewat ringkasan hasil pencarian: buka ulang tautannya sebelum dikutip di proposal. Sampai itu dilakukan, sumber simulator di layar bertanda "cek" (`packages/engine/src/sawah.ts`).
+Sebagian berita dibaca lewat ringkasan hasil pencarian: buka ulang tautannya sebelum dikutip di proposal. Sampai itu dilakukan, sumber simulator di layar bertanda "belum dicocokkan" (`packages/engine/src/sawah.ts`).
 
 ## Yang masih harus dikerjakan manusia (D9)
 
@@ -50,7 +50,7 @@ Sebagian berita dibaca lewat ringkasan hasil pencarian: buka ulang tautannya seb
 - [x] Jarak sempadan khusus: RDTR dan RTRW tidak menetapkan angka sendiri.
 - [x] Zona PS diturunkan dari aturan keras menjadi Perlu Verifikasi, karena Lampiran V mengizinkan hunian dengan syarat B5 (keputusan Danar, 25 Des 2026). KDB di atas 10% tetap melanggar.
 - [ ] Baca lampiran Perda Kabupaten Indramayu 1/2025 mulai halaman 52 untuk tarif PBG. Sampai terbaca, F10 tidak ditampilkan.
-- [ ] Ganti tautan `DASAR.retribusi` (sekarang beranda peraturan.bpk.go.id) dengan tautan langsung ke Perda.
+- [x] Tautan `DASAR.retribusi` langsung ke Perda 1/2025 di peraturan.bpk.go.id (27 Des 2026).
 - [ ] Jalankan ulang skrip hujan rencana di koordinat Indramayu bila F9 dikerjakan (belum ada kode F9).
 - [ ] Cari poligon LP2B resmi (belum ditemukan versi terbuka). Bila ada, ganti poligon P-1 di `scripts/build-zona.ts`.
 - [ ] Verifikasi asumsi atribut sungai (kedalaman, tanggul) pada ruas yang dipakai demo. Tepi air dari poligon OSM belum tentu sama dengan tepi palung di lapangan.
@@ -62,6 +62,7 @@ Sebagian berita dibaca lewat ringkasan hasil pencarian: buka ulang tautannya seb
 | Sungai, garis pantai, pusat kecamatan | OpenStreetMap contributors (ODbL), diambil lewat Overpass, disederhanakan | asli, disederhanakan |
 | Jarak garis tengah ke tepi sungai (offset) | median terukur dari poligon permukaan air OpenStreetMap per ruas (`offset_sumber: osm`): Cimanuk 27-40 m, Kali Eretan 16 m. Ruas tanpa poligon air memakai asumsi 2-3 m (`offset_sumber: asumsi`) | terukur sebagian, sisanya **simulasi** |
 | Batas kabupaten | OpenStreetMap contributors (ODbL), disederhanakan `scripts/build-batas.mjs`; hanya untuk menolak titik di luar Indramayu, bukan batas resmi | asli, disederhanakan |
+| Nama desa dan kecamatan untuk pencarian (`tempat.json`) | OpenStreetMap contributors (ODbL); titik Arahan, Cantigi, Kedokan Bunder, Losarang, dan Terisi dari Wikipedia bahasa Indonesia (CC BY-SA) karena belum ada di OSM | asli, titik perkiraan pusat |
 | Kedalaman dan tanggul sungai | asumsi per jenis alur di `scripts/build-data.mjs` | **simulasi** |
 | Poligon zona dan sawah lindung | digambar tim di `scripts/build-zona.ts` | **simulasi** |
 | Izin, proyek, laporan awal | rekaan tim di `scripts/build-seed.mts` | **simulasi** |

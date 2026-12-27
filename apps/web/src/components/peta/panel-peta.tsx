@@ -25,7 +25,8 @@ import { Field } from "../field";
 import { Ikon } from "../ikon";
 import { StatusPin } from "../status";
 import { kelasTombol, Tombol } from "../tombol";
-import { CariTempat, type HasilTempat } from "./cari-tempat";
+import type { HasilTempat } from "@/lib/cari-tempat";
+import { CariTempat } from "./cari-tempat";
 import { DiLuar } from "./di-luar";
 
 // Isi panel kiri peta: awal (cari + daftar proyek), titik bebas, dan detail proyek.

@@ -20,7 +20,8 @@ import { cn } from "@/lib/utils";
 import { Ikon } from "../ikon";
 import { usePeran } from "../peran";
 import { StatusPin, type NadaStatus } from "../status";
-import { CARI_GANGGUAN, cariPhoton, POLA_KODE, POLA_KOORD, TIDAK_KETEMU, type HasilTempat } from "./cari-tempat";
+import { cariTempat, type HasilTempat } from "@/lib/cari-tempat";
+import { CARI_GANGGUAN, POLA_KODE, POLA_KOORD, TIDAK_KETEMU } from "./cari-tempat";
 import { PanelAwal, PanelProyek, PanelTitik, type KeadaanGambar } from "./panel-peta";
 import { GAYA_ZONA, WARNA_LAPORAN, type AksiPeta, type Basemap, type Lapisan } from "./peta-tipe";
 
@@ -98,14 +99,14 @@ export function PetaAudit() {
     sudahCari.current = true;
     if (POLA_KODE.test(cariAwal.trim())) return router.replace(`/lacak/${cariAwal.trim().toUpperCase()}`);
     const k = POLA_KOORD.exec(cariAwal);
-    const cari = k ? Promise.resolve<HasilTempat[]>([{ nama: "", detail: "", titik: [Number(k[2]), Number(k[1])] }]) : cariPhoton(cariAwal);
+    const cari = k ? Promise.resolve<HasilTempat[]>([{ nama: "", detail: "", titik: [Number(k[2]), Number(k[1])] }]) : cariTempat(cariAwal, { cepat: true });
     cari
       .then((h) => {
         if (!h[0]) return setPesanCari(TIDAK_KETEMU);
         setPilih({ jenis: "titik", titik: h[0].titik });
-        // OSM belum punya semua nama desa; kalau yang ketemu jalan di sekitarnya, bilang begitu
-        const { nama } = h[0];
-        setNamaTitik(!nama || nama.toLowerCase().includes(cariAwal.trim().toLowerCase()) ? nama || null : `Hasil terdekat untuk “${cariAwal.trim()}”: ${nama}`);
+        // kalau yang ketemu cuma mirip, bilang begitu
+        const { nama, daftar } = h[0];
+        setNamaTitik(!nama || daftar || nama.toLowerCase().includes(cariAwal.trim().toLowerCase()) ? nama || null : `Hasil terdekat untuk “${cariAwal.trim()}”: ${nama}`);
         terbang(h[0].titik, 17);
       })
       .catch(() => setPesanCari(CARI_GANGGUAN));

@@ -36,6 +36,7 @@ const SPASIAL = [
   { href: "/data/sungai.geojson", judul: "Sungai, kedalaman, dan tanggulnya", format: "GeoJSON" },
   { href: "/data/pantai.geojson", judul: "Garis pantai dari OpenStreetMap", format: "GeoJSON" },
   { href: "/data/pusat-kecamatan.json", judul: "Titik tengah tiap kecamatan", format: "JSON" },
+  { href: "/data/tempat.json", judul: "Nama desa dan kecamatan untuk pencarian", format: "JSON" },
 ];
 
 const ATURAN: { aturan: string; nilai: string; dasar: DasarHukum }[] = [

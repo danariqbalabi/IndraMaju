@@ -5,6 +5,7 @@ import {
   type LngLat,
   type CoastCollection,
   type RiverCollection,
+  type Tempat,
   type ZoneCollection,
 } from "@indramaju/engine";
 
@@ -28,6 +29,7 @@ function json<T>(url: string): Promise<T> {
 
 export const muatZona = () => json<ZoneCollection>("/data/zona.geojson");
 export const muatSungai = () => json<RiverCollection>("/data/sungai.geojson");
+export const muatTempat = () => json<Tempat[]>("/data/tempat.json");
 export const muatPantai = () => json<CoastCollection>("/data/pantai.geojson");
 
 export async function muatDataEngine(): Promise<EngineData> {

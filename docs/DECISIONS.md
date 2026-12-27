@@ -28,3 +28,4 @@ Ringkas, dengan alasannya. Perubahan rumus atau angka harus lewat Danar.
 24. **Angka risiko disembunyikan kalau zonanya belum terpetakan.** Angka 0 mudah dibaca sebagai "aman", padahal datanya memang belum ada.
 25. **Mulai memeriksa tidak butuh alasan, memutuskan wajib.** Alasan baru ada setelah diperiksa. Saat mulai, log mencatat aksinya saja.
 26. **Rapor instansi baru menyebut "sering telat" mulai 5 laporan.** Dua laporan contoh tidak cukup untuk menilai siapa pun.
+27. **Nama desa dan kecamatan disimpan di aplikasi.** Layanan alamat gratis (Photon) kadang mati, padahal pencarian adalah pintu masuk utama. Photon tetap dipakai untuk jalan dan alamat, dicoba ulang sekali bila gagal.

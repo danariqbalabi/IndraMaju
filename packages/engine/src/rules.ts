@@ -82,7 +82,7 @@ export const DASAR = {
   /** Tarif dan indeks retribusi PBG Indramayu belum terbaca (PRD 6.5), jadi tidak ada angka. */
   retribusi: {
     rujukan: "Perda Kabupaten Indramayu 1/2025 (perubahan Perda 1/2024) tentang pajak dan retribusi daerah. Lampiran tarif belum terbaca, jadi aplikasi tidak menampilkan angka",
-    url: "https://peraturan.bpk.go.id/",
+    url: "https://peraturan.bpk.go.id/Details/324788",
     status_verifikasi: "cek",
   },
 } as const satisfies Record<string, DasarHukum>;

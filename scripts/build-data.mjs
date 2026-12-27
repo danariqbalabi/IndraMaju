@@ -1,5 +1,5 @@
 // Ubah data mentah OSM (scripts/.cache/osm, dari fetch-osm.mjs) jadi berkas GeoJSON yang dipakai mesin dan peta:
-//   public/data/sungai.geojson, public/data/pantai.geojson, public/data/pusat-kecamatan.json, public/data/area-demo.json
+//   public/data/sungai.geojson, public/data/pantai.geojson, public/data/pusat-kecamatan.json, public/data/tempat.json, public/data/area-demo.json
 // Geometri disederhanakan (Douglas-Peucker) supaya ringan. Sumber: OpenStreetMap contributors (ODbL).
 // Pakai: node scripts/build-data.mjs
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -114,6 +114,33 @@ for (const e of baca("pusat").elements) {
 const pusat = [...terbaik.entries()].map(([nama, v]) => ({ nama, titik: v.titik })).sort((a, b) => a.nama.localeCompare(b.nama));
 tulis("pusat-kecamatan.json", pusat);
 
+// --- Nama tempat untuk pencarian ---------------------------------------------------
+// Lima nama belum ada di OSM; titiknya dari Wikipedia bahasa Indonesia (Losarang: titik desanya).
+const TAMBAHAN = [
+  { nama: "Arahan", titik: [108.27315, -6.36205] },
+  { nama: "Cantigi", titik: [108.26019, -6.34382] },
+  { nama: "Kedokan Bunder", titik: [108.41213, -6.5002] },
+  { nama: "Losarang", titik: [108.15361, -6.3725] },
+  { nama: "Terisi", titik: [108.15416, -6.48487] },
+];
+const kecamatan = [...pusat, ...TAMBAHAN];
+const urutTempat = { city: 0, town: 0, village: 1, hamlet: 2 };
+const tempat = [
+  ...kecamatan.map((k) => ({ ...k, r: 0 })),
+  ...baca("tempat").elements
+    .filter((e) => !/^Dusun (Satu|Dua|Tiga)$/.test(e.tags.name))
+    .map((e) => ({ nama: e.tags.name, titik: [bulat(e.lon), bulat(e.lat)], r: urutTempat[e.tags.place] ?? 2 })),
+]
+  .sort((a, b) => a.r - b.r || a.nama.localeCompare(b.nama))
+  // nama yang sama dalam 3 km dianggap tempat yang sama
+  .filter((t, i, semua) => !semua.slice(0, i).some((u) => u.nama === t.nama && jarakSegmen(u.titik, t.titik, t.titik) < 3000))
+  .map(({ nama, titik: p }) => {
+    // kecamatan terdekat hanya untuk membedakan nama kembar, bukan batas resmi
+    const dekat = [...kecamatan].sort((a, b) => jarakSegmen(a.titik, p, p) - jarakSegmen(b.titik, p, p))[0].nama;
+    return { nama, dekat, titik: p };
+  });
+writeFileSync(new URL("tempat.json", OUT), `[\n${tempat.map((t) => JSON.stringify(t)).join(",\n")}\n]\n`);
+
 // --- Dua area demo (PRD F1) -----------------------------------------------------------
 // bbox = [barat, selatan, timur, utara]
 tulis("area-demo.json", [
@@ -122,4 +149,4 @@ tulis("area-demo.json", [
 ]);
 
 const total = sungai.features.reduce((a, f) => a + f.geometry.coordinates.length, 0);
-console.log(`sungai: ${sungai.features.length} ruas (${sungai.features.filter((f) => f.properties.offset_sumber === "osm").length} offset terukur), ${total} titik; pantai: ${pantai.features.length} ruas; pusat kecamatan: ${pusat.length}`);
+console.log(`sungai: ${sungai.features.length} ruas (${sungai.features.filter((f) => f.properties.offset_sumber === "osm").length} offset terukur), ${total} titik; pantai: ${pantai.features.length} ruas; pusat kecamatan: ${pusat.length}; nama tempat: ${tempat.length}`);

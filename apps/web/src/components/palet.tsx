@@ -5,7 +5,8 @@ import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import { koordinat } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Ikon, type NamaIkon } from "./ikon";
-import { cariPhoton, type HasilTempat, POLA_KODE, POLA_KOORD } from "./peta/cari-tempat";
+import { cariTempat, type HasilTempat } from "@/lib/cari-tempat";
+import { POLA_KODE, POLA_KOORD } from "./peta/cari-tempat";
 
 // Palet ⌘K: lompat ke halaman, cek alamat/koordinat di peta, atau buka kode lacak.
 // Pakai <dialog> native supaya fokus terkunci, Esc jalan, dan selalu di atas peta.
@@ -67,12 +68,12 @@ export function PaletPerintah({
   const kode = POLA_KODE.test(teks);
   const koord = POLA_KOORD.exec(teks);
 
-  // alamat (Photon), debounce 300 ms
+  // nama tempat dan alamat, debounce 300 ms
   useEffect(() => {
     if (teks.length < 3 || kode || koord) return;
     const ac = new AbortController();
     const t = setTimeout(() => {
-      cariPhoton(teks, ac.signal)
+      cariTempat(teks, { sinyal: ac.signal, lokalDulu: (hasil) => setTempat({ q: teks, hasil, galat: false }) })
         .then((hasil) => setTempat({ q: teks, hasil, galat: false }))
         .catch((e: unknown) => {
           if ((e as Error).name !== "AbortError") setTempat({ q: teks, hasil: [], galat: true });
