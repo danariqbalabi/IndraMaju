@@ -6,3 +6,4 @@ export * from "./precheck";
 export * from "./audit";
 export * from "./reports";
 export * from "./sawah";
+export * from "./wilayah";

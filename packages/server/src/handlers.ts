@@ -7,11 +7,11 @@ import {
   LABEL_FLAG,
   LABEL_STATUS_KASUS,
   LABEL_STATUS_KEPATUHAN,
-  BBOX_INDRAMAYU,
   buatKodeLacak,
   cekLaporan,
   instansiUntuk,
   jarakTitik,
+  posisiTitik,
   sinyalAnomali,
   tenggatSLA,
   type AgencyStats,
@@ -68,16 +68,13 @@ export interface Berkas {
   nama: string;
 }
 
-/** Titik laporan harus angka [lng, lat] yang jatuh di kotak Kabupaten Indramayu */
+/** Titik laporan harus angka [lng, lat] di daratan Kabupaten Indramayu */
 export function titikValid(t: unknown): t is LngLat {
   return (
     Array.isArray(t) &&
     t.length === 2 &&
     t.every((x) => typeof x === "number" && Number.isFinite(x)) &&
-    t[0] >= BBOX_INDRAMAYU.minLng &&
-    t[0] <= BBOX_INDRAMAYU.maxLng &&
-    t[1] >= BBOX_INDRAMAYU.minLat &&
-    t[1] <= BBOX_INDRAMAYU.maxLat
+    posisiTitik(t as LngLat, DATA_SPASIAL.pantai) === "dalam"
   );
 }
 
@@ -201,7 +198,7 @@ async function proyekTerdekat(ctx: Ctx, titik: LngLat): Promise<{ id: string; st
 
 export function kirimLaporan(ctx: Ctx, input: CreateReportRequest & { device_id: string; foto?: Berkas }, ip?: string | null) {
   return jalankan(async (): Promise<Hasil<CreateReportResponse>> => {
-    pastikan(titikValid(input.titik), "Titik harus berada di wilayah Kabupaten Indramayu.");
+    pastikan(titikValid(input.titik), "Titik harus berada di daratan Kabupaten Indramayu.");
     pastikan(JENIS_DUGAAN_VALID.includes(input.jenis), "Jenis laporan tidak dikenal.");
     pastikan(typeof input.deskripsi === "string" && input.deskripsi.length <= 1000, "Deskripsi maksimal 1000 karakter.");
     pastikanTeksAman(input.deskripsi, "Deskripsi");
@@ -437,8 +434,11 @@ export function keputusanProyek(ctx: Ctx, id: string, peran: string | null, inpu
   return jalankan(async (): Promise<Hasil<Project>> => {
     if (peran !== "dinas") return gagal(403, "peran_salah", "Hanya peran Dinas yang bisa memutuskan kasus.");
     pastikan(["verifikasi_dinas", "selesai", "ditindaklanjuti"].includes(input.keputusan), "Keputusan tidak dikenal.");
-    pastikan(typeof input.catatan === "string" && input.catatan.trim().length > 0 && input.catatan.length <= 1000, "Catatan wajib diisi (maks 1000 karakter).");
-    pastikanTeksAman(input.catatan, "Catatan");
+    // Mulai memeriksa belum memutuskan apa-apa, jadi alasannya boleh kosong
+    const mulai = input.keputusan === "verifikasi_dinas";
+    const catatan = typeof input.catatan === "string" ? input.catatan.trim() : "";
+    pastikan((mulai || catatan.length > 0) && catatan.length <= 1000, "Catatan wajib diisi (maks 1000 karakter).");
+    pastikanTeksAman(catatan, "Catatan");
     const tolak = await cekBatasIP(ctx, ip, "dinas");
     if (tolak) return tolak;
     const { data: p, error } = await ctx.db.from("projects").select("status_kasus").eq("id", id).maybeSingle();
@@ -454,7 +454,7 @@ export function keputusanProyek(ctx: Ctx, id: string, peran: string | null, inpu
     if (input.keputusan === "verifikasi_dinas") patch.sla_deadline = tenggatSLA(sekarang(ctx)).toISOString();
     await tambahEvent(
       ctx,
-      { entity_type: "project", entity_id: id, from_status: dari, to_status: input.keputusan, payload: { aksi: "keputusan_dinas", catatan: input.catatan, ...(patch.sla_deadline ? { sla_deadline: patch.sla_deadline } : {}) } },
+      { entity_type: "project", entity_id: id, from_status: dari, to_status: input.keputusan, payload: { aksi: mulai ? "mulai_verifikasi" : "keputusan_dinas", ...(catatan ? { catatan } : {}), ...(patch.sla_deadline ? { sla_deadline: patch.sla_deadline } : {}) } },
       patch,
     );
     const { data, error: e2 } = await ctx.db.from("projects").select(KOLOM_PROJECT).eq("id", id).single();

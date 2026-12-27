@@ -11,7 +11,8 @@ import type {
   ZoningRule,
 } from "../types";
 import { bulat, clamp01, jarakKeGaris, luasM2, titikDalamPoligon } from "./geo";
-import { AMBANG_SKOR, BBOX_INDRAMAYU, BOBOT, DASAR, FAKTOR_PITA_SEMPADAN, GS, KDB_LUAR_ZONA, PANTAI, SKOR_ZONA, TOLERANSI_KDB, ZONA_ATURAN_KERAS, ZONA_PERLU_VERIFIKASI } from "./rules";
+import { AMBANG_SKOR, BOBOT, DASAR, FAKTOR_PITA_SEMPADAN, GS, KDB_LUAR_ZONA, PANTAI, SKOR_ZONA, TOLERANSI_KDB, ZONA_ATURAN_KERAS, ZONA_PERLU_VERIFIKASI } from "./rules";
+import { diIndramayu } from "./wilayah";
 
 // --- Sempadan --------------------------------------------------------------
 
@@ -215,12 +216,6 @@ export function hitungKDB(input: CheckInput): number | null {
 export function komponenKDB(kdb: number, batas: number): number {
   if (batas <= 0) return kdb > 0 ? 1 : 0;
   return Math.min(1, Math.max(0, kdb - batas) / batas);
-}
-
-/** Titik di dalam kotak Kabupaten Indramayu */
-export function diIndramayu([lng, lat]: CheckInput["titik"]): boolean {
-  const b = BBOX_INDRAMAYU;
-  return lng >= b.minLng && lng <= b.maxLng && lat >= b.minLat && lat <= b.maxLat;
 }
 
 /** Di luar poligon zona: bandingkan dengan batas RTRW 60% sebagai indikasi kasar, bukan aturan keras */
