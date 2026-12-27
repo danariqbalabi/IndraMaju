@@ -3,7 +3,6 @@
 import type { GalatApi } from "@/lib/klien";
 import { cn } from "@/lib/utils";
 import { Ikon } from "../ikon";
-import { KotakGambar } from "../sketsa/kotak-gambar";
 
 // Keadaan memuat, galat, dan kosong. Galat selalu bilang apa yang terjadi + cara lanjut.
 
@@ -37,7 +36,7 @@ export function KotakGalat({
         <button
           type="button"
           onClick={ulangi}
-          className="ml-8 inline-flex items-center gap-1.5 rounded-sm border border-line-strong px-3.5 py-1.5 text-label-s text-ink transition-colors hover:border-ink-3"
+          className="ml-8 inline-flex items-center gap-1.5 kaca rounded-full px-3.5 py-1.5 text-label-s text-ink transition-[filter] hover:brightness-125"
         >
           <Ikon nama="refresh" ukuran={14} />
           Coba lagi
@@ -73,8 +72,14 @@ export function Memuat({ label = "Memuat data" }: { label?: string }) {
 
 export function Kosong({ judul, children, className }: { judul: string; children?: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("flex flex-col items-start gap-2 rounded-sm border border-dashed border-line-strong p-6", className)}>
-      <KotakGambar className="min-h-16 w-40 p-2">Perahu (K8)</KotakGambar>
+    <div className={cn("flex flex-col items-start gap-2 py-6", className)}>
+      {/* perahu bersandar */}
+      <svg aria-hidden viewBox="-34 -52 92 66" width="92" height="66" className="mb-2">
+        <path d="M-1 -8V-46L19 -11Z" fill="var(--color-text-primary)" />
+        <path d="M-4 -8V-38L-18 -10Z" fill="var(--color-accent-default)" />
+        <path d="M-25 -9C-16 -3 14 -3 26 -11 22 0 14 4 0 4-14 4-21 0-25 -9Z" fill="var(--genteng)" />
+        <path d="M-32 9c7-4 11-4 18 0s11 4 18 0 11-4 18 0 11 4 18 0" fill="none" stroke="var(--sungai)" strokeWidth="2.400" strokeLinecap="round" />
+      </svg>
       <p className="text-label-m text-ink">{judul}</p>
       {children && <div className="text-body-s text-ink-2">{children}</div>}
     </div>

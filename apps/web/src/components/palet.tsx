@@ -18,23 +18,23 @@ type Baris = {
   href: string;
 };
 
-export type HalamanPalet = { href: string; label: string; ikon: NamaIkon; kata?: string };
+export type HalamanPalet = { href: string; label: string; ket?: string; ikon: NamaIkon; kata?: string };
 
 const EKSTRA: HalamanPalet[] = [
-  { href: "/lapor", label: "Lapor dugaan", ikon: "camera", kata: "laporan foto kirim" },
-  { href: "/instansi", label: "Kinerja instansi", ikon: "chart", kata: "sla dinas statistik dasbor" },
-  { href: "/", label: "Beranda", ikon: "arrow-left", kata: "landing awal home" },
+  { href: "/", label: "Halaman depan", ikon: "arrow-left", kata: "beranda landing awal home" },
 ];
 
 const KATA: Record<string, string> = {
-  "/peta": "audit zona sawah lindung sempadan sungai pantai kdb",
-  "/pra-cek": "pbg izin syarat bangun rumah sawah",
-  "/simulator": "sawah hilang beras gabah padi luas",
+  "/lapor": "laporan foto kirim dugaan",
+  "/instansi": "kinerja instansi sla statistik dasbor",
+  "/peta": "peta audit zona sawah lindung sempadan sungai pantai kdb",
+  "/pra-cek": "pra-cek pbg izin syarat bangun rumah sawah",
+  "/simulator": "simulator sawah hilang beras gabah padi luas",
   "/izin-janggal": "pbg maladministrasi ketidaksesuaian",
-  "/lacak": "kode laporan status",
-  "/integritas": "log hash checkpoint verifikasi",
-  "/data": "csv unduh geojson aturan lisensi",
-  "/portal": "dinas pengembang hak jawab verifikasi",
+  "/lacak": "lacak kode laporan status",
+  "/integritas": "integritas log audit hash checkpoint verifikasi",
+  "/data": "data terbuka csv unduh geojson aturan lisensi",
+  "/portal": "portal dinas pengembang hak jawab verifikasi",
 };
 
 const normal = (s: string) => s.toLowerCase().normalize("NFKD");
@@ -87,7 +87,7 @@ export function PaletPerintah({
   const baris: Baris[] = [];
   if (kode) {
     const k = teks.toUpperCase();
-    baris.push({ kunci: "kode", label: `Buka laporan ${k}`, detail: "Kode lacak", ikon: "hash", href: `/lacak/${k}` });
+    baris.push({ kunci: "kode", label: `Buka laporan ${k}`, detail: "Kode laporan", ikon: "hash", href: `/lacak/${k}` });
   }
   if (koord) {
     const t: [number, number] = [Number(koord[2]), Number(koord[1])];
@@ -104,7 +104,7 @@ export function PaletPerintah({
   for (const h of semuaHalaman) {
     const kata = h.kata ?? KATA[h.href] ?? "";
     if (!n || normal(`${h.label} ${kata}`).includes(n))
-      baris.push({ kunci: h.href, label: h.label, detail: "Halaman", ikon: h.ikon, href: h.href });
+      baris.push({ kunci: h.href, label: h.label, detail: h.ket, ikon: h.ikon, href: h.href });
   }
   const tempatKini = tempat && tempat.q === teks && !kode && !koord ? tempat : null;
   const unik = new Map((tempatKini?.hasil ?? []).map((h) => [`${h.nama}|${h.detail}`, h]));
@@ -157,7 +157,7 @@ export function PaletPerintah({
       ref={dialog}
       onClick={(e) => e.target === e.currentTarget && dialog.current?.close()}
       aria-label="Cari halaman, alamat, atau kode lacak"
-      className="kotak m-0 mx-auto mt-[12vh] w-[calc(100%-24px)] max-w-[600px] overflow-hidden rounded-sm p-0 text-ink backdrop:bg-black/30"
+      className="kotak melayang m-0 mx-auto mt-[12vh] w-[calc(100%-24px)] max-w-[600px] overflow-hidden rounded-md p-0 text-ink shadow-[var(--bayang-jendela)]"
     >
       <div className="flex h-14 items-center gap-3 border-b border-line px-5">
         <Ikon nama="search" ukuran={18} className="shrink-0 text-ink-3" />
@@ -168,7 +168,7 @@ export function PaletPerintah({
           aria-controls={`${id}-daftar`}
           aria-activedescendant={baris[aktif] ? `${id}-${baris[aktif].kunci}` : undefined}
           aria-label="Cari"
-          placeholder="Halaman, alamat, koordinat, atau kode lacak"
+          placeholder="Cari desa, jalan, atau kode laporan"
           value={q}
           onChange={(e) => {
             setQ(e.target.value);
@@ -177,7 +177,7 @@ export function PaletPerintah({
           onKeyDown={onKey}
           className="h-full min-w-0 flex-1 bg-transparent text-body-m text-ink outline-none placeholder:text-ink-3"
         />
-        <kbd className="rounded-md border border-line px-1.5 py-0.5 font-sans text-label-s text-ink-3">Esc</kbd>
+        <kbd className="hidden rounded-md border border-line px-1.5 py-0.5 font-sans text-label-s text-ink-3 sm:block">Esc</kbd>
       </div>
 
       <ul id={`${id}-daftar`} role="listbox" aria-label="Hasil" className="max-h-[min(420px,55vh)] overflow-y-auto overscroll-contain p-2">
@@ -191,25 +191,25 @@ export function PaletPerintah({
             onClick={() => jalankan(b)}
             className={cn(
               "flex cursor-pointer items-center gap-3 rounded-sm px-3 py-2.5 transition-colors duration-instant",
-              i === aktif ? "bg-[color-mix(in_oklab,var(--color-text-primary)_8%,transparent)]" : "",
+              i === aktif ? "bg-accent text-on-accent" : "text-ink",
             )}
           >
-            <Ikon nama={b.ikon} ukuran={18} className="shrink-0 text-ink-2" />
+            <Ikon nama={b.ikon} ukuran={18} className={cn("shrink-0", i !== aktif && "text-ink-3")} />
             <span className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate text-label-m text-ink">{b.label}</span>
-              {b.detail && <span className="truncate text-label-s text-ink-3">{b.detail}</span>}
+              <span className="truncate text-label-m">{b.label}</span>
+              {b.detail && <span className={cn("truncate text-label-s", i !== aktif && "text-ink-3")}>{b.detail}</span>}
             </span>
-            {i === aktif && <Ikon nama="arrow-right" ukuran={14} className="shrink-0 text-ink-3" />}
+            {i === aktif && <Ikon nama="arrow-right" ukuran={14} className="shrink-0" />}
           </li>
         ))}
         {menungguAlamat && <li className="px-3 py-3 text-label-s text-ink-3">Mencari alamat di Kabupaten Indramayu…</li>}
-        {tempatKini?.galat && <li className="px-3 py-3 text-label-s text-ink-3">Pencarian alamat sedang tidak tersedia. Coba koordinat atau pilih di peta.</li>}
+        {tempatKini?.galat && <li className="px-3 py-3 text-label-s text-ink-3">Pencarian alamat sedang mati. Pilih di peta saja.</li>}
         {tempatKini && !tempatKini.galat && tempatKini.hasil.length === 0 && baris.length === 0 && (
-          <li className="px-3 py-3 text-label-s text-ink-3">Tidak ada yang cocok. Coba nama jalan, desa, atau kode IM-XXXX-XXXX.</li>
+          <li className="px-3 py-3 text-label-s text-ink-3">Tidak ketemu. Coba nama desa atau jalan lain.</li>
         )}
       </ul>
 
-      <p className="flex items-center gap-4 border-t border-line px-5 py-2.5 text-label-s text-ink-3">
+      <p className="hidden items-center gap-4 border-t border-line px-5 py-2.5 text-label-s text-ink-3 sm:flex">
         <span>↑↓ pilih</span>
         <span>Enter buka</span>
         <span className="ml-auto">Alamat dari Photon, © OpenStreetMap</span>

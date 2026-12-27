@@ -1,15 +1,12 @@
-import { Dock } from "@/components/dock";
-import { BilahMenu } from "@/components/navigasi";
+import { BilahMenu, MenuBawah } from "@/components/navigasi";
 
 export default function LayoutBeranda({ children }: { children: React.ReactNode }) {
   return (
     <>
+      <div aria-hidden className="latar fixed inset-0 -z-20" />
       <BilahMenu beranda />
       {children}
-      {/* di layar kecil menu di atas disembunyikan, jadi navigasinya lewat dock */}
-      <div className="md:hidden">
-        <Dock />
-      </div>
+      <MenuBawah />
     </>
   );
 }

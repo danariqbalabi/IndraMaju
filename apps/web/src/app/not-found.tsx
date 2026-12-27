@@ -3,10 +3,10 @@ import { TautanTombol } from "@/components/tombol";
 export default function TidakAda() {
   return (
     <main className="mx-auto flex min-h-[60dvh] max-w-xl flex-col items-start justify-center gap-4 px-6 py-16">
-      <p className="text-label-m text-ink-3">404</p>
-      <h1 className="text-h1 font-medium">Halaman ini belum ada.</h1>
+      <h1 className="judul text-h1">Halamannya tidak ketemu.</h1>
+      <p className="text-body-m text-ink-2">Mungkin alamatnya salah ketik.</p>
       <TautanTombol href="/" varian="secondary">
-        Kembali ke beranda
+        Ke halaman depan
       </TautanTombol>
     </main>
   );

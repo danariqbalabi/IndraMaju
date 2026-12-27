@@ -1,31 +1,29 @@
 import type { NamaIkon } from "@/components/ikon";
 
-// Daftar halaman aplikasi: dipakai dock, bilah menu, pencarian, judul jendela, dan tautan antarhalaman.
+// Daftar halaman: satu sumber untuk menu atas, menu bawah di HP, pencarian, dan tautan antarhalaman.
+// Namanya langsung menyebut fiturnya, `ket` menyebut untuk apa. Teks yang sama dipakai di beranda dan menu, jadi tidak ada dua penjelasan.
 
-export type ItemDock = { href: string; label: string; ikon: NamaIkon };
+export type ItemHalaman = { href: string; label: string; /** untuk menu bawah yang sempit */ pendek?: string; ket: string; ikon: NamaIkon };
 
-/** alur inti, selalu di dock */
-export const HALAMAN: ItemDock[] = [
-  { href: "/peta", label: "Peta audit", ikon: "map-pin" },
-  { href: "/pra-cek", label: "Pra-cek PBG", ikon: "calc" },
-  { href: "/simulator", label: "Simulator sawah", ikon: "sawah" },
-  { href: "/lapor", label: "Lapor", ikon: "camera" },
-  { href: "/lacak", label: "Lacak laporan", ikon: "hash" },
+/** yang paling sering dipakai warga */
+export const UTAMA: ItemHalaman[] = [
+  { href: "/peta", label: "Cek tanah", ket: "Cari tahu tanahnya boleh dibangun atau tidak", ikon: "map-pin" },
+  { href: "/pra-cek", label: "Syarat izin", ket: "Cek syarat izin bangunan sebelum mengajukan", ikon: "rumah" },
+  { href: "/simulator", label: "Hitung sawah", pendek: "Hitung", ket: "Hitung berapa orang kehilangan beras kalau sawah dibangun", ikon: "sawah" },
+  { href: "/lapor", label: "Lapor", ket: "Laporkan bangunan yang mencurigakan, tanpa akun", ikon: "camera" },
+  { href: "/lacak", label: "Cek laporan", pendek: "Laporan", ket: "Lihat laporanmu sudah diproses sampai mana", ikon: "clock" },
 ];
 
-/** halaman pelengkap, di panel "Lainnya" */
-export const LAINNYA: ItemDock[] = [
-  { href: "/izin-janggal", label: "Izin janggal", ikon: "file-alert" },
-  { href: "/integritas", label: "Integritas log", ikon: "shield-check" },
-  { href: "/instansi", label: "Kinerja instansi", ikon: "chart" },
-  { href: "/data", label: "Data terbuka", ikon: "download" },
+export const LAINNYA: ItemHalaman[] = [
+  { href: "/izin-janggal", label: "Izin janggal", ket: "Daftar bangunan yang izinnya tidak sesuai aturan", ikon: "file-alert" },
+  { href: "/instansi", label: "Rapor dinas", ket: "Lihat seberapa cepat dinas menanggapi laporan", ikon: "chart" },
+  { href: "/integritas", label: "Catatan keputusan", ket: "Bukti keputusan dinas tidak bisa diubah diam-diam", ikon: "shield-check" },
+  { href: "/portal", label: "Tanggapi laporan", ket: "Dinas memeriksa laporan, pemilik bangunan menjawab", ikon: "pena" },
+  { href: "/data", label: "Unduh data", ket: "Unduh data dan aturan yang dipakai aplikasi ini", ikon: "download" },
 ];
 
-export const PORTAL: ItemDock = { href: "/portal", label: "Portal hak jawab", ikon: "pena" };
+export const SEMUA_HALAMAN = [...UTAMA, ...LAINNYA];
 
-export const SEMUA_HALAMAN = [...HALAMAN, ...LAINNYA, PORTAL];
-
-/** halaman yang sedang dibuka, untuk judul jendela dan tanda aktif */
 export function halamanDari(path: string) {
   return SEMUA_HALAMAN.find((h) => path === h.href || path.startsWith(`${h.href}/`));
 }
