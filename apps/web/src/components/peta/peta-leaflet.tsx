@@ -4,7 +4,7 @@ import "leaflet/dist/leaflet.css";
 import "./peta.css";
 
 import L from "leaflet";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Circle, CircleMarker, GeoJSON, MapContainer, Marker, Polygon, Polyline, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import buffer from "@turf/buffer";
 import { hitungGS, type LngLat, type Polygon as Poly, type Project, type RiverCollection, type ZoneCollection } from "@indramaju/engine";
@@ -30,6 +30,8 @@ type Props = {
   aksi: AksiPeta;
   onKlik: (t: LngLat) => void;
   onPilihProyek: (id: string) => void;
+  /** geser titik tuju ke bagian peta yang tidak tertutup panel hasil */
+  hindariPanel?: boolean;
   zoomRef?: React.RefObject<{ masuk: () => void; keluar: () => void } | null>;
 };
 
@@ -42,8 +44,12 @@ function Pengendali({
   aksi,
   onKlik,
   zoomRef,
-}: Pick<Props, "aksi" | "onKlik" | "zoomRef">) {
+  hindariPanel,
+  proyek,
+  kosong,
+}: Pick<Props, "aksi" | "onKlik" | "zoomRef" | "hindariPanel" | "proyek"> & { kosong: boolean }) {
   const map = useMap();
+  map.attributionControl?.setPrefix("Leaflet");
   useMapEvents({ click: (e) => onKlik([e.latlng.lng, e.latlng.lat]) });
 
   // pane label di atas poligon zona, di bawah pin; tidak menangkap klik
@@ -56,8 +62,30 @@ function Pengendali({
   useEffect(() => {
     if (!aksi) return;
     const reduksi = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    map.flyTo(ll(aksi.ke), aksi.zoom ?? Math.max(map.getZoom(), 16), { duration: reduksi ? 0 : 0.9 });
-  }, [aksi, map]);
+    const zoom = aksi.zoom ?? Math.max(map.getZoom(), 16);
+    let tuju = L.latLng(ll(aksi.ke));
+    if (hindariPanel) {
+      const { x, y } = map.getSize();
+      const geser: [number, number] = x >= 1024 ? [-190, 0] : [0, y * 0.2];
+      tuju = map.unproject(map.project(tuju, zoom).add(geser), zoom);
+    }
+    if (reduksi) map.setView(tuju, zoom, { animate: false });
+    else map.flyTo(tuju, zoom, { duration: 0.9 });
+  }, [aksi, hindariPanel, map]);
+
+  // Belum ada yang dipilih: tampilkan semua pin, di bagian peta yang tidak tertutup panel.
+  const sudahTampil = useRef(false);
+  useEffect(() => {
+    if (!hindariPanel || !kosong || proyek.length < 2) return;
+    const { x, y } = map.getSize();
+    const opsi: L.FitBoundsOptions =
+      x >= 1024 ? { paddingTopLeft: [460, 130], paddingBottomRight: [120, 60] } : { paddingTopLeft: [36, 190], paddingBottomRight: [48, y * 0.54 + 12] };
+    const batas = L.latLngBounds(proyek.map((p) => ll(p.titik)));
+    const langsung = !sudahTampil.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    sudahTampil.current = true;
+    if (langsung) map.fitBounds(batas, { ...opsi, animate: false });
+    else map.flyToBounds(batas, { ...opsi, duration: 0.9 });
+  }, [hindariPanel, kosong, map, proyek]);
 
   useEffect(() => {
     if (!zoomRef) return;
@@ -68,7 +96,7 @@ function Pengendali({
 }
 
 export default function PetaLeaflet(props: Props) {
-  const { basemap, lapisan, zona, sungai, proyek, laporan = [], proyekPilih, titik, tapak, simpulGambar, aksi, onKlik, onPilihProyek, zoomRef } = props;
+  const { basemap, lapisan, zona, sungai, proyek, laporan = [], proyekPilih, titik, tapak, simpulGambar, aksi, onKlik, onPilihProyek, zoomRef, hindariPanel } = props;
 
   // koridor sempadan = buffer garis tengah sebesar offset + GS (d_eff < GS ⇔ d_garis < offset + GS);
   // garis putus-putus = batas pita peringatan 1,5·GS
@@ -91,41 +119,50 @@ export default function PetaLeaflet(props: Props) {
     };
   }, [sungai]);
 
-  // Basemap tanpa API key: Esri Canvas (abu terang, data asli s.d. zoom 16) + lapisan labelnya,
+  // Basemap tanpa API key: Esri Canvas gelap (dibirukan di peta.css, data asli s.d. zoom 16) + lapisan labelnya,
   // atau citra satelit Esri. (CARTO sekarang minta API key.)
   const esri = (layanan: string) => `https://server.arcgisonline.com/ArcGIS/rest/services/${layanan}/MapServer/tile/{z}/{y}/{x}`;
   const ubin =
     basemap === "satelit"
       ? { url: esri("World_Imagery"), label: null, attr: "Citra © Esri, Maxar, Earthstar Geographics", maks: 19 }
       : {
-          url: esri("Canvas/World_Light_Gray_Base"),
-          label: esri("Canvas/World_Light_Gray_Reference"),
+          url: esri("Canvas/World_Dark_Gray_Base"),
+          label: esri("Canvas/World_Dark_Gray_Reference"),
           attr: "© Esri, HERE, Garmin, © OpenStreetMap contributors",
           maks: 16,
         };
 
-  const garisAir = "#444444";
-  const garisTapak = basemap === "satelit" ? "#ffffff" : "#111111";
+  const garisAir = "#5db8ea";
+  const garisTapak = "#ffffff";
 
   const ikonTitik = useMemo(() => L.divIcon({ className: "pin-ikon", html: '<span class="titik-cek"></span>', iconSize: [0, 0] }), []);
   const ikonSimpul = useMemo(() => L.divIcon({ className: "pin-ikon", html: '<span class="simpul-tapak"></span>', iconSize: [0, 0] }), []);
 
   return (
+    <>
+    <svg aria-hidden width="0" height="0" className="absolute">
+      <pattern id="pola-padi" width="34" height="30" patternUnits="userSpaceOnUse">
+        <rect width="34" height="30" fill="#7ca845" opacity="0.13" />
+        <path d="M9 13V6M9 13c-.5-3-2-4.500-4-5M9 13c.5-3 2-4.500 4-5M26 28v-7M26 28c-.5-3-2-4.500-4-5M26 28c.5-3 2-4.500 4-5" fill="none" stroke="#a6c94c" strokeWidth="1.300" strokeLinecap="round" opacity="0.5" />
+      </pattern>
+    </svg>
     <MapContainer
       center={ll(PUSAT_PETA)}
       zoom={13}
-      minZoom={10}
+      minZoom={9.5}
+      zoomSnap={0.5}
       maxZoom={19}
       zoomControl={false}
       attributionControl
       maxBounds={[
-        [KOTAK_INDRAMAYU.selatan - 0.1, KOTAK_INDRAMAYU.barat - 0.1],
-        [KOTAK_INDRAMAYU.utara + 0.1, KOTAK_INDRAMAYU.timur + 0.1],
+        // longgar, supaya di HP seluruh kabupaten muat di atas lembar hasil
+        [KOTAK_INDRAMAYU.selatan - 0.9, KOTAK_INDRAMAYU.barat - 0.6],
+        [KOTAK_INDRAMAYU.utara + 0.6, KOTAK_INDRAMAYU.timur + 0.6],
       ]}
-      className={`peta-audit h-full w-full ${simpulGambar ? "mode-gambar" : ""}`}
+      className={`peta-audit peta-${basemap} h-full w-full ${simpulGambar ? "mode-gambar" : ""}`}
     >
       <TileLayer key={ubin.url} url={ubin.url} attribution={ubin.attr} maxNativeZoom={ubin.maks} maxZoom={19} />
-      <Pengendali aksi={aksi} onKlik={onKlik} zoomRef={zoomRef} />
+      <Pengendali aksi={aksi} onKlik={onKlik} zoomRef={zoomRef} hindariPanel={hindariPanel} proyek={proyek} kosong={!proyekPilih && !titik && !simpulGambar} />
 
       {lapisan.zona && zona && (
         <GeoJSON
@@ -134,7 +171,9 @@ export default function PetaLeaflet(props: Props) {
           interactive={false}
           style={(f) => {
             const { warna: w, garis } = GAYA_ZONA[(f?.properties as { kategori: string }).kategori] ?? { warna: "#6b6b6b" };
-            return { color: w, weight: 1.5, opacity: 0.8, dashArray: garis, fillColor: w, fillOpacity: basemap === "satelit" ? 0.22 : 0.14 };
+            // sawah lindung bermotif padi, jadi terbaca tanpa legenda dan tanpa bergantung pada warna
+            const sawah = w === GAYA_ZONA.sawah_lindung!.warna;
+            return { color: w, weight: sawah ? 2 : 1.5, opacity: 0.85, dashArray: garis, fillColor: sawah ? "url(#pola-padi)" : w, fillOpacity: sawah ? 1 : basemap === "satelit" ? 0.24 : 0.12 };
           }}
         />
       )}
@@ -149,7 +188,7 @@ export default function PetaLeaflet(props: Props) {
           <GeoJSON
             data={koridor.inti}
             interactive={false}
-            style={{ stroke: false, fillColor: garisAir, fillOpacity: 0.2 }}
+            style={{ stroke: false, fillColor: garisAir, fillOpacity: 0.24 }}
           />
           <GeoJSON
             data={sungai as unknown as GeoJSON.FeatureCollection}
@@ -187,7 +226,7 @@ export default function PetaLeaflet(props: Props) {
             center={ll(r.titik)}
             radius={250}
             interactive={false}
-            pathOptions={{ stroke: false, fillColor: WARNA_LAPORAN, fillOpacity: 0.07 }}
+            pathOptions={{ color: WARNA_LAPORAN, weight: 1, opacity: 0.35, dashArray: "2 6", fillColor: WARNA_LAPORAN, fillOpacity: 0.03 }}
           />
         ))}
       {lapisan.laporan &&
@@ -197,7 +236,7 @@ export default function PetaLeaflet(props: Props) {
             center={ll(r.titik)}
             radius={5}
             bubblingMouseEvents={false}
-            pathOptions={{ color: "#ffffff", weight: 1.5, fillColor: WARNA_LAPORAN, fillOpacity: 0.95 }}
+            pathOptions={{ color: "#0d1b2e", weight: 2, fillColor: WARNA_LAPORAN, fillOpacity: 0.95 }}
           >
             <Tooltip direction="top" offset={[0, -6]}>
               Laporan warga · {r.jenis.replace(/_/g, " ")} · {r.status.replace(/_/g, " ")}
@@ -233,5 +272,6 @@ export default function PetaLeaflet(props: Props) {
       {ubin.label && <TileLayer key={ubin.label} url={ubin.label} pane="label" maxNativeZoom={16} maxZoom={19} />}
       {titik && !proyekPilih && <Marker position={ll(titik)} icon={ikonTitik} interactive={false} keyboard={false} />}
     </MapContainer>
+    </>
   );
 }
