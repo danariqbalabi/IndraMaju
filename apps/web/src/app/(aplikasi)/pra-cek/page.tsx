@@ -3,12 +3,12 @@ import { Suspense } from "react";
 import { Halaman, KepalaHalaman } from "@/components/app/halaman";
 import { WizardPraCek } from "@/components/pra-cek/wizard";
 
-export const metadata: Metadata = { title: "Pra-cek PBG · IndraMaju" };
+export const metadata: Metadata = { title: "Syarat izin | IndraMaju" };
 
 export default function PraCek() {
   return (
     <Halaman>
-      <KepalaHalaman judul="Pra-cek PBG" deskripsi="Sebelum mengajukan PBG, ketahui dulu status sawahnya, syarat, dan risiko penolakannya." />
+      <KepalaHalaman judul="Syarat izin bangunan" deskripsi="Cek apakah izinmu bakal lolos dan dokumen apa saja yang harus disiapkan, sebelum mengajukan." />
       <Suspense>
         <WizardPraCek />
       </Suspense>
