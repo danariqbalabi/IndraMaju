@@ -1,5 +1,6 @@
 "use client";
 
+import { SLA_HARI_KERJA } from "@indramaju/engine";
 import type { AgencyStats } from "@indramaju/engine/types";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { AngkaNaik } from "../app/gerak";
@@ -8,122 +9,109 @@ import { usePermintaan } from "@/lib/klien";
 import { Kosong, KotakGalat, Memuat } from "../app/keadaan";
 
 // Dasbor kinerja instansi (M8, P1). Angka dari /api/stats/agencies; grafik tren mingguan
-// laporan masuk vs selesai (dua seri: legenda + tabel ringkas sebagai pengganti warna).
+// laporan masuk dan selesai. Nilainya ditulis dengan kata, jadi tidak bergantung pada warna.
 
 const SERI = { laporan: "var(--seri-1)", selesai: "var(--seri-2)" };
 
 export function DasborInstansi() {
   const q = usePermintaan<AgencyStats[]>("/api/stats/agencies");
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-5">
       {q.memuat && <Memuat />}
       {q.galat && <KotakGalat galat={q.galat} ulangi={q.ulangi} />}
-      {q.data && q.data.length === 0 && <Kosong judul="Belum ada laporan yang ditangani instansi." />}
+      {q.data && q.data.length === 0 && <Kosong judul="Belum ada laporan yang ditangani dinas." />}
       {q.data?.map((s) => <KartuInstansi key={s.instansi} s={s} />)}
-      {q.data && q.data.length > 0 && <TabelRingkas data={q.data} />}
     </div>
   );
 }
 
-function Angka({ nilai, satuan, label }: { nilai: number | null; satuan?: string; label: string }) {
-  return (
-    <div className="flex flex-col gap-1">
-      <p className="flex items-baseline gap-1">
-        {nilai === null ? <span className="text-body-m text-ink-3">Belum ada</span> : <AngkaNaik nilai={nilai} className="tabular-nums text-data-xl text-ink" />}
-        {satuan && nilai !== null && <span className="tabular-nums text-data-s text-ink-3">{satuan}</span>}
-      </p>
-      <p className="text-label-s text-ink-3">{label}</p>
-    </div>
-  );
+/** Nilai rapor dalam kata, supaya angkanya tidak perlu ditafsirkan sendiri */
+function nilai(persen: number | null): { kata: string; token: "patuh" | "verifikasi" | "pelanggaran" | "selesai" } {
+  if (persen === null) return { kata: "Belum bisa dinilai", token: "selesai" };
+  if (persen >= 80) return { kata: "Tepat waktu", token: "patuh" };
+  if (persen >= 50) return { kata: "Kadang telat", token: "verifikasi" };
+  return { kata: "Sering telat", token: "pelanggaran" };
 }
+
+const lamaJam = (jam: number) => (jam < 48 ? `${Math.round(jam)} jam` : `${angka(jam / 24, 0)} hari`);
 
 function KartuInstansi({ s }: { s: AgencyStats }) {
   const data = s.tren_mingguan.map((t) => ({ ...t, label: tanggal(t.minggu).replace(/ \d{4}$/, "") }));
+  const n = nilai(s.persen_tepat_sla);
+  const warna = `var(--color-status-${n.token}-fg)`;
   return (
-    <section aria-labelledby={`ins-${s.instansi}`} className="kotak grid gap-8 rounded-sm p-6 sm:p-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-      <div className="flex flex-col gap-7">
-        <h2 id={`ins-${s.instansi}`} className="text-[24px] leading-[1.2] font-medium text-ink">
-          {s.instansi}
-        </h2>
-        <div className="grid grid-cols-2 gap-x-6 gap-y-6">
-          <Angka nilai={s.persen_tepat_sla} satuan="%" label="diverifikasi tepat SLA" />
-          <Angka nilai={s.rata_waktu_tanggap_jam === null ? null : Math.round(s.rata_waktu_tanggap_jam)} satuan="jam" label="rata-rata waktu tanggap" />
-          <Angka nilai={s.jumlah_laporan} label="laporan ditangani" />
-          <Angka nilai={s.jumlah_hak_jawab} label="hak jawab diunggah" />
+    <section aria-labelledby={`ins-${s.instansi}`} className="kotak grid grid-cols-1 gap-8 rounded-md p-5 sm:p-8 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-14">
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-1">
+          <h2 id={`ins-${s.instansi}`} className="text-label-m text-ink-2">
+            {s.instansi}
+          </h2>
+          <p className="judul text-[34px] leading-[1.15] tracking-[-0.03em]" style={{ color: warna }}>
+            {n.kata}
+          </p>
         </div>
+        {s.persen_tepat_sla !== null && (
+          <div className="flex flex-col gap-2">
+            <div aria-hidden className="h-2.5 overflow-hidden rounded-full bg-inset">
+              <div className="h-full rounded-full" style={{ width: `${Math.max(2, s.persen_tepat_sla)}%`, background: warna }} />
+            </div>
+            <p className="text-body-s text-ink-2">
+              <AngkaNaik nilai={s.persen_tepat_sla} className="font-semibold text-ink" />% diperiksa sebelum {SLA_HARI_KERJA} hari kerja
+            </p>
+          </div>
+        )}
+        <dl className="flex flex-wrap gap-x-10 gap-y-4">
+          {[
+            ["Laporan masuk", String(s.jumlah_laporan)],
+            ["Rata-rata menanggapi", s.rata_waktu_tanggap_jam === null ? "belum ada" : lamaJam(s.rata_waktu_tanggap_jam)],
+            ["Jawaban yang masuk", String(s.jumlah_hak_jawab)],
+          ].map(([k, v]) => (
+            <div key={k} className="flex flex-col">
+              <dt className="text-label-s text-ink-3">{k}</dt>
+              <dd className="text-[19px] leading-[1.5] font-semibold tabular-nums text-ink">{v}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
-      <figure className="flex min-w-0 flex-col gap-3">
-        <figcaption className="flex flex-wrap items-center justify-between gap-3 text-label-s text-ink-3">
-          Tren mingguan
-          <span className="flex gap-4">
-            <span className="flex items-center gap-1.5">
-              <span className="size-2.5 rounded-sm" style={{ background: SERI.laporan }} />
-              Laporan masuk
+      {/* satu minggu saja belum jadi grafik */}
+      {data.length > 1 && (
+        <figure className="flex min-w-0 flex-col gap-3">
+          <figcaption className="flex flex-wrap items-center justify-between gap-3 text-label-s text-ink-3">
+            Per minggu
+            <span className="flex gap-4">
+              <span className="flex items-center gap-1.5">
+                <span className="size-2.5 rounded-[3px]" style={{ background: SERI.laporan }} />
+                Masuk
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="size-2.5 rounded-[3px]" style={{ background: SERI.selesai }} />
+                Selesai
+              </span>
             </span>
-            <span className="flex items-center gap-1.5">
-              <span className="size-2.5 rounded-sm" style={{ background: SERI.selesai }} />
-              Selesai
-            </span>
-          </span>
-        </figcaption>
-        <div className="h-[220px]">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={data} barGap={2} barCategoryGap="28%" margin={{ top: 8, right: 4, bottom: 0, left: -20 }}>
-              <CartesianGrid stroke="var(--grafik-grid)" vertical={false} />
-              <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: "var(--grafik-grid)" }} stroke="var(--color-text-muted)" tick={{ fontSize: 11 }} />
-              <YAxis allowDecimals={false} tickLine={false} axisLine={false} stroke="var(--color-text-muted)" tick={{ fontSize: 11 }} />
-              <Tooltip
-                cursor={{ fill: "var(--grafik-grid)" }}
-                content={({ active, payload, label }) =>
-                  active && payload?.length ? (
-                    <div className="kotak flex flex-col gap-1 rounded-sm px-3 py-2 text-label-s text-ink">
-                      <span className="text-ink-3">Minggu {label}</span>
-                      <span>
-                        Masuk <span className="tabular-nums">{payload[0]?.payload.laporan}</span> · Selesai{" "}
-                        <span className="tabular-nums">{payload[0]?.payload.selesai}</span>
-                      </span>
-                    </div>
-                  ) : null
-                }
-              />
-              <Bar dataKey="laporan" name="Laporan masuk" fill={SERI.laporan} radius={[4, 4, 0, 0]} isAnimationActive={false} />
-              <Bar dataKey="selesai" name="Selesai" fill={SERI.selesai} radius={[4, 4, 0, 0]} isAnimationActive={false} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-      </figure>
+          </figcaption>
+          <div className="h-[170px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={data} barGap={2} barCategoryGap="34%" maxBarSize={34} margin={{ top: 8, right: 4, bottom: 0, left: -28 }}>
+                <CartesianGrid stroke="var(--grafik-grid)" vertical={false} />
+                <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: "var(--grafik-grid)" }} stroke="var(--color-text-muted)" tick={{ fontSize: 12 }} />
+                <YAxis allowDecimals={false} domain={[0, "dataMax"]} tickCount={3} tickLine={false} axisLine={false} stroke="var(--color-text-muted)" tick={{ fontSize: 12 }} />
+                <Tooltip
+                  cursor={{ fill: "rgb(255 255 255 / 0.05)" }}
+                  content={({ active, payload, label }) =>
+                    active && payload?.length ? (
+                      <div className="kotak rounded-sm bg-surface px-3 py-2 text-label-s text-ink">
+                        Minggu {label}: {payload[0]?.payload.laporan} masuk, {payload[0]?.payload.selesai} selesai
+                      </div>
+                    ) : null
+                  }
+                />
+                <Bar dataKey="laporan" name="Masuk" fill={SERI.laporan} radius={[4, 4, 0, 0]} isAnimationActive={false} />
+                <Bar dataKey="selesai" name="Selesai" fill={SERI.selesai} radius={[4, 4, 0, 0]} isAnimationActive={false} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </figure>
+      )}
     </section>
-  );
-}
-
-function TabelRingkas({ data }: { data: AgencyStats[] }) {
-  return (
-    <details className="group rounded-sm border border-line">
-      <summary className="cursor-pointer list-none px-5 py-4 text-label-m text-ink [&::-webkit-details-marker]:hidden">Lihat sebagai tabel</summary>
-      <div className="overflow-x-auto px-5 pb-5">
-        <table className="w-full min-w-[560px] text-left text-body-s">
-          <thead className="text-label-s text-ink-3">
-            <tr>
-              <th className="py-2 pr-4 font-medium">Instansi</th>
-              <th className="py-2 pr-4 font-medium">Laporan</th>
-              <th className="py-2 pr-4 font-medium">Tepat SLA</th>
-              <th className="py-2 pr-4 font-medium">Tanggap (jam)</th>
-              <th className="py-2 font-medium">Hak jawab</th>
-            </tr>
-          </thead>
-          <tbody className="tabular-nums text-data-s text-ink">
-            {data.map((s) => (
-              <tr key={s.instansi} className="border-t border-line">
-                <td className="py-2 pr-4 font-sans">{s.instansi}</td>
-                <td className="py-2 pr-4">{s.jumlah_laporan}</td>
-                <td className="py-2 pr-4">{s.persen_tepat_sla === null ? "Belum ada" : `${angka(s.persen_tepat_sla)}%`}</td>
-                <td className="py-2 pr-4">{s.rata_waktu_tanggap_jam === null ? "Belum ada" : angka(s.rata_waktu_tanggap_jam)}</td>
-                <td className="py-2">{s.jumlah_hak_jawab}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </details>
   );
 }
