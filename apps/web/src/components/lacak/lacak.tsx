@@ -5,6 +5,7 @@ import { LABEL_PERAN_HAK_JAWAB, type ProjectDetail, type Report } from "@indrama
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, useSyncExternalStore } from "react";
+import { NAMA_KASUS } from "@/lib/bahasa";
 import { koordinat, tanggal, waktu } from "@/lib/format";
 import { usePermintaan } from "@/lib/klien";
 import { kodeSaya } from "@/lib/perangkat";
@@ -41,18 +42,19 @@ export function CariKode() {
   const saya = useSyncExternalStore(langgananKosong, bacaKodeSaya, () => kosong);
 
   return (
-    <div className="flex max-w-[560px] flex-col gap-8">
+    <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-20">
+      <div className="flex flex-col gap-8">
       <form
         onSubmit={(e) => {
           e.preventDefault();
           const k = kode.trim().toUpperCase();
-          if (!POLA_KODE_LACAK.test(k)) return setGalat("Format kode: IM-XXXX-XXXX, mis. IM-A7K2-3B8M.");
+          if (!POLA_KODE_LACAK.test(k)) return setGalat("Kodenya seperti ini: IM-A7K2-3B8M. Coba periksa lagi.");
           router.push(`/lacak/${k}`);
         }}
         className="flex flex-col gap-2"
       >
         <label htmlFor={id} className="text-label-s text-ink-2">
-          Kode lacak
+          Kode laporan
         </label>
         <div className="flex gap-2">
           <input
@@ -69,7 +71,7 @@ export function CariKode() {
             className="h-12 min-w-0 flex-1 rounded-sm border border-line-strong bg-surface px-5 tabular-nums text-data-m tracking-[0.06em] text-ink uppercase outline-none placeholder:text-ink-3 placeholder:normal-case focus:border-focus"
           />
           <Tombol ikon={null} type="submit" className="h-12 px-6">
-            Lacak
+            Cek
           </Tombol>
         </div>
         {galat && (
@@ -82,7 +84,7 @@ export function CariKode() {
       {saya.length > 0 && (
         <section aria-labelledby="judul-saya" className="flex flex-col gap-2">
           <h2 id="judul-saya" className="text-label-m text-ink">
-            Laporan dari perangkat ini
+            Laporan dari HP atau laptop ini
           </h2>
           <ul className="flex flex-col">
             {saya.map((k) => (
@@ -100,11 +102,42 @@ export function CariKode() {
       <p className="text-body-s text-ink-2">
         Belum punya kode?{" "}
         <Link href="/lapor" className="text-accent-ink underline underline-offset-2">
-          Kirim laporan
+          Bikin laporan
         </Link>{" "}
-        dulu. Kode muncul setelah laporan terkirim.
+        dulu, nanti kodenya langsung muncul.
       </p>
+      </div>
+      <SesudahLapor />
     </div>
+  );
+}
+
+/** Warga perlu tahu apa yang terjadi sesudah laporannya masuk, sebelum punya kode sekalipun. */
+function SesudahLapor() {
+  const urut: [string, string][] = [
+    [NAMA_KASUS.terpantau, "Laporanmu tercatat dan tidak bisa dihapus diam-diam."],
+    [NAMA_KASUS.verifikasi_dinas, `Dinas punya ${SLA_HARI_KERJA} hari kerja. Kalau telat, ketahuan di rapor dinas.`],
+    [NAMA_KASUS.klarifikasi, "Pemilik bangunan boleh menjawab dan menunjukkan bukti."],
+    [NAMA_KASUS.selesai, "Keputusannya bisa kamu baca di sini."],
+  ];
+  return (
+    <section aria-labelledby="judul-sesudah" className="flex flex-col gap-5">
+      <h2 id="judul-sesudah" className="text-h3 text-ink">
+        Habis lapor, terus apa?
+      </h2>
+      <ol className="flex flex-col">
+        {urut.map(([j, k], i) => (
+          <li key={j} className="relative flex gap-4 pb-6 last:pb-0">
+            {i < urut.length - 1 && <span aria-hidden className="absolute top-8 bottom-0 left-[13.5px] w-px bg-line-strong" />}
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-raised text-label-s text-ink">{i + 1}</span>
+            <span className="flex flex-col gap-0.5 pt-0.5">
+              <span className="text-label-m text-ink">{j}</span>
+              <span className="text-body-s text-ink-2">{k}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }
 
@@ -120,14 +153,14 @@ export function DetailLacak({ kode }: { kode: string }) {
           <Ikon nama="arrow-left" ukuran={16} />
           Kode lain
         </Link>
-        <h1 className="tabular-nums text-[34px] leading-none font-medium tracking-[0.03em] text-ink md:text-[46px]">{kode}</h1>
+        <h1 className="tabular-nums text-[34px] leading-none font-semibold tracking-[0.02em] text-ink md:text-[46px]">{kode}</h1>
       </div>
 
       {q.memuat && <Memuat />}
-      {q.galat && <KotakGalat galat={q.galat} ulangi={q.galat.status === 404 ? undefined : q.ulangi} />}
+      {q.galat && <KotakGalat galat={q.galat.status === 404 ? "Kodenya tidak ketemu. Coba cek lagi, mungkin ada huruf yang salah ketik." : q.galat} ulangi={q.galat.status === 404 ? undefined : q.ulangi} />}
 
       {r && (
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-12">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-12">
           <div className="flex flex-col gap-8">
             <section aria-label="Status" className="kotak flex flex-col gap-6 rounded-sm p-6">
               <div className="flex flex-wrap items-center gap-3">
@@ -137,25 +170,24 @@ export function DetailLacak({ kode }: { kode: string }) {
               <AlurKasus status={r.status} />
               {r.status === "terpantau" && (
                 <p className="text-body-s text-ink-2">
-                  Laporan tercatat. Bila ada ≥ 2 laporan dari perangkat berbeda dalam radius 250 m, statusnya naik jadi Sinyal Anomali dan masuk antrean
-                  dinas.
+                  Laporanmu sudah tercatat. Kalau ada orang lain yang melapor di sekitar sini (250 m), kasusnya didahulukan.
                 </p>
               )}
               {r.status === "verifikasi_dinas" && (
-                <p className="text-body-s text-ink-2">Dinas sedang memverifikasi. Batas waktunya {SLA_HARI_KERJA} hari kerja sejak diambil.</p>
+                <p className="text-body-s text-ink-2">Dinas sedang memeriksa. Batasnya {SLA_HARI_KERJA} hari kerja sejak diambil.</p>
               )}
             </section>
 
             <section aria-labelledby="judul-riwayat" className="flex flex-col gap-4">
               <div className="flex items-baseline justify-between">
                 <h2 id="judul-riwayat" className="text-h3 text-ink">
-                  Riwayat
+                  Perjalanan laporanmu
                 </h2>
                 <Link href="/integritas" className="text-label-s text-accent-ink hover:underline">
-                  Cek integritas log
+                  Catatannya asli?
                 </Link>
               </div>
-              {r.riwayat.length ? <RiwayatStatus entri={r.riwayat} /> : <p className="text-body-s text-ink-2">Belum ada riwayat.</p>}
+              {r.riwayat.length ? <RiwayatStatus entri={r.riwayat} /> : <p className="text-body-s text-ink-2">Belum ada kabar baru.</p>}
             </section>
           </div>
 
@@ -169,17 +201,17 @@ export function DetailLacak({ kode }: { kode: string }) {
               <dd className="text-ink">{jenis}</dd>
               <dt className="text-ink-3">Dikirim</dt>
               <dd className="text-ink">{waktu(r.created_at)}</dd>
-              <dt className="text-ink-3">Titik</dt>
-              <dd className="tabular-nums text-data-s text-ink">{koordinat(r.titik)}</dd>
+              <dt className="text-ink-3">Lokasi</dt>
+              <dd className="tabular-nums text-ink">{koordinat(r.titik)}</dd>
               {r.deskripsi_menunggu && (
                 <>
-                  <dt className="text-ink-3">Keterangan</dt>
-                  <dd className="text-ink-3">Belum ditampilkan, menunggu diperiksa.</dd>
+                  <dt className="text-ink-3">Cerita</dt>
+                  <dd className="text-ink-3">Belum tampil, masih diperiksa.</dd>
                 </>
               )}
               {r.deskripsi && (
                 <>
-                  <dt className="text-ink-3">Keterangan</dt>
+                  <dt className="text-ink-3">Cerita</dt>
                   <dd className="text-ink-2">{r.deskripsi}</dd>
                 </>
               )}
@@ -188,10 +220,10 @@ export function DetailLacak({ kode }: { kode: string }) {
             <div className="flex flex-wrap gap-2">
               <Link
                 href={r.project_id ? `/peta?proyek=${r.project_id.replace(/^proyek-/, "")}` : `/peta?titik=${r.titik[0]},${r.titik[1]}`}
-                className="inline-flex h-10 items-center gap-2 rounded-sm border border-line-strong px-4 text-label-m text-ink hover:border-ink-3"
+                className="inline-flex h-10 items-center gap-2 kaca rounded-full px-4 text-label-m text-ink transition-[filter] hover:brightness-125"
               >
                 <Ikon nama="map-pin" ukuran={16} />
-                {r.project_id ? "Lihat proyek terkait" : "Lihat di peta"}
+                {r.project_id ? "Lihat bangunannya di peta" : "Lihat di peta"}
               </Link>
             </div>
             {r.project_id && <KasusTerkait id={r.project_id} />}
@@ -211,7 +243,7 @@ function KasusTerkait({ id }: { id: string }) {
     <section aria-labelledby="judul-kasus-terkait" className="kotak flex flex-col gap-4 rounded-sm p-5">
       <div className="flex flex-col gap-2">
         <h2 id="judul-kasus-terkait" className="text-label-m text-ink">
-          Kasus proyek terkait
+          Laporanmu masuk ke kasus ini
         </h2>
         <p className="text-body-s text-ink-2">{d.nama_fiktif}</p>
         <div className="flex flex-wrap items-center gap-2">
@@ -220,9 +252,9 @@ function KasusTerkait({ id }: { id: string }) {
         </div>
       </div>
       <div className="flex flex-col gap-2.5">
-        <p className="text-label-s text-ink-3">Hak jawab</p>
+        <p className="text-label-s text-ink-3">Jawaban</p>
         {d.hak_jawab.length === 0 ? (
-          <p className="text-body-s text-ink-2">Belum ada hak jawab dari Dinas, Pengembang, atau pemilik rumah.</p>
+          <p className="text-body-s text-ink-2">Belum ada jawaban dari dinas, pengembang, atau pemiliknya.</p>
         ) : (
           <ul className="flex flex-col gap-2.5">
             {d.hak_jawab.map((h) => (
@@ -230,7 +262,7 @@ function KasusTerkait({ id }: { id: string }) {
                 <p className="flex flex-wrap items-center justify-between gap-2 text-label-s text-ink-3">
                   <span className="text-label-m text-ink">{NAMA_DOKUMEN[h.jenis_dokumen] ?? h.jenis_dokumen}</span>
                   <span>
-                    {LABEL_PERAN_HAK_JAWAB[h.peran]} · {tanggal(h.created_at)}
+                    {LABEL_PERAN_HAK_JAWAB[h.peran]}, {tanggal(h.created_at)}
                   </span>
                 </p>
                 <p className="text-body-s text-ink-2">{h.ringkasan}</p>

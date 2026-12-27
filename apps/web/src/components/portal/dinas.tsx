@@ -2,7 +2,6 @@
 
 import { SLA_HARI_KERJA } from "@indramaju/engine";
 import {
-  LABEL_STATUS_KASUS,
   type Project,
   type Report,
   type StatusKasus,
@@ -11,6 +10,7 @@ import {
 } from "@indramaju/engine/types";
 import Link from "next/link";
 import { useId, useState } from "react";
+import { NAMA_KASUS } from "@/lib/bahasa";
 import { koordinat, waktu } from "@/lib/format";
 import { GalatApi, kirim, type Permintaan, usePermintaan } from "@/lib/klien";
 import { cn } from "@/lib/utils";
@@ -53,7 +53,7 @@ export function PortalDinas() {
     <div className="flex flex-col gap-14">
       <Ringkasan laporan={laporan.data} />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start">
         <AntreanLaporan permintaan={laporan} pilih={pilih} onPilih={setPilih} />
         <div className="lg:sticky lg:top-32">
           {terpilih ? (
@@ -63,8 +63,8 @@ export function PortalDinas() {
               <span className="flex size-12 items-center justify-center rounded-sm bg-[color-mix(in_oklab,var(--color-text-primary)_7%,transparent)] text-ink-2">
                 <Ikon nama="file-alert" ukuran={22} />
               </span>
-              <p className="text-label-m text-ink">Pilih laporan dari antrean</p>
-              <p className="max-w-[320px] text-body-s text-ink-3">Detail, foto bukti, dan tombol keputusan muncul di sini.</p>
+              <p className="text-label-m text-ink">Pilih satu laporan</p>
+              <p className="max-w-[320px] text-body-s text-ink-3">Isinya, fotonya, dan tombol keputusannya muncul di sini.</p>
             </div>
           )}
         </div>
@@ -80,20 +80,17 @@ export function PortalDinas() {
 
 function Ringkasan({ laporan }: { laporan: LaporanDinas[] | undefined }) {
   const angka = [
-    { nilai: laporan?.filter((r) => AWAL.includes(r.status)).length, label: "laporan belum diambil", ikon: "file-alert" as const },
-    { nilai: laporan?.filter((r) => r.status === "verifikasi_dinas").length, label: `dalam verifikasi (SLA ${SLA_HARI_KERJA} hari kerja)`, ikon: "clock" as const },
-    { nilai: laporan?.filter(fotoMenunggu).length, label: "foto menunggu diperiksa", ikon: "camera" as const },
+    { nilai: laporan?.filter((r) => AWAL.includes(r.status)).length, label: "belum diambil" },
+    { nilai: laporan?.filter((r) => r.status === "verifikasi_dinas").length, label: "sedang diperiksa" },
+    { nilai: laporan?.filter(fotoMenunggu).length, label: "foto perlu dicek" },
   ];
   return (
-    <ul className="grid gap-3 sm:grid-cols-3">
+    <ul className="grid grid-cols-3 divide-x divide-line">
       {angka.map((a) => (
-        <li key={a.label} className="kotak flex items-center gap-4 rounded-sm p-5">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-sm bg-[color-mix(in_oklab,var(--color-text-primary)_7%,transparent)] text-ink-2">
-            <Ikon nama={a.ikon} ukuran={20} />
-          </span>
+        <li key={a.label} className="px-4 first:pl-0 sm:px-8">
           <span className="flex flex-col">
             <span className="tabular-nums text-data-xl leading-none text-ink">{a.nilai === undefined ? "–" : <AngkaNaik nilai={a.nilai} />}</span>
-            <span className="mt-1.5 text-label-s text-ink-3">{a.label}</span>
+            <span className="mt-2 text-label-s text-ink-2">{a.label}</span>
           </span>
         </li>
       ))}
@@ -126,13 +123,13 @@ function AntreanLaporan({
     <section aria-labelledby="judul-antrean" className={kotak}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="judul-antrean" className="text-h3 text-ink">
-          Antrean laporan
+          Laporan
         </h2>
         <div role="tablist" aria-label="Saring antrean" className="flex rounded-sm border border-line-strong p-0.5 text-label-s">
           {(
             [
-              ["buka", "Perlu tindakan"],
-              ["tutup", "Sudah ditutup"],
+              ["buka", "Perlu dikerjakan"],
+              ["tutup", "Sudah selesai"],
             ] as const
           ).map(([k, l]) => (
             <button
@@ -150,7 +147,7 @@ function AntreanLaporan({
       </div>
 
       <label htmlFor={idCari} className="sr-only">
-        Cari kode lacak atau jenis
+        Cari kode atau jenis
       </label>
       <div className="flex h-11 items-center gap-2.5 rounded-sm border border-line-strong px-4 focus-within:border-focus">
         <Ikon nama="search" ukuran={16} className="text-ink-3" />
@@ -158,7 +155,7 @@ function AntreanLaporan({
           id={idCari}
           value={cari}
           onChange={(e) => setCari(e.target.value)}
-          placeholder="Cari kode lacak atau jenis"
+          placeholder="Cari kode atau jenis"
           spellCheck={false}
           className="min-w-0 flex-1 bg-transparent text-body-s text-ink outline-none placeholder:text-ink-3"
         />
@@ -167,7 +164,7 @@ function AntreanLaporan({
       {permintaan.memuat && <Kerangka baris={4} />}
       {permintaan.galat && <KotakGalat galat={permintaan.galat} ulangi={permintaan.ulangi} />}
       {permintaan.data && daftar.length === 0 && (
-        <Kosong judul={q ? "Tidak ada laporan yang cocok." : tab === "buka" ? "Antrean kosong. Semua laporan sudah ditangani." : "Belum ada laporan yang ditutup."} />
+        <Kosong judul={q ? "Tidak ada laporan yang cocok." : tab === "buka" ? "Beres semua. Tidak ada laporan yang menunggu." : "Belum ada yang selesai."} />
       )}
 
       <ul className="-mx-2 flex max-h-[560px] flex-col overflow-y-auto overscroll-contain">
@@ -211,8 +208,8 @@ function AntreanLaporan({
 /* ------------------------------------------------------------------ */
 
 const KEPUTUSAN_LAPORAN: { nilai: VerifyReportRequest["keputusan"]; label: string; ket: string }[] = [
-  { nilai: "klarifikasi", label: "Minta klarifikasi", ket: "pemilik diberi hak jawab" },
-  { nilai: "ditindaklanjuti", label: "Tindak lanjuti", ket: "indikasi terverifikasi" },
+  { nilai: "klarifikasi", label: "Minta penjelasan", ket: "pemilik boleh menjawab" },
+  { nilai: "ditindaklanjuti", label: "Tindak lanjuti", ket: "dugaannya terbukti" },
   { nilai: "selesai", label: "Selesai", ket: "tidak ada pelanggaran" },
 ];
 
@@ -256,11 +253,11 @@ function DetailLaporan({ laporan, onBerubah }: { laporan: LaporanDinas; onBeruba
         <dd className="text-ink">{labelJenis(laporan.jenis)}</dd>
         <dt className="text-ink-3">Masuk</dt>
         <dd className="text-ink">{waktu(laporan.created_at)}</dd>
-        <dt className="text-ink-3">Titik</dt>
-        <dd className="tabular-nums text-data-s text-ink">{koordinat(laporan.titik)}</dd>
+        <dt className="text-ink-3">Lokasi</dt>
+        <dd className="tabular-nums text-ink">{koordinat(laporan.titik)}</dd>
         {laporan.project_id && (
           <>
-            <dt className="text-ink-3">Proyek</dt>
+            <dt className="text-ink-3">Bangunan</dt>
             <dd>
               <Link href={`/peta?proyek=${laporan.project_id.replace(/^proyek-/, "")}`} className="text-ink underline underline-offset-2 hover:text-accent-ink">
                 Proyek {laporan.project_id.replace(/^proyek-/, "").toUpperCase()}
@@ -270,7 +267,7 @@ function DetailLaporan({ laporan, onBerubah }: { laporan: LaporanDinas; onBeruba
         )}
         {laporan.deskripsi && (
           <>
-            <dt className="text-ink-3">Keterangan</dt>
+            <dt className="text-ink-3">Cerita</dt>
             <dd className="text-ink-2">{laporan.deskripsi}</dd>
           </>
         )}
@@ -284,8 +281,7 @@ function DetailLaporan({ laporan, onBerubah }: { laporan: LaporanDinas; onBeruba
       {laporan.foto_terkunci && (
         <p className="flex items-start gap-2 border-t border-line pt-5 text-body-s text-ink-2">
           <Ikon nama="camera" ukuran={16} className="mt-0.5 shrink-0 text-ink-3" />
-          Ada foto yang menunggu diperiksa. Karena peran Dinas di demo terbuka untuk siapa saja, foto hanya bisa dibuka dari perangkat yang mengirimnya;
-          foto lain diperiksa tim.
+          Ada foto yang belum diperiksa. Karena siapa saja boleh mencoba demo ini, fotonya hanya bisa dibuka dari perangkat pengirimnya.
         </p>
       )}
 
@@ -295,13 +291,13 @@ function DetailLaporan({ laporan, onBerubah }: { laporan: LaporanDinas; onBeruba
             type="button"
             disabled={aksi.proses}
             onClick={() =>
-              aksi.jalankan(() => kirim<Report>(`/api/reports/${laporan.id}/claim`, {}, "dinas"), `Verifikasi dimulai. SLA ${SLA_HARI_KERJA} hari kerja berjalan.`)
+              aksi.jalankan(() => kirim<Report>(`/api/reports/${laporan.id}/claim`, {}, "dinas"), `Pemeriksaan dimulai. Batasnya ${SLA_HARI_KERJA} hari kerja.`)
             }
             className="h-11 w-fit px-5"
           >
-            Mulai verifikasi
+            Mulai periksa
           </Tombol>
-          <p className="text-label-s text-ink-3">Kasus proyek yang tertaut ikut masuk Verifikasi Dinas dengan tenggat yang sama.</p>
+          <p className="text-label-s text-ink-3">Waktunya mulai dihitung: {SLA_HARI_KERJA} hari kerja.</p>
         </div>
       )}
 
@@ -310,7 +306,7 @@ function DetailLaporan({ laporan, onBerubah }: { laporan: LaporanDinas; onBeruba
           pilihan={KEPUTUSAN_LAPORAN}
           proses={aksi.proses}
           onKirim={(keputusan, catatan) =>
-            aksi.jalankan(() => kirim<Report>(`/api/reports/${laporan.id}/verify`, { keputusan, catatan } satisfies VerifyReportRequest, "dinas"), "Keputusan tercatat di log audit.")
+            aksi.jalankan(() => kirim<Report>(`/api/reports/${laporan.id}/verify`, { keputusan, catatan } satisfies VerifyReportRequest, "dinas"), "Keputusanmu sudah dicatat.")
           }
         />
       )}
@@ -327,20 +323,20 @@ function ModerasiDeskripsi({ laporan, aksi }: { laporan: LaporanDinas; aksi: Ret
   const moderasi = (setujui: boolean) =>
     aksi.jalankan(
       () => kirim<Report>(`/api/reports/${laporan.id}/deskripsi`, { setujui }, "dinas"),
-      setujui ? "Keterangan disetujui dan sekarang tampil publik." : "Keterangan ditolak dan dihapus.",
+      setujui ? "Ceritanya sekarang tampil untuk umum." : "Ceritanya dihapus.",
     );
   if (!laporan.deskripsi)
     return (
       <p className="border-t border-line pt-5 text-body-s text-ink-2">
-        Ada keterangan yang menunggu diperiksa. Di demo, isinya hanya bisa dibuka dari perangkat yang mengirimnya; yang lain diperiksa tim.
+        Ada cerita yang belum diperiksa. Di demo ini, isinya hanya bisa dibuka dari perangkat pengirimnya.
       </p>
     );
   return (
     <div className="flex flex-col gap-3 border-t border-line pt-5">
-      <p className="text-body-s text-ink-2">Keterangan belum tampil publik. Pastikan tidak memuat nama orang atau data pribadi.</p>
+      <p className="text-body-s text-ink-2">Cerita ini belum tampil untuk umum. Pastikan tidak ada nama orang atau data pribadi.</p>
       <div className="flex flex-wrap gap-2">
         <Tombol ikon={null} type="button" disabled={aksi.proses} onClick={() => moderasi(true)} className="h-10 px-4">
-          Setujui keterangan
+          Tampilkan
         </Tombol>
         <button type="button" disabled={aksi.proses} onClick={() => moderasi(false)} className={kelasSekunder}>
           Tolak dan hapus
@@ -355,25 +351,25 @@ function ModerasiFoto({ laporan, aksi }: { laporan: LaporanDinas; aksi: ReturnTy
   const moderasi = (setujui: boolean) =>
     aksi.jalankan(
       () => kirim<Report>(`/api/reports/${laporan.id}/foto`, { setujui }, "dinas"),
-      setujui ? "Foto disetujui dan sekarang tampil publik." : "Foto ditolak dan dihapus dari penyimpanan.",
+      setujui ? "Fotonya sekarang tampil untuk umum." : "Fotonya dihapus.",
     );
   return (
     <figure className="flex flex-col gap-3 border-t border-line pt-5">
       <figcaption className="flex items-center justify-between gap-3 text-label-s">
         <span className="text-ink-2">Foto bukti</span>
         <span className={menunggu ? "text-[var(--color-status-verifikasi-fg)]" : "text-[var(--color-status-patuh-fg)]"}>
-          {menunggu ? "Belum tampil publik" : "Tampil publik"}
+          {menunggu ? "Belum tampil untuk umum" : "Sudah tampil"}
         </span>
       </figcaption>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={laporan.foto_url!} alt={`Foto bukti laporan ${laporan.kode_lacak}`} className="max-h-[320px] w-full rounded-sm border border-line bg-inset object-contain" />
       {menunggu && (
         <>
-          <p className="text-body-s text-ink-2">Pastikan wajah, pelat nomor, dan data pribadi sudah buram sebelum disetujui.</p>
+          <p className="text-body-s text-ink-2">Pastikan wajah dan pelat nomor sudah buram.</p>
           <div className="flex flex-wrap gap-2">
             <Tombol ikon={null} type="button" disabled={aksi.proses} onClick={() => moderasi(true)} className="h-10 px-4">
               <Ikon nama="check" ukuran={16} />
-              Setujui foto
+              Tampilkan foto
             </Tombol>
             <button type="button" disabled={aksi.proses} onClick={() => moderasi(false)} className={kelasSekunder}>
               <Ikon nama="x" ukuran={16} />
@@ -411,7 +407,7 @@ function FormKeputusan<T extends string>({
       {pilihan.length > 1 && <Segmen label="Keputusan" nilai={keputusan} pilihan={pilihan} onGanti={setKeputusan} />}
       <div className="flex flex-col gap-1.5">
         <label htmlFor={id} className="text-label-s text-ink-2">
-          Catatan (wajib, tampil publik di log)
+          Alasannya (wajib diisi, dibaca umum)
         </label>
         <textarea
           id={id}
@@ -420,7 +416,7 @@ function FormKeputusan<T extends string>({
           required
           value={catatan}
           onChange={(e) => setCatatan(e.target.value)}
-          placeholder="mis. Sudah dicek lapangan 12 Des; pemilik diminta menunjukkan PBG."
+          placeholder="Contoh: sudah dicek ke lapangan 12 Des. Pemilik diminta menunjukkan izinnya."
           className="resize-none rounded-md border border-line-strong bg-surface px-3.5 py-3 text-body-m text-ink outline-none placeholder:text-ink-3 focus:border-focus"
         />
       </div>
@@ -445,13 +441,13 @@ function HasilAksi({ pesan, galat, kode }: { pesan: string | null; galat: GalatA
             {kode && (
               <Link href={`/lacak/${kode}`} className={tautanLanjut}>
                 <Ikon nama="hash" ukuran={14} />
-                Lihat seperti yang dilihat warga
+                Lihat seperti warga
                 <Ikon nama="arrow-right" ukuran={14} className="transition-transform duration-fast group-hover:translate-x-0.5" />
               </Link>
             )}
             <Link href="/integritas" className={tautanLanjut}>
               <Ikon nama="shield-check" ukuran={14} />
-              Cek entrinya di log integritas
+              Lihat di catatan keputusan
               <Ikon nama="arrow-right" ukuran={14} className="transition-transform duration-fast group-hover:translate-x-0.5" />
             </Link>
           </div>
@@ -465,11 +461,11 @@ function HasilAksi({ pesan, galat, kode }: { pesan: string | null; galat: GalatA
 /* ------------------------------------------------------------------ */
 
 const TUTUP_KASUS: { nilai: VerifyProjectRequest["keputusan"]; label: string; ket: string }[] = [
-  { nilai: "ditindaklanjuti", label: "Tindak lanjuti", ket: "indikasi terverifikasi" },
+  { nilai: "ditindaklanjuti", label: "Tindak lanjuti", ket: "dugaannya terbukti" },
   { nilai: "selesai", label: "Selesai", ket: "tidak ada pelanggaran" },
 ];
 const MULAI_KASUS: { nilai: VerifyProjectRequest["keputusan"]; label: string; ket: string }[] = [
-  { nilai: "verifikasi_dinas", label: "Mulai verifikasi", ket: `SLA ${SLA_HARI_KERJA} hari kerja` },
+  { nilai: "verifikasi_dinas", label: "Mulai periksa", ket: `batasnya ${SLA_HARI_KERJA} hari kerja` },
 ];
 
 function KasusProyek({ permintaan, onBerubah }: { permintaan: Permintaan<Project[]>; onBerubah: () => void }) {
@@ -483,25 +479,25 @@ function KasusProyek({ permintaan, onBerubah }: { permintaan: Permintaan<Project
     <section aria-labelledby="judul-kasus" className="flex flex-col gap-5">
       <div className="flex flex-col gap-1.5">
         <h2 id="judul-kasus" className="text-h3 text-ink">
-          Kasus proyek
+          Bangunan yang belum diputuskan
         </h2>
         <p className="max-w-[640px] text-body-s text-ink-3">
-          Putuskan kasus setelah memeriksa laporan dan hak jawab. Kasus harus diverifikasi dulu sebelum bisa ditutup.
+          Baca laporan dan jawabannya dulu, baru putuskan.
         </p>
       </div>
       <HasilAksi pesan={pesan} galat={null} />
       {permintaan.memuat && <Kerangka baris={3} />}
       {permintaan.galat && <KotakGalat galat={permintaan.galat} ulangi={permintaan.ulangi} />}
-      {permintaan.data && daftar.length === 0 && <Kosong judul="Semua kasus proyek sudah ditutup." />}
+      {permintaan.data && daftar.length === 0 && <Kosong judul="Semua sudah diputuskan." />}
       <ul className="grid gap-3 md:grid-cols-2">
         {daftar.map((p) => (
-          <li key={p.id} className="kotak flex flex-col gap-4 rounded-sm p-5">
+          <li key={p.id} className="kotak flex flex-col gap-4 rounded-md p-5">
             <div className="flex items-start gap-3">
               <StatusPin status={p.status_kepatuhan} className="mt-0.5 shrink-0 scale-90" />
               <span className="flex min-w-0 flex-1 flex-col gap-1">
                 <span className="text-label-m text-ink">{p.nama_fiktif}</span>
                 <span className="text-label-s text-ink-3">
-                  Kec. {p.kecamatan}, {LABEL_STATUS_KASUS[p.status_kasus]}
+                  Kec. {p.kecamatan}, {NAMA_KASUS[p.status_kasus]}
                 </span>
                 {p.status_kasus === "verifikasi_dinas" && p.sla_deadline && <HitungMundurSLA tenggat={p.sla_deadline} className="mt-1" />}
               </span>
@@ -513,7 +509,7 @@ function KasusProyek({ permintaan, onBerubah }: { permintaan: Permintaan<Project
                 aria-expanded={buka === p.id}
                 className={kelasSekunder}
               >
-                {buka === p.id ? "Batal" : AWAL.includes(p.status_kasus) ? "Mulai verifikasi" : "Putuskan kasus"}
+                {buka === p.id ? "Batal" : AWAL.includes(p.status_kasus) ? "Mulai periksa" : "Putuskan"}
               </button>
               <Link href={`/peta?proyek=${p.id.replace(/^proyek-/, "")}`} className={kelasSekunder}>
                 <Ikon nama="map-pin" ukuran={16} />
@@ -545,11 +541,11 @@ function PutuskanProyek({ proyek, onBerubah }: { proyek: Project; onBerubah: (pe
       <FormKeputusan
         pilihan={awal ? MULAI_KASUS : TUTUP_KASUS}
         proses={aksi.proses}
-        tombol={awal ? "Mulai verifikasi" : "Simpan keputusan"}
+        tombol={awal ? "Mulai periksa" : "Simpan keputusan"}
         onKirim={(keputusan, catatan) =>
           aksi.jalankan(
             () => kirim<Project>(`/api/projects/${proyek.id}/verify`, { keputusan, catatan } satisfies VerifyProjectRequest, "dinas"),
-            awal ? `Verifikasi dimulai. SLA ${SLA_HARI_KERJA} hari kerja berjalan.` : "Kasus ditutup dan tercatat di log audit.",
+            awal ? `Pemeriksaan dimulai. Batasnya ${SLA_HARI_KERJA} hari kerja.` : "Kasusnya ditutup dan sudah dicatat.",
           )
         }
       />

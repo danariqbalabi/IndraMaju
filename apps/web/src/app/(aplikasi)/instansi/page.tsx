@@ -4,17 +4,17 @@ import { Halaman, KepalaHalaman } from "@/components/app/halaman";
 import { DasborInstansi } from "@/components/instansi/dasbor";
 import { LangkahBerikut } from "@/components/app/langkah-berikut";
 
-export const metadata: Metadata = { title: "Kinerja instansi · IndraMaju" };
+export const metadata: Metadata = { title: "Rapor dinas | IndraMaju" };
 
 export default function Instansi() {
   return (
     <Halaman>
-      <KepalaHalaman judul="Kinerja instansi" deskripsi={`Seberapa cepat instansi menanggapi laporan warga, diukur dari tenggat ${SLA_HARI_KERJA} hari kerja.`} />
+      <KepalaHalaman judul="Rapor dinas" deskripsi={`Lihat seberapa cepat tiap dinas menanggapi laporan. Batasnya ${SLA_HARI_KERJA} hari kerja.`} />
       <DasborInstansi />
       <LangkahBerikut
         tujuan={[
-          { href: "/lacak", ket: "Cek status satu laporan dengan kode lacaknya." },
-          { href: "/integritas", ket: "Pastikan angka ini dihitung dari log yang tidak diubah diam-diam." },
+          "/lacak",
+          "/integritas",
         ]}
       />
     </Halaman>

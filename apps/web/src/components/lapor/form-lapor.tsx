@@ -11,25 +11,25 @@ import { idPerangkat, simpanKode } from "@/lib/perangkat";
 import { cn } from "@/lib/utils";
 import { ChipKasus } from "../app/kasus";
 import { KotakGalat } from "../app/keadaan";
-import { kelasSekunder, LangkahWizard } from "../app/kontrol";
+import { BilahAksi, kelasSekunder, LangkahWizard } from "../app/kontrol";
 import { Ikon } from "../ikon";
 import { usePeran } from "../peran";
 import { PetaPilih } from "../peta/peta-pilih";
 import { EditorBuram } from "./editor-buram";
-import { KotakGambar } from "../sketsa/kotak-gambar";
-import { Lembar } from "../sketsa/lembar";
+import { Lembar } from "../ui/lembar";
 import { TautanTombol, Tombol } from "../tombol";
+import { JALUR_DAUN, JALUR_MANGGA } from "../ui/mangga";
 
 // Lapor 3 langkah tanpa login (M5): titik → foto + jenis → kode lacak.
 
-const LANGKAH = ["Titik", "Bukti", "Kode lacak"];
+const LANGKAH = ["Lokasi", "Yang kamu lihat", "Selesai"];
 
 export const JENIS: { nilai: JenisDugaan; label: string }[] = [
   { nilai: "bangunan_dekat_sungai", label: "Bangunan dekat sungai" },
   { nilai: "tanpa_izin", label: "Bangunan tanpa izin" },
-  { nilai: "alih_fungsi_sawah", label: "Alih fungsi sawah" },
-  { nilai: "relokasi_belum_jelas", label: "Relokasi atau kompensasi belum jelas" },
-  { nilai: "pungutan_tidak_resmi", label: "Pungutan tidak resmi" },
+  { nilai: "alih_fungsi_sawah", label: "Sawah jadi bangunan" },
+  { nilai: "relokasi_belum_jelas", label: "Relokasi atau ganti rugi tidak jelas" },
+  { nilai: "pungutan_tidak_resmi", label: "Pungutan liar" },
   { nilai: "lainnya", label: "Lainnya" },
 ];
 
@@ -61,7 +61,6 @@ export function FormLapor() {
   const [konfirmasi, setKonfirmasi] = useState(false);
   const [galat, setGalat] = useState<GalatApi | null>(null);
   const [hasil, setHasil] = useState<CreateReportResponse | null>(null);
-  const [gps, setGps] = useState<"diam" | "mencari" | "gagal">("diam");
   const inputFoto = useRef<HTMLInputElement>(null);
 
   async function pilihFoto(f: File | undefined) {
@@ -79,19 +78,6 @@ export function FormLapor() {
     } finally {
       setMemprosesFoto(false);
     }
-  }
-
-  function lokasiSaya() {
-    if (!navigator.geolocation) return setGps("gagal");
-    setGps("mencari");
-    navigator.geolocation.getCurrentPosition(
-      (p) => {
-        setTitik([p.coords.longitude, p.coords.latitude]);
-        setGps("diam");
-      },
-      () => setGps("gagal"),
-      { enableHighAccuracy: true, timeout: 10000 },
-    );
   }
 
   async function kirimLaporan() {
@@ -121,48 +107,45 @@ export function FormLapor() {
       <LangkahWizard langkah={LANGKAH} aktif={langkah} onPilih={hasil ? undefined : setLangkah} />
 
       {langkah === 0 && (
-        <section aria-labelledby="judul-titik" className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-          <div className="flex flex-col gap-3">
-            <h2 id="judul-titik" className="text-h3 text-ink">
-              Di mana lokasinya?
-            </h2>
-            <PetaPilih titik={titik} onPilih={setTitik} />
-          </div>
-          <div className="flex flex-col gap-4 lg:pt-[52px]">
-            <button type="button" onClick={lokasiSaya} disabled={gps === "mencari"} className={cn(kelasSekunder, "w-fit")}>
-              <Ikon nama="map-pin" ukuran={16} />
-              {gps === "mencari" ? "Mencari lokasi…" : "Pakai lokasi saya"}
-            </button>
-            {gps === "gagal" && <p className="text-label-s text-[var(--color-status-verifikasi-fg)]">Lokasi tidak bisa dibaca. Pilih di peta saja.</p>}
-            {titik && (
-              <p className="flex flex-col gap-1 text-body-s text-ink-2">
-                Titik terpilih
-                <span className="tabular-nums text-data-m text-ink">{koordinat(titik)}</span>
-              </p>
-            )}
-            <Tombol ikon={null} type="button" disabled={!titik} onClick={() => setLangkah(1)} className="h-12 w-fit px-6">
+        <section aria-labelledby="judul-titik" className="flex flex-col gap-5">
+          <h2 id="judul-titik" className="text-h3 text-ink">
+            Di mana lokasinya?
+          </h2>
+          <PetaPilih titik={titik} onPilih={setTitik} />
+          <BilahAksi
+            ket={
+              titik ? (
+                <>
+                  Titik terpilih <span className="tabular-nums text-ink">{koordinat(titik)}</span>
+                </>
+              ) : (
+                "Belum ada titik. Ketuk peta, cari alamat, atau pakai lokasimu."
+              )
+            }
+          >
+            <Tombol disabled={!titik} onClick={() => setLangkah(1)} className="h-12 px-7">
               Lanjut
-              <Ikon nama="arrow-right" ukuran={16} />
             </Tombol>
-          </div>
+          </BilahAksi>
         </section>
       )}
 
       {langkah === 1 && (
-        <section aria-labelledby="judul-bukti" className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <section aria-labelledby="judul-bukti" className="flex flex-col gap-8">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-12">
           <div className="flex flex-col gap-7">
             <h2 id="judul-bukti" className="text-h3 text-ink">
               Apa yang kamu lihat?
             </h2>
 
             <fieldset className="flex flex-col gap-2">
-              <legend className="mb-2 text-label-s text-ink-2">Jenis dugaan</legend>
+              <legend className="sr-only">Jenis</legend>
               <div className="flex flex-wrap gap-2">
                 {JENIS.map((j) => (
                   <label
                     key={j.nilai}
                     className={cn(
-                      "cursor-pointer rounded-sm border px-4 py-2 text-label-m transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus",
+                      "flex min-h-11 cursor-pointer items-center rounded-sm border px-4 py-2 text-label-m transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus",
                       jenis === j.nilai ? "border-transparent bg-inverse text-ink-inverse" : "border-line-strong text-ink hover:border-ink-3",
                     )}
                   >
@@ -175,7 +158,7 @@ export function FormLapor() {
 
             <div className="flex flex-col gap-1.5">
               <label htmlFor={idDes} className="text-label-s text-ink-2">
-                Keterangan (opsional)
+                Ceritakan singkat (boleh kosong)
               </label>
               <textarea
                 id={idDes}
@@ -183,19 +166,23 @@ export function FormLapor() {
                 maxLength={BATAS_DESKRIPSI}
                 value={deskripsi}
                 onChange={(e) => setDeskripsi(e.target.value)}
-                placeholder="mis. Pondasi baru dicor tepat di bibir sungai sejak minggu lalu."
+                placeholder="Contoh: pondasi baru dicor persis di pinggir sungai sejak minggu lalu."
                 className="resize-none rounded-md border border-line-strong bg-surface px-3.5 py-3 text-body-m text-ink outline-none placeholder:text-ink-3 focus:border-focus focus:ring-1 focus:ring-focus"
               />
-              <p className="text-right tabular-nums text-data-s text-ink-3">
-                {deskripsi.length}/{BATAS_DESKRIPSI}
+              <p className="flex justify-between gap-4 text-label-s font-normal text-ink-3">
+                <span>Jangan tulis nama orang. Ceritamu baru tampil setelah diperiksa.</span>
+                {deskripsi.length > BATAS_DESKRIPSI * 0.7 && (
+                  <span className="tabular-nums">
+                    {deskripsi.length}/{BATAS_DESKRIPSI}
+                  </span>
+                )}
               </p>
-              <p className="text-label-s text-ink-3">Jangan tulis nama orang atau data pribadi. Keterangan tampil publik setelah diperiksa.</p>
             </div>
           </div>
 
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
-              <p className="text-label-s text-ink-2">Foto (opsional)</p>
+              <p className="text-label-s text-ink-2">Foto (boleh kosong)</p>
               {foto ? (
                 <>
                   <EditorBuram foto={foto} area={area} onUbah={setArea} />
@@ -255,22 +242,21 @@ export function FormLapor() {
               />
               {galatFoto && <p className="text-label-s text-[var(--color-status-pelanggaran-fg)]">{galatFoto}</p>}
               <p className="text-label-s text-ink-3">
-                Metadata lokasi di foto dihapus otomatis. Foto baru tampil publik setelah diperiksa Dinas.
+                Wajah diburamkan otomatis, data lokasi di foto dihapus. Fotonya baru tampil setelah diperiksa dinas.
               </p>
             </div>
 
-            {galat && <KotakGalat galat={galat} />}
-            <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={() => setLangkah(0)} className={kelasSekunder}>
-                <Ikon nama="arrow-left" ukuran={16} />
-                Titik
-              </button>
-              <Tombol ikon={null} type="button" disabled={!jenis || mengirim || memprosesFoto} onClick={() => setKonfirmasi(true)} className="h-11 px-5">
-                {mengirim ? "Mengirim…" : "Kirim laporan"}
-              </Tombol>
-            </div>
-            <p className="text-label-s text-ink-3">Tanpa akun. Batas {BATAS_LAPORAN_HARIAN} laporan per perangkat per hari.</p>
           </div>
+          </div>
+          {galat && <KotakGalat galat={galat} />}
+          <BilahAksi ket={jenis ? `Tanpa akun. Paling banyak ${BATAS_LAPORAN_HARIAN} laporan sehari dari satu perangkat.` : "Pilih dulu apa yang kamu lihat."}>
+            <button type="button" onClick={() => setLangkah(0)} className={cn(kelasSekunder, "h-12")}>
+              Kembali
+            </button>
+            <Tombol ikon={null} disabled={!jenis || mengirim || memprosesFoto} onClick={() => setKonfirmasi(true)} className="h-12 px-7">
+              {mengirim ? "Mengirim…" : "Kirim laporan"}
+            </Tombol>
+          </BilahAksi>
         </section>
       )}
 
@@ -283,9 +269,20 @@ export function FormLapor() {
         lanjut="Kirim laporan"
         onLanjut={kirimLaporan}
       >
-        Foto tidak tampil ke publik sebelum disetujui petugas.
+        Fotomu tidak tampil ke umum sebelum disetujui petugas.
       </Lembar>
     </div>
+  );
+}
+
+/** Mangga matang dari hijau ke kuning: laporan sudah diterima. */
+function ManggaMatang() {
+  return (
+    <svg aria-hidden viewBox="0 0 30 38" width="66" height="84">
+      <path d={JALUR_MANGGA} fill="var(--color-accent-default)" className="mangga-matang" />
+      <path d={JALUR_DAUN} fill="var(--daun)" />
+      <path d="M9.500 22.500l4 4 7-8" fill="none" stroke="var(--color-bg-canvas)" strokeWidth="2.600" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
 
@@ -294,12 +291,12 @@ function KodeLacak({ hasil }: { hasil: CreateReportResponse }) {
   const { setPeran } = usePeran();
   return (
     <section aria-labelledby="judul-kode" className="flex max-w-[640px] flex-col gap-6">
-      <KotakGambar className="w-40">Mangga matang (K8)</KotakGambar>
+      <ManggaMatang />
       <div className="flex flex-col gap-2">
-        <h2 id="judul-kode" className="text-h3 text-ink">
-          Laporan tercatat di log publik.
+        <h2 id="judul-kode" className="judul text-h2 text-ink">
+          Laporanmu sudah masuk.
         </h2>
-        <p className="text-body-m text-ink-2">Simpan kode ini untuk melacak statusnya. Siapa pun yang punya kode bisa melihat status laporan, tanpa identitas pengirimnya.</p>
+        <p className="text-body-m text-ink-2">Simpan kode ini buat mengecek kelanjutannya. Namamu tidak tercatat di mana pun.</p>
       </div>
       <div className="kotak flex flex-wrap items-center justify-between gap-4 rounded-sm px-6 py-5">
           <span className="tabular-nums text-[32px] leading-none font-medium tracking-[0.04em] text-ink sm:text-[40px]">{hasil.kode_lacak}</span>
@@ -318,19 +315,19 @@ function KodeLacak({ hasil }: { hasil: CreateReportResponse }) {
         Status sekarang <ChipKasus status={hasil.status} />
       </div>
       <div className="flex flex-wrap gap-2">
-        <TautanTombol href={`/lacak/${hasil.kode_lacak}`}>Lacak laporan</TautanTombol>
+        <TautanTombol href={`/lacak/${hasil.kode_lacak}`}>Lihat laporanku</TautanTombol>
         <Link href="/peta" className={kelasSekunder}>
           Kembali ke peta
         </Link>
       </div>
       <div className="flex flex-col gap-3 rounded-sm border border-line p-5">
-        <p className="text-label-m text-ink">Coba sisi instansinya (demo)</p>
+        <p className="text-label-m text-ink">Penasaran apa yang dilihat dinas?</p>
         <p className="text-body-s text-ink-2">
-          Masuk sebagai Dinas untuk mengambil laporan ini dari antrean, memeriksa fotonya, dan memutuskan tindak lanjut. Setiap langkah tercatat di log audit.
+          Ini demo, jadi kamu boleh coba jadi petugas: ambil laporan ini, periksa fotonya, lalu putuskan.
         </p>
         <Link href="/portal" onClick={() => setPeran("dinas")} className={cn(kelasSekunder, "w-fit")}>
           <Ikon nama="user" ukuran={16} />
-          Buka portal sebagai Dinas
+          Coba jadi petugas dinas
         </Link>
       </div>
     </section>
