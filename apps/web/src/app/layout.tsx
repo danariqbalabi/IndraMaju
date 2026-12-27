@@ -8,9 +8,12 @@ import "./globals.css";
 const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-poppins", display: "swap" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://indramaju.vercel.app"),
+  openGraph: { siteName: "IndraMaju", locale: "id_ID", type: "website" },
+  twitter: { card: "summary_large_image" },
   title: "IndraMaju: aplikasi cek tanah dan izin bangunan di Indramayu",
   description:
-    "Cari tahu tanah di Indramayu boleh dibangun atau tidak, cek syarat izinnya, dan laporkan bangunan yang mencurigakan. Dataset simulasi; hasilnya dugaan, bukan putusan hukum.",
+    "Cek apakah tanah di Indramayu sawah lindung atau terlalu dekat sungai, lihat syarat izinnya, dan laporkan bangunan yang mencurigakan. Dataset simulasi; hasilnya dugaan, bukan putusan hukum.",
 };
 
 export const viewport: Viewport = {

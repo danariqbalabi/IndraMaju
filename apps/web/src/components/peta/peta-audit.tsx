@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils";
 import { Ikon } from "../ikon";
 import { usePeran } from "../peran";
 import { StatusPin, type NadaStatus } from "../status";
-import { cariPhoton, type HasilTempat } from "./cari-tempat";
+import { CARI_GANGGUAN, cariPhoton, POLA_KODE, POLA_KOORD, TIDAK_KETEMU, type HasilTempat } from "./cari-tempat";
 import { PanelAwal, PanelProyek, PanelTitik, type KeadaanGambar } from "./panel-peta";
 import { GAYA_ZONA, WARNA_LAPORAN, type AksiPeta, type Basemap, type Lapisan } from "./peta-tipe";
 
@@ -91,17 +91,25 @@ export function PetaAudit() {
   // ?cari= dari landing: geocode sekali, ambil hasil pertama
   const cariAwal = sp.get("cari") ?? "";
   const sudahCari = useRef(false);
+  const [pesanCari, setPesanCari] = useState<string | null>(null);
+  const [namaTitik, setNamaTitik] = useState<string | null>(null);
   useEffect(() => {
     if (!cariAwal || sudahCari.current || pilih) return;
     sudahCari.current = true;
-    cariPhoton(cariAwal)
+    if (POLA_KODE.test(cariAwal.trim())) return router.replace(`/lacak/${cariAwal.trim().toUpperCase()}`);
+    const k = POLA_KOORD.exec(cariAwal);
+    const cari = k ? Promise.resolve<HasilTempat[]>([{ nama: "", detail: "", titik: [Number(k[2]), Number(k[1])] }]) : cariPhoton(cariAwal);
+    cari
       .then((h) => {
-        if (!h[0]) return;
+        if (!h[0]) return setPesanCari(TIDAK_KETEMU);
         setPilih({ jenis: "titik", titik: h[0].titik });
+        // OSM belum punya semua nama desa; kalau yang ketemu jalan di sekitarnya, bilang begitu
+        const { nama } = h[0];
+        setNamaTitik(!nama || nama.toLowerCase().includes(cariAwal.trim().toLowerCase()) ? nama || null : `Hasil terdekat untuk “${cariAwal.trim()}”: ${nama}`);
         terbang(h[0].titik, 17);
       })
-      .catch(() => {});
-  }, [cariAwal, pilih, terbang]);
+      .catch(() => setPesanCari(CARI_GANGGUAN));
+  }, [cariAwal, pilih, router, terbang]);
 
   // terbang ke proyek dari URL begitu daftar tersedia (sekali; pola "state dari render sebelumnya")
   const [terbangAwal, setTerbangAwal] = useState(false);
@@ -146,6 +154,7 @@ export function PetaAudit() {
       if (p) setAksi({ ke: p.titik, zoom: 17, id: (aksi?.id ?? 0) + 1 });
     } else if (t && !(titikPilih && samaTitik(t, titikPilih))) {
       setPilih({ jenis: "titik", titik: t });
+      setNamaTitik(null);
       setTapak(null);
       setLuasLahan("");
       setSimpul(null);
@@ -179,8 +188,10 @@ export function PetaAudit() {
   );
 
   const pilihTitik = useCallback(
-    (t: LngLat) => {
+    (t: LngLat, nama: string | null = null) => {
       setPilih({ jenis: "titik", titik: t });
+      setNamaTitik(nama);
+      setPesanCari(null);
       setTapak(null);
       setLuasLahan("");
       setTinggi(1);
@@ -199,7 +210,7 @@ export function PetaAudit() {
 
   const onCari = useCallback(
     (h: HasilTempat) => {
-      pilihTitik(h.titik);
+      pilihTitik(h.titik, h.nama === "Koordinat" ? null : h.nama);
       terbang(h.titik, 17);
     },
     [pilihTitik, terbang],
@@ -209,6 +220,7 @@ export function PetaAudit() {
     setPilih(null);
     setSimpul(null);
     setTapak(null);
+    setPesanCari(null);
     tulisUrl("");
   }, [tulisUrl]);
 
@@ -347,6 +359,10 @@ export function PetaAudit() {
           {pilih?.jenis === "titik" && (
             <PanelTitik
               titik={pilih.titik}
+              nama={namaTitik}
+              pantai={data?.pantai ?? null}
+              contoh={daftar.data ?? []}
+              onContoh={pilihProyek}
               hasil={hasilTitik}
               galatData={galatData}
               tapak={tapak}
@@ -356,7 +372,7 @@ export function PetaAudit() {
               gambar={gambar}
             />
           )}
-          {!pilih && <PanelAwal daftar={daftar} cariAwal={cariAwal} onCari={onCari} onPilihProyek={pilihProyek} />}
+          {!pilih && <PanelAwal daftar={daftar} cariAwal={cariAwal} pesanCari={pesanCari} onCari={onCari} onPilihProyek={pilihProyek} />}
         </div>
       </aside>
     </main>

@@ -226,7 +226,7 @@ export function DetailLacak({ kode }: { kode: string }) {
                 {r.project_id ? "Lihat bangunannya di peta" : "Lihat di peta"}
               </Link>
             </div>
-            {r.project_id && <KasusTerkait id={r.project_id} />}
+            {r.project_id && <KasusTerkait id={r.project_id} laporanSelesai={r.status === "selesai" || r.status === "ditindaklanjuti"} />}
           </aside>
         </div>
       )}
@@ -235,7 +235,7 @@ export function DetailLacak({ kode }: { kode: string }) {
 }
 
 /** Kasus proyek yang tertaut ke laporan: status kasus + hak jawab (alur M5 lengkap) */
-function KasusTerkait({ id }: { id: string }) {
+function KasusTerkait({ id, laporanSelesai }: { id: string; laporanSelesai: boolean }) {
   const q = usePermintaan<ProjectDetail>(`/api/projects/${encodeURIComponent(id)}`);
   const d = q.data;
   if (!d) return null;
@@ -250,6 +250,9 @@ function KasusTerkait({ id }: { id: string }) {
           <ChipKasus status={d.status_kasus} />
           {d.status_kasus === "verifikasi_dinas" && d.sla_deadline && <HitungMundurSLA tenggat={d.sla_deadline} />}
         </div>
+        {laporanSelesai && !["selesai", "ditindaklanjuti"].includes(d.status_kasus) && (
+          <p className="text-body-s text-ink-2">Laporanmu sudah diputuskan. Kasus bangunannya masih berjalan, karena bisa ada laporan lain dan jawaban pemiliknya.</p>
+        )}
       </div>
       <div className="flex flex-col gap-2.5">
         <p className="text-label-s text-ink-3">Jawaban</p>

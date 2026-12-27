@@ -61,6 +61,7 @@ Sebagian berita dibaca lewat ringkasan hasil pencarian: buka ulang tautannya seb
 |---|---|---|
 | Sungai, garis pantai, pusat kecamatan | OpenStreetMap contributors (ODbL), diambil lewat Overpass, disederhanakan | asli, disederhanakan |
 | Jarak garis tengah ke tepi sungai (offset) | median terukur dari poligon permukaan air OpenStreetMap per ruas (`offset_sumber: osm`): Cimanuk 27-40 m, Kali Eretan 16 m. Ruas tanpa poligon air memakai asumsi 2-3 m (`offset_sumber: asumsi`) | terukur sebagian, sisanya **simulasi** |
+| Batas kabupaten | OpenStreetMap contributors (ODbL), disederhanakan `scripts/build-batas.mjs`; hanya untuk menolak titik di luar Indramayu, bukan batas resmi | asli, disederhanakan |
 | Kedalaman dan tanggul sungai | asumsi per jenis alur di `scripts/build-data.mjs` | **simulasi** |
 | Poligon zona dan sawah lindung | digambar tim di `scripts/build-zona.ts` | **simulasi** |
 | Izin, proyek, laporan awal | rekaan tim di `scripts/build-seed.mts` | **simulasi** |

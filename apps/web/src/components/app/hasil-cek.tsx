@@ -103,6 +103,15 @@ function Mangga({ isi, warna }: { isi: number; warna: string }) {
   );
 }
 
+/** Peta jenis lahan baru ada di area contoh. Di luar itu risikonya tidak boleh terbaca "0 = aman". */
+export const zonaDiketahui = (hasil: { pemeriksaan: Pick<CheckItem, "jenis" | "dihitung">[] }) => !!hasil.pemeriksaan.find((p) => p.jenis === "zona")?.dihitung;
+
+/** Tidak ada yang bermasalah; statusnya "perlu dicek" hanya karena di titik ini belum ada izin yang aktif. */
+function tanpaLarangan(hasil: CheckResult) {
+  const zona = kategoriZona(hasil.pemeriksaan.find((p) => p.jenis === "zona")?.nilai ?? null);
+  return hasil.status === "perlu_verifikasi" && hasil.flags.length === 0 && zonaDiketahui(hasil) && hasil.skor.total < AMBANG_SKOR && !ZONA_PERLU_VERIFIKASI.some((z) => z === zona);
+}
+
 /** Hasilnya dalam satu kalimat yang langsung dimengerti. Tetap menyebut keadaan lokasi, bukan menuduh orangnya. */
 export function putusan(hasil: CheckResult): string {
   const keras = (j: JenisPemeriksaan) => hasil.pemeriksaan.find((p) => p.jenis === j && p.aturan_keras);
@@ -115,14 +124,18 @@ export function putusan(hasil: CheckResult): string {
   if (keras("kdb")) return "Bangunannya terlalu besar untuk lahan ini.";
   if (hasil.status === "patuh") return "Tidak ada aturan yang dilanggar di sini.";
   if (hasil.flags.includes("ketidaksesuaian_izin")) return "Bangunannya beda dengan yang tertulis di izin.";
-  if (!hasil.pemeriksaan.find((p) => p.jenis === "zona")?.dihitung) return "Belum bisa dipastikan. Tanya dinas dulu.";
-  // tidak ada yang bermasalah; statusnya "perlu dicek" hanya karena di titik ini belum ada izin yang aktif
-  if (hasil.skor.total < AMBANG_SKOR && !ZONA_PERLU_VERIFIKASI.some((z) => z === kategoriZona(hasil.pemeriksaan.find((p) => p.jenis === "zona")?.nilai ?? null))) return "Tidak ada larangan di sini, tapi izinnya tetap harus diurus.";
+  if (!zonaDiketahui(hasil)) {
+    const waspada = hasil.pemeriksaan.some((p) => (p.jenis === "sempadan" || p.jenis === "pantai") && p.komponen > 0);
+    return waspada ? "Dekat batas aman, dan jenis lahannya belum ada di data kami." : "Aman dari sungai dan pantai, tapi jenis lahannya belum ada di data kami.";
+  }
+  if (tanpaLarangan(hasil)) return "Tidak ada larangan di sini, tapi izinnya tetap harus diurus.";
   return "Perlu dicek dinas dulu sebelum dibangun.";
 }
 
 export function SkorRisiko({ hasil, rencana = false }: { hasil: CheckResult; rencana?: boolean }) {
-  const warna = `var(--color-status-${WARNA_STATUS[hasil.status]}-fg)`;
+  const bersih = tanpaLarangan(hasil);
+  const warna = `var(--color-status-${bersih ? "patuh" : WARNA_STATUS[hasil.status]}-fg)`;
+  const terhitung = zonaDiketahui(hasil) || hasil.skor.total > 0;
   return (
     <div className="flex flex-col gap-4">
       <p className="judul text-[25px] leading-[1.2] tracking-[-0.02em] text-balance" style={{ color: warna }}>
@@ -133,12 +146,19 @@ export function SkorRisiko({ hasil, rencana = false }: { hasil: CheckResult; ren
         <p className="flex flex-col">
           <span className="text-label-s text-ink-3">Tingkat risiko</span>
           <span className="flex items-baseline gap-1.5">
-            <AngkaNaik nilai={hasil.skor.total} desimal={1} className="text-[26px] leading-tight font-semibold tracking-[-0.02em] text-ink" />
-            <span className="text-label-s text-ink-3">dari 100</span>
+            {terhitung ? (
+              <>
+                {!zonaDiketahui(hasil) && <span className="text-label-s text-ink-3">minimal</span>}
+                <AngkaNaik nilai={hasil.skor.total} desimal={1} className="text-[26px] leading-tight font-semibold tracking-[-0.02em] text-ink" />
+                <span className="text-label-s whitespace-nowrap text-ink-3">dari 100</span>
+              </>
+            ) : (
+              <span className="text-label-m text-ink">Belum bisa dihitung</span>
+            )}
           </span>
         </p>
         <div className="ml-auto flex flex-wrap justify-end gap-1.5">
-          {!(rencana && hasil.status === "perlu_verifikasi") && <StatusBadge status={hasil.status} />}
+          {!bersih && !(rencana && hasil.status === "perlu_verifikasi") && <StatusBadge status={hasil.status} />}
           {hasil.flags
             .filter((f) => !(f === "maladministrasi" && hasil.status === "indikasi_maladministrasi"))
             .map((f) => (
@@ -262,7 +282,7 @@ export function RingkasCek({ cek }: { cek: HasilCekLaporan }) {
     <div className="flex flex-col gap-2 border-t border-line pt-5">
       <p className="flex items-baseline justify-between gap-3 text-label-s text-ink-2">
         Hasil cek otomatis di titik ini
-        <span className="shrink-0 tabular-nums text-data-s text-ink">risiko {angka(cek.skor)} dari 100</span>
+        <span className="shrink-0 tabular-nums text-data-s text-ink">{zonaDiketahui(cek) || cek.skor > 0 ? `risiko ${angka(cek.skor)} dari 100` : "risiko belum bisa dihitung"}</span>
       </p>
       {cek.pendampingan && <Pendampingan />}
       {temuan.length > 0 ? (
@@ -297,7 +317,7 @@ export function HasilCek({ hasil, rencana, className }: { hasil: CheckResult; re
         </p>
       )}
       <DaftarPemeriksaan hasil={hasil} />
-      <RumusSkor hasil={hasil} />
+      {(zonaDiketahui(hasil) || hasil.skor.total > 0) && <RumusSkor hasil={hasil} />}
     </div>
   );
 }

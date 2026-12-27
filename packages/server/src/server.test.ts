@@ -46,6 +46,8 @@ describe("validasi laporan (sebelum menyentuh database)", () => {
   it("titik hanya di kotak Kabupaten Indramayu", () => {
     expect(titikValid([108.3229, -6.3265])).toBe(true);
     expect(titikValid([110.44, -7.05])).toBe(false); // di luar kabupaten
+    expect(titikValid([108.45, -6.25])).toBe(false); // laut
+    expect(titikValid([108.5296, -6.7367])).toBe(false); // Cirebon, masih di kotak pencarian
     expect(titikValid([108.3, "x"])).toBe(false);
     expect(titikValid([108.3])).toBe(false);
     expect(titikValid(null)).toBe(false);

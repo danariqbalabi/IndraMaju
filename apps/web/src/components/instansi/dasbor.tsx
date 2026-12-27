@@ -6,6 +6,7 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { AngkaNaik } from "../app/gerak";
 import { angka, tanggal } from "@/lib/format";
 import { usePermintaan } from "@/lib/klien";
+import { Ikon } from "../ikon";
 import { Kosong, KotakGalat, Memuat } from "../app/keadaan";
 
 // Dasbor kinerja instansi (M8, P1). Angka dari /api/stats/agencies; grafik tren mingguan
@@ -17,6 +18,10 @@ export function DasborInstansi() {
   const q = usePermintaan<AgencyStats[]>("/api/stats/agencies");
   return (
     <div className="flex flex-col gap-5">
+      <p role="note" className="flex items-start gap-2.5 text-body-s text-ink-2">
+        <Ikon nama="info" ukuran={16} className="mt-0.5 shrink-0 text-ink-3" />
+        Angkanya dari laporan contoh dan laporan yang dikirim di demo ini. Bukan penilaian atas kerja dinas yang sebenarnya.
+      </p>
       {q.memuat && <Memuat />}
       {q.galat && <KotakGalat galat={q.galat} ulangi={q.ulangi} />}
       {q.data && q.data.length === 0 && <Kosong judul="Belum ada laporan yang ditangani dinas." />}
@@ -26,9 +31,13 @@ export function DasborInstansi() {
 }
 
 /** Nilai rapor dalam kata, supaya angkanya tidak perlu ditafsirkan sendiri */
-function nilai(persen: number | null): { kata: string; token: "patuh" | "verifikasi" | "pelanggaran" | "selesai" } {
+/** Di bawah ini, "sering" terlalu jauh disimpulkan */
+const MIN_LAPORAN = 5;
+
+function nilai(persen: number | null, jumlah: number): { kata: string; token: "patuh" | "verifikasi" | "pelanggaran" | "selesai" } {
   if (persen === null) return { kata: "Belum bisa dinilai", token: "selesai" };
   if (persen >= 80) return { kata: "Tepat waktu", token: "patuh" };
+  if (jumlah < MIN_LAPORAN) return { kata: "Ada yang telat", token: "verifikasi" };
   if (persen >= 50) return { kata: "Kadang telat", token: "verifikasi" };
   return { kata: "Sering telat", token: "pelanggaran" };
 }
@@ -37,7 +46,7 @@ const lamaJam = (jam: number) => (jam < 48 ? `${Math.round(jam)} jam` : `${angka
 
 function KartuInstansi({ s }: { s: AgencyStats }) {
   const data = s.tren_mingguan.map((t) => ({ ...t, label: tanggal(t.minggu).replace(/ \d{4}$/, "") }));
-  const n = nilai(s.persen_tepat_sla);
+  const n = nilai(s.persen_tepat_sla, s.jumlah_laporan);
   const warna = `var(--color-status-${n.token}-fg)`;
   return (
     <section aria-labelledby={`ins-${s.instansi}`} className="kotak grid grid-cols-1 gap-8 rounded-md p-5 sm:p-8 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-14">

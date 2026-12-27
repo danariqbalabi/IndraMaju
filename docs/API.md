@@ -22,12 +22,12 @@ Tanpa akun. Peran demo dikirim lewat header `x-demo-role: warga | dinas | pengem
 
 | Metode dan jalur | Peran | Isi |
 |---|---|---|
-| `POST /api/reports` | siapa pun | multipart: `titik` (`[lng,lat]` di Kabupaten Indramayu), `jenis`, `deskripsi` (maks 1000), `device_id`, `foto?` (JPEG maks 3 MB). Server menghitung dan menyimpan `hasil_cek` di titik itu. Balasan `201 { kode_lacak, status }`. Maks 3 laporan per perangkat dan 30 per jaringan per hari |
+| `POST /api/reports` | siapa pun | multipart: `titik` (`[lng,lat]` di daratan Kabupaten Indramayu; laut dan luar kabupaten ditolak `400`), `jenis`, `deskripsi` (maks 1000), `device_id`, `foto?` (JPEG maks 3 MB). Server menghitung dan menyimpan `hasil_cek` di titik itu. Balasan `201 { kode_lacak, status }`. Maks 3 laporan per perangkat dan 30 per jaringan per hari |
 | `POST /api/reports/{id}/claim` | dinas | mulai verifikasi, SLA 5 hari kerja berjalan |
 | `POST /api/reports/{id}/verify` | dinas | `{ keputusan: klarifikasi \| selesai \| ditindaklanjuti, catatan }`. Laporan harus sudah di tahap verifikasi, selain itu `409` |
 | `POST /api/reports/{id}/foto` | dinas | `{ setujui: boolean }`, dengan `x-device-id` perangkat pengirim (selain itu `403 foto_terkunci`). Foto baru tampil publik setelah disetujui; bila ditolak file dihapus |
 | `POST /api/reports/{id}/deskripsi` | dinas | sama dengan foto, untuk keterangan laporan (selain perangkat pengirim `403 deskripsi_terkunci`); bila ditolak keterangan dikosongkan |
-| `POST /api/projects/{id}/verify` | dinas | `{ keputusan: verifikasi_dinas \| selesai \| ditindaklanjuti, catatan }` |
+| `POST /api/projects/{id}/verify` | dinas | `{ keputusan: verifikasi_dinas \| selesai \| ditindaklanjuti, catatan }`. `catatan` boleh kosong saat mulai memeriksa (`verifikasi_dinas`), wajib saat memutuskan |
 | `POST /api/replies` | dinas, pengembang, warga | hak jawab, multipart: `project_id`, `peran` (`dinas`, `pengembang`, atau `pemilik_rumah` untuk warga), `jenis_dokumen`, `ringkasan`, `dokumen?` (PDF/JPEG/PNG maks 4 MB, di bawah batas body Vercel 4,5 MB). Dokumen tidak dibuka (`dokumen_tertutup`) sampai diperiksa tim; dokumen pemilik rumah tidak pernah dibuka |
 | `POST /api/audit/checkpoint` | cron | `Authorization: Bearer $CRON_SECRET`; menandatangani kepala rantai lalu menerbitkannya ke branch `audit-anchors`. Setiap panggilan juga menerbitkan titik simpan yang dulu gagal |
 

@@ -185,7 +185,8 @@ export function Integritas() {
               <p className="text-body-m text-ink">
                 {namaEntri(dibaca)}: {aslinya && <s className="mr-1.5 text-ink-3">{namaStatus(aslinya.to_status)}</s>}
                 <span className={cn("font-medium", aslinya && "text-[var(--color-status-pelanggaran-fg)]")}>{namaStatus(dibaca.to_status)}</span>
-                {!aslinya && dibaca.from_status && <span className="text-ink-3">, sebelumnya {namaStatus(dibaca.from_status).toLowerCase()}</span>}
+                {!aslinya && dibaca.from_status && dibaca.from_status === dibaca.to_status && <span className="text-ink-3">, foto atau cerita diperiksa</span>}
+                {!aslinya && dibaca.from_status && dibaca.from_status !== dibaca.to_status && <span className="text-ink-3">, sebelumnya {namaStatus(dibaca.from_status).toLowerCase()}</span>}
               </p>
               <p className="tabular-nums text-body-s text-ink-3">{waktu(dibaca.ts)}</p>
             </div>

@@ -1,12 +1,13 @@
 "use client";
 
-import type { EngineData, LngLat } from "@indramaju/engine";
+import { posisiTitik, type EngineData, type LngLat } from "@indramaju/engine";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { muatDataEngine } from "@/lib/data-peta";
 import { cn } from "@/lib/utils";
 import { Ikon } from "../ikon";
 import { CariTempat } from "./cari-tempat";
+import { PESAN_LUAR } from "./di-luar";
 import type { AksiPeta, Basemap } from "./peta-tipe";
 
 // Peta kecil untuk memilih satu titik (pra-cek, lapor). Zona dan koridor sempadan ikut tampil
@@ -33,16 +34,24 @@ export function PetaPilih({
   const [aksi, setAksi] = useState<AksiPeta>(() => (titik ? { ke: titik, zoom: 16, id: 0 } : null));
 
   const [gps, setGps] = useState<"diam" | "mencari" | "gagal">("diam");
+  /** titik terakhir yang ditolak karena di laut atau di luar kabupaten */
+  const [ditolak, setDitolak] = useState<"laut" | "luar" | null>(null);
+
+  function coba(t: LngLat, zoom?: number) {
+    const posisi = data ? posisiTitik(t, data.pantai) : "dalam";
+    setGps("diam");
+    if (posisi !== "dalam") return setDitolak(posisi);
+    setDitolak(null);
+    onPilih(t);
+    if (zoom) setAksi({ ke: t, zoom, id: Date.now() });
+  }
 
   function lokasiSaya() {
     if (!navigator.geolocation) return setGps("gagal");
     setGps("mencari");
     navigator.geolocation.getCurrentPosition(
       (p) => {
-        const t: LngLat = [p.coords.longitude, p.coords.latitude];
-        onPilih(t);
-        setAksi({ ke: t, zoom: 17, id: Date.now() });
-        setGps("diam");
+        coba([p.coords.longitude, p.coords.latitude], 17);
       },
       () => setGps("gagal"),
       { enableHighAccuracy: true, timeout: 10000 },
@@ -58,10 +67,7 @@ export function PetaPilih({
   return (
     <div className={cn("flex flex-col gap-3", className)}>
       <CariTempat
-        onPilih={(h) => {
-          onPilih(h.titik);
-          setAksi({ ke: h.titik, zoom: 17, id: Date.now() });
-        }}
+        onPilih={(h) => coba(h.titik, 17)}
       />
       <div className={cn("relative isolate overflow-hidden rounded-sm border border-line", tinggi)}>
         <PetaLeaflet
@@ -75,7 +81,7 @@ export function PetaPilih({
           tapak={null}
           simpulGambar={null}
           aksi={aksi}
-          onKlik={onPilih}
+          onKlik={coba}
           onPilihProyek={() => {}}
         />
         <div className="kotak melayang absolute top-3 right-3 z-[500] flex rounded-sm p-1 text-label-s">
@@ -95,8 +101,13 @@ export function PetaPilih({
           <Ikon nama="map-pin" ukuran={17} className="text-accent-ink" />
           {gps === "mencari" ? "Mencari…" : "Lokasi saya"}
         </button>
-        {!titik && gps !== "gagal" && (
+        {!titik && !ditolak && gps !== "gagal" && (
           <p className="kotak melayang pointer-events-none absolute top-3 left-3 z-[500] rounded-sm px-3.5 py-2 text-label-s text-ink">Ketuk lokasinya di peta</p>
+        )}
+        {ditolak && (
+          <p role="alert" className="kotak melayang absolute top-3 left-3 z-[500] max-w-[58%] rounded-sm px-3.5 py-2 text-label-s text-ink">
+            {PESAN_LUAR[ditolak].judul} Pilih lokasi lain.
+          </p>
         )}
         {gps === "gagal" && (
           <p role="status" className="kotak melayang absolute top-3 left-3 z-[500] max-w-[58%] rounded-sm px-3.5 py-2 text-label-s text-ink">

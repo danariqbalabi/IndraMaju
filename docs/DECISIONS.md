@@ -24,3 +24,7 @@ Ringkas, dengan alasannya. Perubahan rumus atau angka harus lewat Danar.
 20. **Offset sungai diukur dari poligon air OpenStreetMap** (median per ruas), bukan satu angka untuk semua sungai. Yang dipakai ruas paling menentukan, bukan garis tengah terdekat.
 21. **Nama berkas titik simpan memuat potongan tanda tangan.** Setelah data demo di-reset, nomor urut yang sama terbit sebagai berkas baru dan tidak menimpa atau bentrok dengan bukti lama.
 22. **Laporan yang dibiarkan tetap dihitung terlambat.** Kalau hanya yang diambil yang dihitung, instansi yang mengabaikan laporan justru terlihat bagus.
+23. **Titik di laut dan di luar kabupaten tidak dinilai.** Aturan yang dipakai hanya berlaku di daratan Indramayu; memberi angka risiko di sana menyesatkan.
+24. **Angka risiko disembunyikan kalau zonanya belum terpetakan.** Angka 0 mudah dibaca sebagai "aman", padahal datanya memang belum ada.
+25. **Mulai memeriksa tidak butuh alasan, memutuskan wajib.** Alasan baru ada setelah diperiksa. Saat mulai, log mencatat aksinya saja.
+26. **Rapor instansi baru menyebut "sering telat" mulai 5 laporan.** Dua laporan contoh tidak cukup untuk menilai siapa pun.

@@ -21,7 +21,7 @@ export function Hero() {
           izin bangunan di Indramayu
         </h1>
         <p className="mt-4 max-w-[50ch] text-pretty text-body-m text-ink md:mt-5 md:text-body-l">
-          Cari lokasinya, langsung tahu boleh dibangun atau tidak. Dibuat supaya sawah di Indramayu tidak habis jadi bangunan.
+          Cari lokasinya, lihat apakah aman dari sungai dan pantai, dan apakah itu sawah lindung. Dibuat supaya sawah di Indramayu tidak habis jadi bangunan.
         </p>
         <form action="/peta" role="search" className="mt-6 flex max-w-[560px] items-center kaca rounded-full p-1.5 focus-within:outline-2 focus-within:outline-focus md:mt-8">
           <Ikon nama="search" ukuran={20} className="ml-2.5 shrink-0 text-ink-2 md:ml-3.5" />
@@ -39,7 +39,7 @@ export function Hero() {
           </Tombol>
         </form>
         <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-body-s text-ink-2">
-          Coba contoh:
+          Paling lengkap di contoh ini:
           {CONTOH.map((c) => (
             <Link key={c.href} href={c.href} className="py-1 text-ink underline decoration-white/35 underline-offset-[5px] transition-colors hover:decoration-accent">
               {c.nama}

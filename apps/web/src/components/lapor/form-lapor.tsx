@@ -1,11 +1,12 @@
 "use client";
 
-import { BATAS_LAPORAN_HARIAN, type CreateReportResponse, type JenisDugaan, type LngLat } from "@indramaju/engine";
+import { BATAS_LAPORAN_HARIAN, diIndramayu, type CreateReportResponse, type JenisDugaan, type LngLat } from "@indramaju/engine";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useId, useRef, useState } from "react";
 import { type AreaBuram, deteksiWajah, jadikanJpeg, terapkanBuram } from "@/lib/foto";
 import { koordinat } from "@/lib/format";
+import { useGulirLangkah } from "@/lib/gulir";
 import { GalatApi, kirim } from "@/lib/klien";
 import { idPerangkat, simpanKode } from "@/lib/perangkat";
 import { cn } from "@/lib/utils";
@@ -40,7 +41,7 @@ const BATAS_DESKRIPSI = 1000;
 function titikDariParam(v: string | null): LngLat | null {
   if (!v) return null;
   const [lng, lat] = v.split(",").map(Number);
-  return Number.isFinite(lng) && Number.isFinite(lat) ? [lng!, lat!] : null;
+  return Number.isFinite(lng) && Number.isFinite(lat) && diIndramayu([lng!, lat!]) ? [lng!, lat!] : null;
 }
 
 export function FormLapor() {
@@ -62,6 +63,7 @@ export function FormLapor() {
   const [galat, setGalat] = useState<GalatApi | null>(null);
   const [hasil, setHasil] = useState<CreateReportResponse | null>(null);
   const inputFoto = useRef<HTMLInputElement>(null);
+  useGulirLangkah(langkah);
 
   async function pilihFoto(f: File | undefined) {
     setGalatFoto(null);
@@ -103,7 +105,7 @@ export function FormLapor() {
   }
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex scroll-mt-24 flex-col gap-8">
       <LangkahWizard langkah={LANGKAH} aktif={langkah} onPilih={hasil ? undefined : setLangkah} />
 
       {langkah === 0 && (
@@ -232,7 +234,6 @@ export function FormLapor() {
                 ref={inputFoto}
                 type="file"
                 accept="image/*"
-                capture="environment"
                 className="sr-only"
                 tabIndex={-1}
                 onChange={(e) => {
@@ -269,7 +270,9 @@ export function FormLapor() {
         lanjut="Kirim laporan"
         onLanjut={kirimLaporan}
       >
-        Fotomu tidak tampil ke umum sebelum disetujui petugas.
+        {foto || deskripsi.trim()
+          ? `${foto && deskripsi.trim() ? "Foto dan ceritamu" : foto ? "Fotomu" : "Ceritamu"} baru tampil ke umum setelah diperiksa petugas.`
+          : "Lokasi dan jenis laporannya langsung tampil di peta. Namamu tidak dicatat."}
       </Lembar>
     </div>
   );
@@ -323,7 +326,7 @@ function KodeLacak({ hasil }: { hasil: CreateReportResponse }) {
       <div className="flex flex-col gap-3 rounded-sm border border-line p-5">
         <p className="text-label-m text-ink">Penasaran apa yang dilihat dinas?</p>
         <p className="text-body-s text-ink-2">
-          Ini demo, jadi kamu boleh coba jadi petugas: ambil laporan ini, periksa fotonya, lalu putuskan.
+          Ini demo, jadi kamu boleh coba jadi petugas: periksa laporan ini, lalu putuskan.
         </p>
         <Link href="/portal" onClick={() => setPeran("dinas")} className={cn(kelasSekunder, "w-fit")}>
           <Ikon nama="user" ukuran={16} />

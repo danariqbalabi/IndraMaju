@@ -90,13 +90,13 @@ export function Kosong({ judul, children, className }: { judul: string; children
 export function ChipCek({ className }: { className?: string }) {
   return (
     <span
-      title="Belum diverifikasi ke dokumen resmi"
+      title="Belum kami cocokkan ke dokumen resminya"
       className={cn(
         "inline-flex items-center rounded-sm bg-[var(--color-status-verifikasi-bg)] px-1.5 py-px tabular-nums text-[10.5px] leading-4 text-[var(--color-status-verifikasi-fg)]",
         className,
       )}
     >
-      cek
+      belum dicocokkan
     </span>
   );
 }

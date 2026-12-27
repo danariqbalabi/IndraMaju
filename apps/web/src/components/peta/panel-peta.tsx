@@ -2,11 +2,14 @@
 
 import {
   LABEL_PERAN_HAK_JAWAB,
+  jarakTitik,
   luasM2,
+  posisiTitik,
   type CheckResult,
   type LngLat,
   type Peran,
   type Polygon,
+  type CoastCollection,
   type Project,
   type ProjectDetail,
 } from "@indramaju/engine";
@@ -15,7 +18,7 @@ import { NAMA_KEPATUHAN } from "@/lib/bahasa";
 import { angka, koordinat, tanggal } from "@/lib/format";
 import type { Permintaan } from "@/lib/klien";
 import { cn } from "@/lib/utils";
-import { HasilCek } from "../app/hasil-cek";
+import { HasilCek, zonaDiketahui } from "../app/hasil-cek";
 import { ChipKasus, HitungMundurSLA, RiwayatStatus } from "../app/kasus";
 import { Kerangka, Kosong, KotakGalat, Memuat } from "../app/keadaan";
 import { Field } from "../field";
@@ -23,6 +26,7 @@ import { Ikon } from "../ikon";
 import { StatusPin } from "../status";
 import { kelasTombol, Tombol } from "../tombol";
 import { CariTempat, type HasilTempat } from "./cari-tempat";
+import { DiLuar } from "./di-luar";
 
 // Isi panel kiri peta: awal (cari + daftar proyek), titik bebas, dan detail proyek.
 
@@ -34,11 +38,14 @@ const tautanSekunder =
 export function PanelAwal({
   daftar,
   cariAwal,
+  pesanCari,
   onCari,
   onPilihProyek,
 }: {
   daftar: Permintaan<Project[]>;
   cariAwal: string;
+  /** pencarian dari beranda yang tidak berhasil */
+  pesanCari: string | null;
   onCari: (h: HasilTempat) => void;
   onPilihProyek: (id: string) => void;
 }) {
@@ -46,9 +53,19 @@ export function PanelAwal({
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <h2 className="judul text-[27px] leading-[1.14] tracking-[-0.02em] text-balance text-ink">Cek tanah</h2>
-        <p className="text-body-s text-ink-2">Cari tahu tanahnya boleh dibangun atau tidak. Ketik nama desa atau jalan, atau ketuk langsung di peta.</p>
+        <p className="text-body-s text-ink-2">Ketik nama desa atau jalan, atau ketuk langsung di peta.</p>
       </div>
-      <CariTempat awal={cariAwal} onPilih={onCari} />
+      <div className="flex flex-col gap-3">
+        <CariTempat awal={cariAwal} onPilih={onCari} />
+        {pesanCari && (
+          <p role="alert" className="flex items-start gap-2.5 rounded-sm border border-line-strong p-3.5 text-body-s text-ink">
+            <Ikon nama="info" ukuran={16} className="mt-0.5 shrink-0 text-ink-3" />
+            <span>
+              <span className="font-medium">“{cariAwal}”</span>: {pesanCari}
+            </span>
+          </p>
+        )}
+      </div>
 
       <section aria-labelledby="judul-proyek" className="flex flex-col gap-2">
         <h3 id="judul-proyek" className="text-label-m text-ink">
@@ -72,7 +89,7 @@ export function PanelAwal({
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="text-label-m text-pretty text-ink">{p.nama_fiktif}</span>
                       <span className="truncate text-label-s text-ink-3">
-                        {NAMA_KEPATUHAN[p.status_kepatuhan]}, Kec. {p.kecamatan}
+                        {p.status_kasus === "selesai" ? "Kasus selesai" : NAMA_KEPATUHAN[p.status_kepatuhan]}, Kec. {p.kecamatan}
                       </span>
                     </span>
                     <Ikon nama="chevron-right" ukuran={16} className="shrink-0 text-ink-3" />
@@ -96,8 +113,39 @@ export type KeadaanGambar = {
   batal: () => void;
 };
 
+/** Jenis lahannya belum ada di data: bilang terus terang, lalu kasih dua jalan keluar. */
+function BelumTerpetakan({ titik, contoh, onContoh }: { titik: LngLat; contoh: Project[]; onContoh: (id: string) => void }) {
+  const dekat = contoh.map((p) => ({ p, km: jarakTitik(titik, p.titik) / 1000 })).sort((a, b) => a.km - b.km)[0];
+  return (
+    <section aria-labelledby="judul-belum" className="flex flex-col gap-3 rounded-sm border border-line-strong p-4">
+      <h3 id="judul-belum" className="text-label-m text-ink">
+        Kenapa belum pasti?
+      </h3>
+      <p className="text-body-s text-ink-2">
+        Peta sawah lindung di aplikasi ini masih contoh dan baru mencakup sebagian Kota Indramayu, Juntinyuat, dan Kandanghaur. Untuk lokasi ini, cek peta resmi pemerintah atau tanya DPUPR.
+      </p>
+      <div className="flex flex-wrap gap-2">
+        {dekat && (
+          <button type="button" onClick={() => onContoh(dekat.p.id)} className={tautanSekunder}>
+            <Ikon nama="map-pin" ukuran={16} />
+            Lihat contoh terdekat ({angka(dekat.km, dekat.km < 10 ? 1 : 0)} km)
+          </button>
+        )}
+        <a href="https://gistaru.atrbpn.go.id/rdtrinteraktif/" target="_blank" rel="noreferrer" className={tautanSekunder}>
+          Peta resmi (GISTARU)
+          <Ikon nama="external" ukuran={14} />
+        </a>
+      </div>
+    </section>
+  );
+}
+
 export function PanelTitik({
   titik,
+  nama,
+  pantai,
+  contoh,
+  onContoh,
   hasil,
   galatData,
   tapak,
@@ -107,6 +155,11 @@ export function PanelTitik({
   gambar,
 }: {
   titik: LngLat;
+  /** nama tempat bila datang dari pencarian */
+  nama: string | null;
+  pantai: CoastCollection | null;
+  contoh: Project[];
+  onContoh: (id: string) => void;
   hasil: CheckResult | null;
   galatData: string | null;
   tapak: Polygon | null;
@@ -119,17 +172,27 @@ export function PanelTitik({
   const luas = Number(luasLahan.replace(",", "."));
   const luasTapak = tapak ? luasM2(tapak) : null;
   const luasTerlaluKecil = tapak && luasTapak !== null && luas > 0 && luas < luasTapak;
+  const posisi = pantai ? posisiTitik(titik, pantai) : "dalam";
+
+  if (posisi !== "dalam")
+    return (
+      <div className="flex flex-col gap-5">
+        <p className="tabular-nums text-data-s text-ink-3">{koordinat(titik)}</p>
+        <DiLuar posisi={posisi} />
+      </div>
+    );
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h2 className="text-label-m text-ink-2">Titik pilihanmu</h2>
+        <h2 className={nama ? "text-[17px] leading-[1.35] font-medium text-ink" : "text-label-m text-ink-2"}>{nama ?? "Titik pilihanmu"}</h2>
         <p className="tabular-nums text-data-s text-ink-3">{koordinat(titik)}</p>
       </div>
 
       {galatData && <KotakGalat galat={galatData} />}
       {!hasil && !galatData && <Memuat label="Menghitung pemeriksaan" />}
       {hasil && <HasilCek hasil={hasil} />}
+      {hasil && !zonaDiketahui(hasil) && <BelumTerpetakan titik={titik} contoh={contoh} onContoh={onContoh} />}
 
       {/* KDB butuh tapak bangunan */}
       <section aria-labelledby="judul-tapak" className="flex flex-col gap-3 rounded-sm border border-line p-4">
@@ -224,6 +287,10 @@ export function PanelProyek({
 }) {
   const p = detail.data ?? proyek;
   const d = detail.data;
+  // tombol utamanya mengikuti kasusnya: hitung sawah hanya masuk akal di sawah
+  const sawah = hasil?.pemeriksaan.some((x) => x.jenis === "zona" && x.aturan_keras) ?? false;
+  const didampingi = hasil?.pendampingan ?? false;
+  const utama = kelasTombol("primary", "order-first h-10 px-4");
   return (
     <div className="flex flex-col gap-6">
       {!p && detail.memuat && <Memuat />}
@@ -252,15 +319,22 @@ export function PanelProyek({
           )}
 
           <div className="flex flex-wrap gap-2">
-            <Link href={`/simulator?proyek=${p.id}`} className={kelasTombol("primary", "h-10 px-4")}>
-              <Ikon nama="sawah" ukuran={16} />
-              Hitung sawahnya
-            </Link>
+            {sawah && (
+              <Link href="/simulator" className={utama}>
+                <Ikon nama="sawah" ukuran={16} />
+                Hitung sawah yang hilang
+              </Link>
+            )}
+            {!sawah && !didampingi && (
+              <Link href={`/pra-cek?titik=${p.titik[0]},${p.titik[1]}`} className={utama}>
+                Cek syarat izin di sini
+              </Link>
+            )}
             <Link href={`/lapor?titik=${p.titik[0]},${p.titik[1]}`} className={tautanSekunder}>
               <Ikon nama="camera" ukuran={16} />
               Laporkan
             </Link>
-            <Link href={`/portal?proyek=${p.id}`} className={tautanSekunder}>
+            <Link href={`/portal?proyek=${p.id}`} className={didampingi ? utama : tautanSekunder}>
               <Ikon nama="pena" ukuran={16} />
               {peran === "dinas" || peran === "pengembang" ? "Kirim jawaban" : "Ini rumah saya"}
             </Link>

@@ -2,6 +2,7 @@
 
 import {
   LABEL_KELAYAKAN,
+  diIndramayu,
   peringatanLokasi,
   praCekPBG,
   type EngineData,
@@ -16,9 +17,10 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { angka, koordinat, rupiah } from "@/lib/format";
 import { muatDataEngine } from "@/lib/data-peta";
+import { useGulirLangkah } from "@/lib/gulir";
 import { cn } from "@/lib/utils";
 import { Dasar, HasilCek } from "../app/hasil-cek";
-import { ChipCek, KotakGalat, Memuat } from "../app/keadaan";
+import { KotakGalat, Memuat } from "../app/keadaan";
 import { BilahAksi, kelasSekunder, LangkahWizard, Segmen, Stepper } from "../app/kontrol";
 import { Field } from "../field";
 import { Ikon } from "../ikon";
@@ -38,7 +40,7 @@ const NADA_KELAYAKAN: Record<KelayakanAwal, { token: string; ikon: "check-circle
 function titikDariParam(v: string | null): LngLat | null {
   if (!v) return null;
   const [lng, lat] = v.split(",").map(Number);
-  return Number.isFinite(lng) && Number.isFinite(lat) ? [lng!, lat!] : null;
+  return Number.isFinite(lng) && Number.isFinite(lat) && diIndramayu([lng!, lat!]) ? [lng!, lat!] : null;
 }
 
 const NAMA_FUNGSI: Record<FungsiBangunan, string> = { hunian: "Tempat tinggal", usaha: "Tempat usaha", campuran: "Campuran" };
@@ -51,6 +53,7 @@ export function WizardPraCek() {
   const [dariPeta] = useState(() => titikDariParam(sp.get("titik")) !== null);
   const [langkah, setLangkah] = useState(() => (dariPeta ? 1 : 0));
   const [titik, setTitik] = useState<LngLat | null>(() => titikDariParam(sp.get("titik")));
+  useGulirLangkah(langkah);
 
   const [fungsi, setFungsi] = useState<FungsiBangunan>("hunian");
   const [luasLahan, setLuasLahan] = useState("");
@@ -90,7 +93,7 @@ export function WizardPraCek() {
   }
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex scroll-mt-24 flex-col gap-8">
       <div className="print:hidden">
         <LangkahWizard langkah={LANGKAH} aktif={langkah} onPilih={setLangkah} />
       </div>
@@ -312,12 +315,12 @@ function HasilPraCek({
         <div className="flex flex-col gap-10">
           <section aria-labelledby="judul-penolakan" className="flex flex-col gap-4">
             <h2 id="judul-penolakan" className="text-h3 text-ink">
-              Yang bisa bikin ditolak
+              {hasil.potensi_penolakan.length === 0 && !hasil.peringatan_lokasi.terpetakan ? "Yang masih harus dipastikan" : "Yang bisa bikin ditolak"}
             </h2>
             {hasil.potensi_penolakan.length === 0 ? (
               <p className="text-body-s text-ink-2">{hasil.peringatan_lokasi.terpetakan
                   ? "Tidak ada. Rencanamu tidak melanggar aturan lokasi."
-                  : "Jarak sungai, pantai, dan luas bangunan aman. Tapi belum diketahui apakah ini sawah lindung, jadi tanya dinas dulu."}</p>
+                  : "Apakah tanah ini sawah lindung. Lokasinya di luar peta contoh kami, jadi tanya DPUPR dulu. Jarak ke sungai, pantai, dan luas bangunannya aman."}</p>
             ) : (
               <ul className="flex flex-col gap-3">
                 {hasil.potensi_penolakan.map((p) => (
@@ -390,7 +393,7 @@ function HasilPraCek({
                     <Dasar dasar={t.dasar_hukum} />
                   </span>
                   <span className={cn("shrink-0 tabular-nums text-data-s", t.estimasi_hari_kerja === null ? "text-ink-3" : "text-ink")}>
-                    {t.estimasi_hari_kerja === null ? <ChipCek /> : `${t.estimasi_hari_kerja} hari kerja`}
+                    {t.estimasi_hari_kerja === null ? "lamanya belum pasti" : `${t.estimasi_hari_kerja} hari kerja`}
                   </span>
                 </li>
               ))}

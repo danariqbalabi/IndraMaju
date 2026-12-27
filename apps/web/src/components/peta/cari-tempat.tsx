@@ -1,29 +1,35 @@
 "use client";
 
-import { POLA_KODE_LACAK, type LngLat } from "@indramaju/engine";
+import { diIndramayu, POLA_KODE_LACAK, type LngLat } from "@indramaju/engine";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { KOTAK_INDRAMAYU } from "@/lib/data-peta";
 import { cn } from "@/lib/utils";
 import { Ikon } from "../ikon";
 
-// Cari alamat (geocoder Photon/OSM, dibatasi kotak Kabupaten Indramayu), koordinat "lat, lng",
+// Cari alamat (geocoder Photon/OSM, hasil di luar Kabupaten Indramayu dibuang), koordinat "lat, lng",
 // atau kode lacak laporan (IM-XXXX-XXXX → halaman lacak).
 
 export type HasilTempat = { nama: string; detail: string; titik: LngLat };
 
 export const POLA_KODE = POLA_KODE_LACAK;
+export const TIDAK_KETEMU = "Tidak ketemu di Kabupaten Indramayu. Coba nama desa atau jalan lain, atau ketuk langsung di peta.";
+export const CARI_GANGGUAN = "Pencarian alamat sedang tidak tersedia. Ketuk langsung di peta saja.";
+
 export const POLA_KOORD = /^\s*(-?\d{1,2}\.\d+)\s*[,\s]\s*(\d{2,3}\.\d+)\s*$/;
 
 export async function cariPhoton(q: string, sinyal?: AbortSignal): Promise<HasilTempat[]> {
   const { barat, selatan, timur, utara } = KOTAK_INDRAMAYU;
-  const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=5&bbox=${barat},${selatan},${timur},${utara}`;
+  const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=15&bbox=${barat},${selatan},${timur},${utara}`;
   const res = await fetch(url, { signal: sinyal });
   if (!res.ok) throw new Error("photon");
   const j = (await res.json()) as {
     features: { geometry: { coordinates: [number, number] }; properties: Record<string, string | undefined> }[];
   };
-  return j.features.map((f) => {
+  // desa atau kecamatan yang namanya cocok didahulukan daripada jalan dan stasiun
+  const cocok = (p: Record<string, string | undefined>) => (p.osm_key === "place" && p.name?.toLowerCase().startsWith(q.trim().toLowerCase()) ? 0 : 1);
+  const urut = j.features.filter((f) => diIndramayu(f.geometry.coordinates)).sort((a, b) => cocok(a.properties) - cocok(b.properties));
+  return urut.slice(0, 5).map((f) => {
     const p = f.properties;
     const nama = p.name ?? [p.street, p.housenumber].filter(Boolean).join(" ") ?? "Tanpa nama";
     const detail = [p.street && p.name ? p.street : null, p.district, p.city ?? p.county].filter(Boolean).join(", ");
@@ -70,11 +76,11 @@ export function CariTempat({
       cariPhoton(teks, ac.signal)
         .then((h) => {
           setHasil(h);
-          setGalat(h.length ? null : "Alamat tidak ditemukan di Kabupaten Indramayu. Coba nama jalan atau desa.");
+          setGalat(h.length ? null : TIDAK_KETEMU);
           setSorot(0);
         })
         .catch((e: unknown) => {
-          if ((e as Error).name !== "AbortError") setGalat("Pencarian alamat sedang tidak tersedia. Pilih langsung di peta saja.");
+          if ((e as Error).name !== "AbortError") setGalat(CARI_GANGGUAN);
         });
     }, 350);
     return () => {
@@ -95,7 +101,17 @@ export function CariTempat({
     if (POLA_KODE.test(teks)) return router.push(`/lacak/${teks.toUpperCase()}`);
     const k = POLA_KOORD.exec(teks);
     if (k) return pilih({ nama: "Koordinat", detail: teks, titik: [Number(k[2]), Number(k[1])] });
-    if (hasil[sorot]) pilih(hasil[sorot]!);
+    if (hasil[sorot]) return pilih(hasil[sorot]!);
+    // Enter ditekan sebelum sarannya datang: cari sekarang juga
+    if (teks.length < 3) return;
+    setBuka(true);
+    cariPhoton(teks)
+      .then((h) => {
+        setHasil(h);
+        if (h[0]) pilih(h[0]);
+        else setGalat(TIDAK_KETEMU);
+      })
+      .catch(() => setGalat(CARI_GANGGUAN));
   }
 
   const tampil = buka && q.trim().length >= 3 && (hasil.length > 0 || galat);
@@ -118,10 +134,8 @@ export function CariTempat({
             const v = e.target.value;
             setQ(v);
             setBuka(true);
-            if (v.trim().length < 3) {
-              setHasil([]);
-              setGalat(null);
-            }
+            setHasil([]);
+            setGalat(null);
           }}
           onFocus={() => setBuka(true)}
           onBlur={() => setTimeout(() => setBuka(false), 150)}

@@ -32,7 +32,7 @@ Butuh Node.js 20 atau lebih baru.
 git clone https://github.com/danariqbalabi/IndraMaju.git
 cd IndraMaju
 npm install
-npm test            # 103 tes: mesin aturan, simulator, data contoh, server, dan SQL di Postgres
+npm test            # 107 tes: mesin aturan, simulator, data contoh, server, dan SQL di Postgres
 npm run lint
 npm run build
 npm run dev --workspace @indramaju/web     # http://localhost:3000

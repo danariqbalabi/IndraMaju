@@ -86,7 +86,8 @@ export function AlurKasus({ status }: { status: StatusKasus }) {
               )}
             />
             <span className={cn("text-[12px] leading-[16px]", kini ? "text-ink" : lewat ? "text-ink-2" : "text-ink-3")}>
-              {NAMA_KASUS[s]}
+              {/* kata terpanjangnya boleh dipotong di HP yang sempit */}
+              {NAMA_KASUS[s].replace("Ditindaklanjuti", "Ditindak\u00adlanjuti")}
             </span>
           </li>
         );
@@ -109,7 +110,15 @@ const AKSI: Record<string, string> = {
   mulai_verifikasi: "Dinas mulai memeriksa",
   verifikasi_dinas: "Dinas memutuskan",
   hak_jawab: "Ada jawaban masuk",
+  keputusan_dinas: "Dinas memutuskan",
 };
+
+/** Catatan yang tidak mengubah status (pemeriksaan foto dan cerita) diberi judul sendiri, supaya statusnya tidak terbaca dua kali */
+function judulEntri(e: EntriRiwayat) {
+  const apa = e.payload?.aksi === "moderasi_foto" ? "Foto" : e.payload?.aksi === "moderasi_deskripsi" ? "Cerita" : null;
+  if (!apa) return namaStatus(e.to_status);
+  return e.payload?.disetujui ? `${apa} disetujui untuk tampil` : `${apa} ditolak dan dihapus`;
+}
 
 export function RiwayatStatus({ entri, className }: { entri: EntriRiwayat[]; className?: string }) {
   const urut = [...entri].sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0) || a.ts.localeCompare(b.ts));
@@ -131,7 +140,7 @@ export function RiwayatStatus({ entri, className }: { entri: EntriRiwayat[]; cla
             />
             <div className="flex min-w-0 flex-col gap-0.5">
               <p className="text-label-m text-ink">
-                {namaStatus(e.to_status)}
+                {judulEntri(e)}
               </p>
               {aksi && <p className="text-body-s text-ink-2">{aksi}</p>}
               {catatan && <p className="text-body-s text-ink-2">“{catatan}”</p>}

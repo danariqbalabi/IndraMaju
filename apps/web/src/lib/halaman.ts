@@ -7,7 +7,7 @@ export type ItemHalaman = { href: string; label: string; /** untuk menu bawah ya
 
 /** yang paling sering dipakai warga */
 export const UTAMA: ItemHalaman[] = [
-  { href: "/peta", label: "Cek tanah", ket: "Cari tahu tanahnya boleh dibangun atau tidak", ikon: "map-pin" },
+  { href: "/peta", label: "Cek tanah", ket: "Cek apakah tanahnya sawah lindung atau terlalu dekat sungai", ikon: "map-pin" },
   { href: "/pra-cek", label: "Syarat izin", ket: "Cek syarat izin bangunan sebelum mengajukan", ikon: "rumah" },
   { href: "/simulator", label: "Hitung sawah", pendek: "Hitung", ket: "Hitung berapa orang kehilangan beras kalau sawah dibangun", ikon: "sawah" },
   { href: "/lapor", label: "Lapor", ket: "Laporkan bangunan yang mencurigakan, tanpa akun", ikon: "camera" },

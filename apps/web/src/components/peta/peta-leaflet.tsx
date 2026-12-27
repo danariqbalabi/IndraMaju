@@ -4,11 +4,12 @@ import "leaflet/dist/leaflet.css";
 import "./peta.css";
 
 import L from "leaflet";
-import { useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { Circle, CircleMarker, GeoJSON, MapContainer, Marker, Polygon, Polyline, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import buffer from "@turf/buffer";
 import { hitungGS, type LngLat, type Polygon as Poly, type Project, type RiverCollection, type ZoneCollection } from "@indramaju/engine";
 import { KOTAK_INDRAMAYU, PUSAT_PETA } from "@/lib/data-peta";
+import { NAMA_KASUS } from "@/lib/bahasa";
 import { htmlPin } from "./pin";
 import { GAYA_ZONA, WARNA_LAPORAN, type AksiPeta, type Basemap, type Lapisan, type TitikLaporan } from "./peta-tipe";
 
@@ -93,6 +94,65 @@ function Pengendali({
   }, [map, zoomRef]);
 
   return null;
+}
+
+/** Pin yang jaraknya kurang dari ini (px) saling menutupi */
+const JARAK_PIN = 56;
+
+/** Geseran tiap pin (px) di zoom sekarang: yang bertumpuk dijajarkan ke samping, yang sendirian tetap di tempatnya. */
+function useGeserPin(proyek: Project[]) {
+  const map = useMap();
+  const langganan = useCallback(
+    (kabari: () => void) => {
+      map.on("zoomend", kabari);
+      return () => void map.off("zoomend", kabari);
+    },
+    [map],
+  );
+  const zoom = useSyncExternalStore(langganan, () => map.getZoom());
+  return useMemo(() => {
+    const geser = new Map<string, number>();
+    const sisa = proyek.map((p) => ({ id: p.id, px: map.project(ll(p.titik), zoom) })).sort((a, b) => a.px.x - b.px.x);
+    while (sisa.length) {
+      const grup = [sisa.shift()!];
+      for (let i = 0; i < sisa.length; ) {
+        if (grup.some((g) => g.px.distanceTo(sisa[i]!.px) < JARAK_PIN)) {
+          grup.push(...sisa.splice(i, 1));
+          i = 0;
+        } else i++;
+      }
+      const tengah = grup.reduce((n, g) => n + g.px.x, 0) / grup.length;
+      grup.forEach((g, i) => geser.set(g.id, grup.length === 1 ? 0 : Math.round(tengah + (i - (grup.length - 1) / 2) * 68 - g.px.x)));
+    }
+    return geser;
+  }, [map, proyek, zoom]);
+}
+
+function PinProyek({ proyek, proyekPilih, onPilihProyek }: Pick<Props, "proyek" | "proyekPilih" | "onPilihProyek">) {
+  const geser = useGeserPin(proyek);
+  return proyek.map((p) => {
+    const status = p.status_kasus === "selesai" ? "selesai" : p.status_kepatuhan;
+    const aktif = p.id === proyekPilih;
+    return (
+      <Marker
+        key={`${p.id}-${aktif}-${status}`}
+        position={ll(p.titik)}
+        zIndexOffset={aktif ? 1000 : 0}
+        title={p.nama_fiktif}
+        icon={L.divIcon({ className: "pin-ikon", html: htmlPin(status, labelPin(p), aktif), iconSize: [0, 0], iconAnchor: [-(geser.get(p.id) ?? 0), 0] })}
+        eventHandlers={{
+          click: (e) => {
+            L.DomEvent.stopPropagation(e);
+            onPilihProyek(p.id);
+          },
+          keypress: (e) => {
+            const k = (e.originalEvent as KeyboardEvent).key;
+            if (k === "Enter" || k === " ") onPilihProyek(p.id);
+          },
+        }}
+      />
+    );
+  });
 }
 
 export default function PetaLeaflet(props: Props) {
@@ -239,35 +299,12 @@ export default function PetaLeaflet(props: Props) {
             pathOptions={{ color: "#0d1b2e", weight: 2, fillColor: WARNA_LAPORAN, fillOpacity: 0.95 }}
           >
             <Tooltip direction="top" offset={[0, -6]}>
-              Laporan warga · {r.jenis.replace(/_/g, " ")} · {r.status.replace(/_/g, " ")}
+              Laporan warga: {(NAMA_KASUS as Record<string, string>)[r.status]?.toLowerCase()}
             </Tooltip>
           </CircleMarker>
         ))}
 
-      {lapisan.proyek &&
-        proyek.map((p) => {
-          const status = p.status_kasus === "selesai" ? "selesai" : p.status_kepatuhan;
-          const aktif = p.id === proyekPilih;
-          return (
-            <Marker
-              key={`${p.id}-${aktif}-${status}`}
-              position={ll(p.titik)}
-              zIndexOffset={aktif ? 1000 : 0}
-              title={p.nama_fiktif}
-              icon={L.divIcon({ className: "pin-ikon", html: htmlPin(status, labelPin(p), aktif), iconSize: [0, 0] })}
-              eventHandlers={{
-                click: (e) => {
-                  L.DomEvent.stopPropagation(e);
-                  onPilihProyek(p.id);
-                },
-                keypress: (e) => {
-                  const k = (e.originalEvent as KeyboardEvent).key;
-                  if (k === "Enter" || k === " ") onPilihProyek(p.id);
-                },
-              }}
-            />
-          );
-        })}
+      {lapisan.proyek && <PinProyek proyek={proyek} proyekPilih={proyekPilih} onPilihProyek={onPilihProyek} />}
 
       {ubin.label && <TileLayer key={ubin.label} url={ubin.label} pane="label" maxNativeZoom={16} maxZoom={19} />}
       {titik && !proyekPilih && <Marker position={ll(titik)} icon={ikonTitik} interactive={false} keyboard={false} />}

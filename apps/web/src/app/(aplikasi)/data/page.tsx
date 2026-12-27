@@ -98,7 +98,7 @@ export default function DataTerbuka() {
               Aturan yang kami pakai
             </h2>
             <p className="text-body-s text-ink-2">
-              Buka satu untuk melihat dasar hukumnya. Tanda <ChipCek /> artinya belum kami cocokkan ke dokumen resminya.
+              Buka satu untuk melihat dasar hukumnya. Tanda <ChipCek /> artinya aturannya belum kami baca langsung di dokumen resminya.
             </p>
           </div>
           <div className="flex flex-col divide-y divide-line border-y border-line">
