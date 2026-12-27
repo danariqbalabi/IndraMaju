@@ -31,6 +31,7 @@ export function Segmen<T extends string>({
               key={p.nilai}
               className={cn(
                 "flex cursor-pointer flex-col rounded-sm border px-4 py-2.5 transition-colors duration-fast has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus",
+                p.ket && "max-sm:w-full",
                 aktif ? "border-transparent bg-inverse text-ink-inverse" : "border-line-strong text-ink hover:border-ink-3",
               )}
             >
@@ -91,6 +92,16 @@ export function Stepper({
   );
 }
 
+/** Bilah di bawah tiap langkah: keterangan di kiri, tombol lanjut di kanan. Di HP tombolnya selebar layar. */
+export function BilahAksi({ children, ket }: { children: React.ReactNode; ket?: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-4 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="min-w-0 text-body-s text-ink-2">{ket}</div>
+      <div className="flex shrink-0 gap-2 max-sm:[&>:last-child]:flex-1">{children}</div>
+    </div>
+  );
+}
+
 /** Penanda langkah wizard (isi memang berurutan, jadi pakai nomor) */
 export function LangkahWizard({ langkah, aktif, onPilih }: { langkah: string[]; aktif: number; onPilih?: (i: number) => void }) {
   return (
@@ -116,7 +127,7 @@ export function LangkahWizard({ langkah, aktif, onPilih }: { langkah: string[]; 
               >
                 {lewat ? <Ikon nama="check" ukuran={14} /> : i + 1}
               </span>
-              <span className={cn("hidden sm:inline", kini ? "text-ink" : "text-ink-3")}>{l}</span>
+              <span className={cn(kini ? "text-ink" : "hidden text-ink-3 sm:inline")}>{l}</span>
             </button>
           </li>
         );
@@ -126,6 +137,6 @@ export function LangkahWizard({ langkah, aktif, onPilih }: { langkah: string[]; 
 }
 
 const kelasSekunder =
-  "inline-flex h-11 items-center justify-center gap-2 rounded-sm border border-line-strong px-5 text-label-m text-ink transition-colors hover:border-ink-3 disabled:pointer-events-none disabled:opacity-40";
+  "inline-flex h-11 items-center justify-center gap-2 kaca rounded-full px-5 text-label-m text-ink transition-[filter] hover:brightness-125 disabled:pointer-events-none disabled:opacity-40";
 
 export { kelasSekunder };

@@ -1,8 +1,12 @@
 import type { StatusKepatuhan } from "@indramaju/engine/types";
-import { LABEL_STATUS_KEPATUHAN } from "@indramaju/engine/types";
+import { NAMA_KEPATUHAN } from "@/lib/bahasa";
 
 // HTML pin untuk L.divIcon. Sama dengan <StatusPin> (status.tsx) tapi berupa string,
 // karena marker Leaflet butuh HTML mentah (react-dom/server tidak boleh di komponen klien).
+
+/** Mangga yang ujungnya meruncing ke titik lokasi, kanvas 30 x 40 */
+export const JALUR_PIN = "M15 7C23 7 28.500 12.600 28.500 20 28.500 28.200 20.500 34.500 15 40 9.500 34.500 1.500 28.200 1.500 20 1.500 12.600 7 7 15 7Z";
+export const JALUR_PIN_DAUN = "M15 7C15.800 2.200 20.800-.200 27.500.600 26.200 5.600 21.500 8.200 15 7Z";
 
 const IKON: Record<StatusKepatuhan | "selesai", string> = {
   patuh:
@@ -24,9 +28,9 @@ const TOKEN: Record<StatusKepatuhan | "selesai", string> = {
 };
 
 export function htmlPin(status: StatusKepatuhan | "selesai", label: string, aktif: boolean) {
-  const nama = status === "selesai" ? "Selesai" : LABEL_STATUS_KEPATUHAN[status];
+  const nama = status === "selesai" ? "Selesai" : NAMA_KEPATUHAN[status];
   return `<span class="pin-proyek${aktif ? " pin-aktif" : ""}" style="--pin:var(--color-status-${TOKEN[status]}-fg)" role="img" aria-label="${label}: ${nama}">
-  <span class="pin-badan"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IKON[status]}</svg></span>
+  <span class="pin-badan"><svg class="pin-bentuk" viewBox="-2 -2 34 44"><path d="${JALUR_PIN}" fill="var(--pin)" stroke="var(--color-bg-canvas)" stroke-width="2"/><path d="${JALUR_PIN_DAUN}" fill="var(--daun)"/></svg><svg class="pin-tanda" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IKON[status]}</svg></span>
   <span class="pin-label">${label}</span>
 </span>`;
 }

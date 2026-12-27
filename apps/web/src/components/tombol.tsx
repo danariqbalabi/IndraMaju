@@ -3,17 +3,16 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 import { Ikon, type NamaIkon } from "./ikon";
 
-// Tombol sketsa. Bentuk dan warna jadinya menyusul; yang tetap: tiga tingkat penekanan
-// (utama, kedua, teks) dan tinggi 44 px supaya gampang disentuh.
+// Tombol: tiga tingkat penekanan (utama kuning mangga, kedua, teks), tinggi 44 px supaya gampang disentuh.
 
 type Varian = "primary" | "secondary" | "ghost";
 
 const dasar =
-  "inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-sm px-5 text-label-m whitespace-nowrap disabled:pointer-events-none disabled:opacity-40";
+  "inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full px-5 text-label-m whitespace-nowrap transition-[filter,scale] duration-fast ease-out active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40";
 
 const gaya: Record<Varian, string> = {
-  primary: "bg-inverse text-ink-inverse hover:bg-accent-hover",
-  secondary: "border-[1.5px] border-line-strong bg-surface text-ink hover:border-ink",
+  primary: "kaca-madu font-semibold text-on-accent hover:brightness-110",
+  secondary: "kaca text-ink hover:brightness-125",
   ghost: "px-2 text-ink underline underline-offset-4",
 };
 

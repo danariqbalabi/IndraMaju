@@ -74,7 +74,7 @@ export function CariTempat({
           setSorot(0);
         })
         .catch((e: unknown) => {
-          if ((e as Error).name !== "AbortError") setGalat("Pencarian alamat sedang tidak tersedia. Klik langsung di peta.");
+          if ((e as Error).name !== "AbortError") setGalat("Pencarian alamat sedang tidak tersedia. Pilih langsung di peta saja.");
         });
     }, 350);
     return () => {
@@ -102,7 +102,7 @@ export function CariTempat({
 
   return (
     <form role="search" onSubmit={kirim} className={cn("relative", className)}>
-      <div className="flex h-12 items-center gap-2.5 rounded-sm border border-line-strong bg-[color-mix(in_oklab,var(--color-bg-surface)_70%,transparent)] pr-1.5 pl-4 transition-colors focus-within:border-focus">
+      <div className="flex h-12 items-center gap-2.5 rounded-sm border border-line-strong bg-[color-mix(in_oklab,var(--color-bg-surface)_70%,transparent)] pr-3 pl-4 transition-colors focus-within:border-focus">
         <Ikon nama="search" ukuran={18} className="shrink-0 text-ink-3" />
         <input
           ref={ref}
@@ -112,7 +112,7 @@ export function CariTempat({
           aria-controls={`${id}-daftar`}
           aria-activedescendant={tampil && hasil[sorot] ? `${id}-${sorot}` : undefined}
           aria-label="Cari alamat, koordinat, atau kode lacak"
-          placeholder="Alamat, koordinat, atau kode lacak"
+          placeholder="Nama desa atau jalan"
           value={q}
           onChange={(e) => {
             const v = e.target.value;
@@ -136,13 +136,12 @@ export function CariTempat({
           }}
           className="min-w-0 flex-1 bg-transparent text-body-m text-ink outline-none placeholder:text-ink-3 [&::-webkit-search-cancel-button]:hidden"
         />
-        <kbd className="hidden rounded-md border border-line px-1.5 tabular-nums text-data-s text-ink-3 sm:block">/</kbd>
       </div>
       {tampil && (
         <ul
           id={`${id}-daftar`}
           role="listbox"
-          className="kotak absolute inset-x-0 top-[calc(100%+6px)] z-20 flex flex-col overflow-hidden rounded-sm p-1.5"
+          className="kotak melayang absolute inset-x-0 top-[calc(100%+6px)] z-20 flex flex-col overflow-hidden rounded-sm p-1.5"
         >
           {hasil.map((h, i) => (
             <li
@@ -165,7 +164,7 @@ export function CariTempat({
             </li>
           ))}
           {hasil.length === 0 && galat && <li className="px-3 py-2.5 text-body-s text-ink-2">{galat}</li>}
-          <li className="px-3 pt-1 pb-1.5 text-[10.5px] text-ink-3">Pencarian oleh Photon · data © OpenStreetMap</li>
+          <li className="px-3 pt-1 pb-1.5 text-[11.5px] text-ink-3">Pencarian oleh Photon, data © OpenStreetMap</li>
         </ul>
       )}
     </form>
