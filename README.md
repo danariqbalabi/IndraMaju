@@ -122,7 +122,7 @@ Asisten pemrograman AI (Claude Code) dipakai untuk membantu menulis kode, tes, d
 
 ## Status frontend
 
-Tampilan di cabang `frontend` masih sketsa lo-fi abu-abu. Cara membacanya, pembagian tugas, dan warna dari brief ada di [docs/SKETSA-LOFI.md](docs/SKETSA-LOFI.md).
+Token warna, peta berkas, dan keputusan desain ada di [docs/DESAIN.md](docs/DESAIN.md).
 
 ## Tim
 
