@@ -13,29 +13,29 @@ import { Tombol } from "../tombol";
 
 // Form hak jawab (Dinas, Pengembang, dan pemilik rumah): ringkasan + dokumen pendukung, tercatat di log audit.
 
-export const kotak = "kotak flex flex-col gap-5 rounded-sm p-6";
+export const kotak = "kotak flex flex-col gap-5 rounded-md p-5 sm:p-7";
 
 const TEKS: Record<PeranHakJawab, { judul: string; contoh: string }> = {
-  dinas: { judul: "Unggah tanggapan dinas", contoh: "mis. Teguran tertulis pertama dikirim 10 Des." },
-  pengembang: { judul: "Ajukan hak jawab", contoh: "mis. PBG terbit 2025; KDB terukur termasuk kanopi non-permanen." },
-  pemilik_rumah: { judul: "Jawab sebagai pemilik rumah", contoh: "mis. Rumah ini sudah kami tempati sejak 1995. Kami minta penjelasan soal relokasi dan ganti rugi." },
+  dinas: { judul: "Kirim tanggapan dinas", contoh: "Contoh: teguran tertulis pertama dikirim 10 Des." },
+  pengembang: { judul: "Kirim jawabanmu", contoh: "Contoh: izin terbit 2025. Yang terukur di peta termasuk kanopi sementara." },
+  pemilik_rumah: { judul: "Kirim jawabanmu", contoh: "Contoh: rumah ini kami tempati sejak 1995. Kami minta penjelasan soal relokasi dan ganti rugi." },
 };
 
 const DOKUMEN: Record<PeranHakJawab, { nilai: RightOfReply["jenis_dokumen"]; label: string }[]> = {
   pemilik_rumah: [
-    { nilai: "bukti_hunian", label: "Bukti hunian lama" },
-    { nilai: "pbg_sah", label: "PBG/IMB sah" },
+    { nilai: "bukti_hunian", label: "Bukti sudah lama tinggal" },
+    { nilai: "pbg_sah", label: "Izin bangunan (PBG/IMB)" },
     { nilai: "lainnya", label: "Lainnya" },
   ],
   pengembang: [
-    { nilai: "pbg_sah", label: "PBG sah" },
-    { nilai: "kajian_drainase", label: "Kajian drainase" },
+    { nilai: "pbg_sah", label: "Izin bangunan (PBG)" },
+    { nilai: "kajian_drainase", label: "Kajian saluran air" },
     { nilai: "revisi", label: "Revisi rencana" },
     { nilai: "lainnya", label: "Lainnya" },
   ],
   dinas: [
     { nilai: "surat_teguran", label: "Surat teguran" },
-    { nilai: "pbg_sah", label: "Konfirmasi PBG" },
+    { nilai: "pbg_sah", label: "Konfirmasi izin (PBG)" },
     { nilai: "lainnya", label: "Lainnya" },
   ],
 };
@@ -72,7 +72,7 @@ export function FormHakJawab({ peran }: { peran: PeranHakJawab }) {
       setRingkasan("");
       setDokumen(null);
     } catch (err) {
-      setGalat(err instanceof GalatApi ? err : new GalatApi(0, "galat", "Hak jawab gagal dikirim."));
+      setGalat(err instanceof GalatApi ? err : new GalatApi(0, "galat", "Jawabanmu gagal terkirim."));
     } finally {
       setProses(false);
     }
@@ -84,12 +84,11 @@ export function FormHakJawab({ peran }: { peran: PeranHakJawab }) {
         <h2 id={`${id}-judul`} className="text-h3 text-ink">
           {TEKS[peran].judul}
         </h2>
-        <p className="text-body-s text-ink-2">Masuk ke log audit publik dan status kasus proyek berubah jadi Klarifikasi.</p>
       </div>
       <form onSubmit={kirimHak} className="flex flex-col gap-5">
         <div className="flex flex-col gap-1.5">
           <label htmlFor={`${id}-proyek`} className="text-label-s text-ink-2">
-            Proyek
+            Soal bangunan yang mana
           </label>
           <div className="relative">
             <select
@@ -99,7 +98,7 @@ export function FormHakJawab({ peran }: { peran: PeranHakJawab }) {
               disabled={!proyek.data}
               className="h-12 w-full appearance-none rounded-md border border-line-strong bg-surface pr-10 pl-3.5 text-body-m text-ink outline-none focus:border-focus disabled:opacity-60"
             >
-              <option value="">{proyek.galat ? "Daftar proyek gagal dimuat" : proyek.memuat ? "Memuat…" : "Pilih proyek"}</option>
+              <option value="">{proyek.galat ? "Daftar proyek gagal dimuat" : proyek.memuat ? "Memuat…" : "Pilih dari daftar"}</option>
               {proyek.data?.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.nama_fiktif}
@@ -111,13 +110,13 @@ export function FormHakJawab({ peran }: { peran: PeranHakJawab }) {
         </div>
 
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-label-s text-ink-2">Jenis dokumen</legend>
+          <legend className="mb-2 text-label-s text-ink-2">Buktimu apa</legend>
           <div className="flex flex-wrap gap-2">
             {DOKUMEN[peran].map((d) => (
               <label
                 key={d.nilai}
                 className={cn(
-                  "cursor-pointer rounded-sm border px-4 py-2 text-label-m transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus",
+                  "flex min-h-11 cursor-pointer items-center rounded-sm border px-4 py-2 text-label-m transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus",
                   jenis === d.nilai ? "border-transparent bg-inverse text-ink-inverse" : "border-line-strong text-ink hover:border-ink-3",
                 )}
               >
@@ -130,7 +129,7 @@ export function FormHakJawab({ peran }: { peran: PeranHakJawab }) {
 
         <div className="flex flex-col gap-1.5">
           <label htmlFor={`${id}-ringkasan`} className="text-label-s text-ink-2">
-            Ringkasan (tampil publik)
+            Penjelasanmu (dibaca umum)
           </label>
           <textarea
             id={`${id}-ringkasan`}
@@ -144,7 +143,7 @@ export function FormHakJawab({ peran }: { peran: PeranHakJawab }) {
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <span className="text-label-s text-ink-2">Dokumen (PDF/JPEG/PNG, maks 4 MB, opsional)</span>
+          <span className="text-label-s text-ink-2">Dokumen, boleh kosong (PDF atau foto, paling besar 4 MB)</span>
           <div className="flex flex-wrap items-center gap-3">
             <button type="button" onClick={() => inputDok.current?.click()} className={kelasSekunder}>
               <Ikon nama="upload" ukuran={16} />
@@ -168,7 +167,7 @@ export function FormHakJawab({ peran }: { peran: PeranHakJawab }) {
             }}
           />
           {peran === "pemilik_rumah" && (
-            <p className="text-label-s text-ink-3">Dokumenmu tidak ditampilkan ke publik. Jangan tulis nama lengkap, NIK, atau nomor telepon di ringkasan.</p>
+            <p className="text-label-s text-ink-3">Dokumenmu tidak ditampilkan ke umum. Di penjelasan, jangan tulis nama lengkap, NIK, atau nomor HP.</p>
           )}
           {galatDok && <p className="text-label-s text-[var(--color-status-pelanggaran-fg)]">{galatDok}</p>}
         </div>
@@ -177,18 +176,17 @@ export function FormHakJawab({ peran }: { peran: PeranHakJawab }) {
         {terkirim && (
           <p role="status" className="flex items-center gap-2 text-body-s text-[var(--color-status-patuh-fg)]">
             <Ikon nama="check-circle" ukuran={16} />
-            Terkirim dan tercatat di log.{" "}
+            Terkirim dan sudah dicatat.{" "}
             <Link href={`/peta?proyek=${terkirim.project_id.replace(/^proyek-/, "")}`} className="underline underline-offset-2">
-              Lihat di proyek
+              Lihat di peta
             </Link>
-            <span aria-hidden>·</span>
             <Link href="/integritas" className="underline underline-offset-2">
-              Cek di log integritas
+              Catatan keputusan
             </Link>
           </p>
         )}
-        <Tombol ikon={null} type="submit" disabled={!valid || proses} className="h-11 w-fit px-5">
-          {proses ? "Mengirim…" : "Kirim"}
+        <Tombol ikon={null} type="submit" disabled={!valid || proses} className="h-12 w-full px-7 sm:w-fit">
+          {proses ? "Mengirim…" : "Kirim jawaban"}
         </Tombol>
       </form>
     </section>

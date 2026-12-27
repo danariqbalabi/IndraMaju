@@ -1,9 +1,10 @@
 "use client";
 
 import { SLA_HARI_KERJA } from "@indramaju/engine";
-import { LABEL_STATUS_KASUS, LABEL_STATUS_KEPATUHAN, type StatusKasus } from "@indramaju/engine/types";
+import type { StatusKasus } from "@indramaju/engine/types";
 import { useEffect, useState } from "react";
-import { durasi, pendekHash, waktu } from "@/lib/format";
+import { NAMA_KASUS, istilahResmi, namaStatus } from "@/lib/bahasa";
+import { durasi, waktu } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Ikon, type NamaIkon } from "../ikon";
 
@@ -24,7 +25,8 @@ export function ChipKasus({ status, className }: { status: StatusKasus; classNam
   const g = GAYA_KASUS[status];
   return (
     <span
-      className={cn("inline-flex items-center gap-1.5 rounded-sm py-[5px] pr-3 pl-2 text-label-s whitespace-nowrap", className)}
+      title={istilahResmi(status)}
+      className={cn("inline-flex items-center gap-1.5 rounded-full py-[5px] pr-3 pl-2 text-label-s whitespace-nowrap", className)}
       style={{
         background: `var(--color-status-${g.token}-bg)`,
         color: `var(--color-status-${g.token}-fg)`,
@@ -32,7 +34,7 @@ export function ChipKasus({ status, className }: { status: StatusKasus; classNam
       }}
     >
       <Ikon nama={g.ikon} ukuran={15} />
-      {LABEL_STATUS_KASUS[status]}
+      {NAMA_KASUS[status]}
     </span>
   );
 }
@@ -51,7 +53,7 @@ export function HitungMundurSLA({ tenggat, className }: { tenggat: string; class
   const lewat = sisa < 0;
   return (
     <span
-      title={lewat ? `Tenggat ${SLA_HARI_KERJA} hari kerja terlewati. Keterlambatan ini tercatat di kinerja instansi.` : `Sisa waktu verifikasi Dinas (${SLA_HARI_KERJA} hari kerja).`}
+      title={lewat ? `Batasnya ${SLA_HARI_KERJA} hari kerja. Keterlambatan ini masuk ke rapor dinas.` : `Dinas punya ${SLA_HARI_KERJA} hari kerja untuk memeriksa.`}
       className={cn(
         "inline-flex items-center gap-1.5 tabular-nums text-data-s",
         lewat ? "text-[var(--color-status-pelanggaran-fg)]" : "text-[var(--color-status-ketidaksesuaian-fg)]",
@@ -59,7 +61,7 @@ export function HitungMundurSLA({ tenggat, className }: { tenggat: string; class
       )}
     >
       <Ikon nama="clock" ukuran={14} />
-      {lewat ? `Lewat tenggat ${durasi(-sisa)} · tercatat terlambat` : `SLA sisa ${durasi(sisa)}`}
+      {lewat ? `Dinas telat ${durasi(-sisa).replace(/^(\d+ hari) .*/, "$1")}` : `Sisa waktu dinas ${durasi(sisa)}`}
     </span>
   );
 }
@@ -83,8 +85,8 @@ export function AlurKasus({ status }: { status: StatusKasus }) {
                 kini && " origin-left",
               )}
             />
-            <span className={cn("text-[11px] leading-[14px]", kini ? "text-ink" : lewat ? "text-ink-2" : "text-ink-3")}>
-              {LABEL_STATUS_KASUS[s]}
+            <span className={cn("text-[12px] leading-[16px]", kini ? "text-ink" : lewat ? "text-ink-2" : "text-ink-3")}>
+              {NAMA_KASUS[s]}
             </span>
           </li>
         );
@@ -102,17 +104,11 @@ type EntriRiwayat = {
   hash?: string;
 };
 
-function labelStatusApa(s: string) {
-  return (
-    (LABEL_STATUS_KASUS as Record<string, string>)[s] ?? (LABEL_STATUS_KEPATUHAN as Record<string, string>)[s] ?? s
-  );
-}
-
 const AKSI: Record<string, string> = {
   laporan_masuk: "Laporan masuk",
-  mulai_verifikasi: "Dinas mulai memverifikasi",
-  verifikasi_dinas: "Keputusan dinas",
-  hak_jawab: "Hak jawab diunggah",
+  mulai_verifikasi: "Dinas mulai memeriksa",
+  verifikasi_dinas: "Dinas memutuskan",
+  hak_jawab: "Ada jawaban masuk",
 };
 
 export function RiwayatStatus({ entri, className }: { entri: EntriRiwayat[]; className?: string }) {
@@ -135,20 +131,13 @@ export function RiwayatStatus({ entri, className }: { entri: EntriRiwayat[]; cla
             />
             <div className="flex min-w-0 flex-col gap-0.5">
               <p className="text-label-m text-ink">
-                {e.from_status ? (
-                  <>
-                    <span className="text-ink-3">{labelStatusApa(e.from_status)} →</span> {labelStatusApa(e.to_status)}
-                  </>
-                ) : (
-                  labelStatusApa(e.to_status)
-                )}
+                {namaStatus(e.to_status)}
               </p>
               {aksi && <p className="text-body-s text-ink-2">{aksi}</p>}
               {catatan && <p className="text-body-s text-ink-2">“{catatan}”</p>}
-              <p className="flex flex-wrap gap-x-3 tabular-nums text-data-s text-ink-3">
-                <span>{waktu(e.ts)}</span>
-                {e.seq !== undefined && <span>#{e.seq}</span>}
-                {e.hash && <span title={e.hash}>{pendekHash(e.hash)}</span>}
+              <p className="tabular-nums text-data-s text-ink-3">
+                {waktu(e.ts)}
+                {e.seq !== undefined && `, catatan #${e.seq}`}
               </p>
             </div>
           </li>

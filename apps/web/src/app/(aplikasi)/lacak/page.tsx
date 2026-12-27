@@ -3,17 +3,17 @@ import { Halaman, KepalaHalaman } from "@/components/app/halaman";
 import { CariKode } from "@/components/lacak/lacak";
 import { LangkahBerikut } from "@/components/app/langkah-berikut";
 
-export const metadata: Metadata = { title: "Lacak laporan · IndraMaju" };
+export const metadata: Metadata = { title: "Cek laporan | IndraMaju" };
 
 export default function Lacak() {
   return (
-    <Halaman lebar="max-w-[1040px]">
-      <KepalaHalaman judul="Lacak laporan" deskripsi="Masukkan kode lacak yang kamu terima saat mengirim laporan untuk melihat statusnya." />
+    <Halaman>
+      <KepalaHalaman judul="Cek laporan" deskripsi="Lihat laporanmu sudah diproses sampai mana. Masukkan kode yang kamu dapat waktu melapor." />
       <CariKode />
       <LangkahBerikut
         tujuan={[
-          { href: "/lapor", ket: "Belum punya kode? Kirim laporan baru, tanpa login." },
-          { href: "/instansi", ket: "Lihat seberapa cepat instansi biasanya menanggapi." },
+          "/lapor",
+          "/instansi",
         ]}
       />
     </Halaman>
