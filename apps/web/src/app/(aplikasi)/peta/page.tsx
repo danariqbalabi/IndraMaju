@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PetaAudit } from "@/components/peta/peta-audit";
 
-export const metadata: Metadata = { title: "Peta audit · IndraMaju" };
+export const metadata: Metadata = { title: "Cek tanah | IndraMaju" };
 
 export default function Peta() {
   return (

@@ -19,7 +19,7 @@ import { muatDataEngine } from "@/lib/data-peta";
 import { cn } from "@/lib/utils";
 import { Dasar, HasilCek } from "../app/hasil-cek";
 import { ChipCek, KotakGalat, Memuat } from "../app/keadaan";
-import { kelasSekunder, LangkahWizard, Segmen, Stepper } from "../app/kontrol";
+import { BilahAksi, kelasSekunder, LangkahWizard, Segmen, Stepper } from "../app/kontrol";
 import { Field } from "../field";
 import { Ikon } from "../ikon";
 import { PetaPilih } from "../peta/peta-pilih";
@@ -40,6 +40,8 @@ function titikDariParam(v: string | null): LngLat | null {
   const [lng, lat] = v.split(",").map(Number);
   return Number.isFinite(lng) && Number.isFinite(lat) ? [lng!, lat!] : null;
 }
+
+const NAMA_FUNGSI: Record<FungsiBangunan, string> = { hunian: "Tempat tinggal", usaha: "Tempat usaha", campuran: "Campuran" };
 
 const angkaDari = (s: string) => Number(s.replace(/\./g, "").replace(",", "."));
 
@@ -71,7 +73,7 @@ export function WizardPraCek() {
 
   const lahan = angkaDari(luasLahan);
   const dasar = angkaDari(luasDasar);
-  const galatDasar = lahan > 0 && dasar > lahan ? "Luas lantai dasar lebih besar dari luas lahan." : null;
+  const galatDasar = lahan > 0 && dasar > lahan ? "Bangunannya lebih luas dari lahannya. Periksa lagi." : null;
   const rencanaLengkap = lahan > 0 && dasar > 0 && !galatDasar;
   const kdbRencana = rencanaLengkap ? (dasar / lahan) * 100 : null;
 
@@ -96,42 +98,41 @@ export function WizardPraCek() {
       {galat && <KotakGalat galat={galat} />}
 
       {langkah === 0 && (
-        <section aria-labelledby="judul-lokasi" className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-          <div className="flex flex-col gap-3">
-            <h2 id="judul-lokasi" className="text-h3 text-ink">
-              Di mana kamu mau membangun?
-            </h2>
-            <PetaPilih titik={titik} onPilih={setTitik} />
-          </div>
-          <div className="flex flex-col justify-end gap-4 lg:pb-1">
-            {titik ? (
-              <p className="flex flex-col gap-1 text-body-s text-ink-2">
-                Titik terpilih
-                <span className="tabular-nums text-data-m text-ink">{koordinat(titik)}</span>
-              </p>
-            ) : (
-              <p className="text-body-s text-ink-2">Cari alamat atau klik langsung di peta. Zona dan koridor sungai ikut tampil.</p>
-            )}
-            {peringatan && <StatusSawah p={peringatan} />}
-            <Tombol ikon={null} type="button" disabled={!titik} onClick={() => setLangkah(1)} className="h-12 w-fit px-6">
-              Lanjut ke rencana
-              <Ikon nama="arrow-right" ukuran={16} />
+        <section aria-labelledby="judul-lokasi" className="flex flex-col gap-5">
+          <h2 id="judul-lokasi" className="text-h3 text-ink">
+            Di mana kamu mau membangun?
+          </h2>
+          <PetaPilih titik={titik} onPilih={setTitik} />
+          {peringatan && <StatusSawah p={peringatan} />}
+          <BilahAksi
+            ket={
+              titik ? (
+                <>
+                  Titik terpilih <span className="tabular-nums text-ink">{koordinat(titik)}</span>
+                </>
+              ) : (
+                "Belum ada titik. Ketuk peta, cari alamat, atau pakai lokasimu."
+              )
+            }
+          >
+            <Tombol disabled={!titik} onClick={() => setLangkah(1)} className="h-12 px-7">
+              Lanjut
             </Tombol>
-          </div>
+          </BilahAksi>
         </section>
       )}
 
       {langkah === 1 && (
-        <section aria-labelledby="judul-rencana" className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <section aria-labelledby="judul-rencana" className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div className="flex flex-col gap-7">
             <div className="flex flex-col gap-2">
               <h2 id="judul-rencana" className="text-h3 text-ink">
-                Seperti apa rencananya?
+                Mau bangun apa?
               </h2>
               {titik && (
                 <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-body-s text-ink-2">
                   <Ikon nama="map-pin" ukuran={14} className="text-ink-3" />
-                  {dariPeta ? "Lokasi dari peta" : "Lokasi"}
+                  Lokasi
                   <span className="tabular-nums text-data-s text-ink">{koordinat(titik)}</span>
                   <button type="button" onClick={() => setLangkah(0)} className="text-label-s text-accent-ink underline-offset-2 hover:underline">
                     Ganti lokasi
@@ -141,11 +142,11 @@ export function WizardPraCek() {
             </div>
             {peringatan && <StatusSawah p={peringatan} />}
             <Segmen
-              label="Fungsi bangunan"
+              label="Untuk apa"
               nilai={fungsi}
               onGanti={setFungsi}
               pilihan={[
-                { nilai: "hunian", label: "Hunian", ket: "rumah, kos" },
+                { nilai: "hunian", label: "Tempat tinggal", ket: "rumah, kos" },
                 { nilai: "usaha", label: "Usaha", ket: "toko, kantor" },
                 { nilai: "campuran", label: "Campuran", ket: "ruko" },
               ]}
@@ -153,47 +154,46 @@ export function WizardPraCek() {
             <div className="grid gap-5 sm:grid-cols-2">
               <Field label="Luas lahan" satuan="m²" inputMode="decimal" placeholder="mis. 200" value={luasLahan} onChange={(e) => setLuasLahan(e.target.value)} />
               <Field
-                label="Luas lantai dasar"
+                label="Luas bangunan di tanah"
                 satuan="m²"
                 inputMode="decimal"
                 placeholder="mis. 120"
                 value={luasDasar}
                 onChange={(e) => setLuasDasar(e.target.value)}
                 galat={!!galatDasar}
-                catatan={galatDasar ?? "Luas bangunan yang menapak tanah."}
+                catatan={galatDasar ?? "Lantai bawahnya saja."}
               />
             </div>
             <Stepper label="Jumlah lantai" nilai={lantai} onGanti={setLantai} satuan="lantai" />
             <div className="grid gap-5 sm:grid-cols-2">
               <Segmen
-                label="Kompleksitas"
+                label="Bentuk bangunan"
                 nilai={kompleksitas}
                 onGanti={setKompleksitas}
                 pilihan={[
-                  { nilai: "sederhana", label: "Sederhana" },
-                  { nilai: "tidak_sederhana", label: "Tidak sederhana" },
+                  { nilai: "sederhana", label: "Biasa" },
+                  { nilai: "tidak_sederhana", label: "Rumit" },
                 ]}
               />
               <Segmen
-                label="Konstruksi"
+                label="Dipakai"
                 nilai={permanen ? "ya" : "tidak"}
                 onGanti={(v) => setPermanen(v === "ya")}
                 pilihan={[
-                  { nilai: "ya", label: "Permanen" },
-                  { nilai: "tidak", label: "Non-permanen" },
+                  { nilai: "ya", label: "Seterusnya" },
+                  { nilai: "tidak", label: "Sementara" },
                 ]}
               />
             </div>
           </div>
 
           <aside className="kotak flex h-fit flex-col gap-5 rounded-sm p-6 lg:sticky lg:top-32">
-            <p className="text-label-s text-ink-3">KDB rencana</p>
+            <p className="text-label-m text-ink-2">Lahan yang tertutup bangunan</p>
             <p className="tabular-nums text-data-xl text-ink">{kdbRencana === null ? "–" : `${angka(kdbRencana)}%`}</p>
-            <p className="text-body-s text-ink-2">Luas lantai dasar dibagi luas lahan. Batas zonanya dicek di langkah berikut.</p>
+            <p className="text-body-s text-ink-2">Istilah resminya KDB. Tiap daerah punya batasnya sendiri, nanti kami cocokkan.</p>
             <div className="flex flex-wrap gap-2">
               <button type="button" onClick={() => setLangkah(0)} className={kelasSekunder}>
-                <Ikon nama="arrow-left" ukuran={16} />
-                Lokasi
+                Kembali
               </button>
               <Tombol ikon={null} type="button" disabled={!rencanaLengkap} onClick={() => setLangkah(2)} className="h-11 px-5">
                 Lihat hasil
@@ -206,7 +206,7 @@ export function WizardPraCek() {
 
       {langkah === 2 && titik && (
         <>
-          {!hasil && !galat && <Memuat label="Menghitung pra-cek" />}
+          {!hasil && !galat && <Memuat label="Menghitung hasilnya" />}
           {hasil && <HasilPraCek hasil={hasil} titik={titik} fungsi={fungsi} lantai={lantai} onCetak={cetak} onUbah={() => setLangkah(1)} />}
         </>
       )}
@@ -262,19 +262,19 @@ function HasilPraCek({
   return (
     <div className="flex flex-col gap-10">
       <div className="hidden flex-col gap-1 print:flex">
-        <p className="text-h2">Ringkasan pra-cek PBG · IndraMaju</p>
+        <p className="text-h2">Hasil cek awal izin bangunan, IndraMaju</p>
         <p className="text-body-s">Dataset simulasi. Status adalah indikasi, bukan putusan hukum. Dicetak {new Date().toLocaleDateString("id-ID")}.</p>
       </div>
       {/* kepala hasil: kelayakan tegas + konteks */}
       <section className="flex flex-col gap-5 border-b border-line pb-8 lg:flex-row lg:items-end lg:justify-between">
         <div className="flex flex-col gap-3">
-          <p className="text-label-s text-ink-3">Kelayakan awal</p>
-          <p className="flex items-center gap-3 text-[34px] leading-[1.1] font-medium md:text-[44px]" style={{ color: `var(--color-status-${n.token}-fg)` }}>
+          <p className="text-label-m text-ink-2">Kalau diajukan sekarang</p>
+          <p className="flex items-center gap-3 text-[34px] leading-[1.1] font-semibold tracking-[-0.03em] md:text-[48px]" style={{ color: `var(--color-status-${n.token}-fg)` }}>
             <Ikon nama={n.ikon} ukuran={36} />
             {LABEL_KELAYAKAN[hasil.kelayakan_awal]}
           </p>
           <p className="text-body-s text-ink-2">
-            <span className="capitalize">{fungsi}</span>, {lantai} lantai, KDB rencana <span className="tabular-nums text-ink">{angka(hasil.kdb_rencana)}%</span> di{" "}
+            {NAMA_FUNGSI[fungsi]}, {lantai} lantai, menutup <span className="tabular-nums text-ink">{angka(hasil.kdb_rencana)}%</span> lahan, di{" "}
             <span className="tabular-nums">{koordinat(titik)}</span>
           </p>
         </div>
@@ -284,7 +284,7 @@ function HasilPraCek({
           </button>
           <Tombol ikon={null} type="button" onClick={onCetak} className="h-11 px-5">
             <Ikon nama="printer" ukuran={16} />
-            Cetak ringkasan
+            Cetak hasilnya
           </Tombol>
         </div>
       </section>
@@ -296,11 +296,11 @@ function HasilPraCek({
       >
         <Ikon nama="shield-check" ukuran={20} className="mt-0.5 shrink-0 text-[var(--color-status-ketidaksesuaian-fg)]" />
         <span>
-          Biaya resmi hanya retribusi sesuai Perda. Pungutan lain dapat dilaporkan lewat{" "}
+          Bayarnya cuma retribusi resmi. Ada yang minta uang lagi? Laporkan lewat{" "}
           <Link href="/lapor?jenis=pungutan_tidak_resmi" className="underline underline-offset-2">
             IndraMaju
           </Link>{" "}
-          atau kanal pengaduan resmi{" "}
+          atau{" "}
           <a href="https://www.lapor.go.id" target="_blank" rel="noreferrer" className="underline underline-offset-2">
             SP4N-LAPOR!
           </a>
@@ -308,16 +308,16 @@ function HasilPraCek({
         </span>
       </p>
 
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14">
         <div className="flex flex-col gap-10">
           <section aria-labelledby="judul-penolakan" className="flex flex-col gap-4">
             <h2 id="judul-penolakan" className="text-h3 text-ink">
-              Potensi penolakan
+              Yang bisa bikin ditolak
             </h2>
             {hasil.potensi_penolakan.length === 0 ? (
               <p className="text-body-s text-ink-2">{hasil.peringatan_lokasi.terpetakan
-                  ? "Tidak ada aturan tata ruang yang terlanggar oleh rencana ini."
-                  : "Tidak ada temuan dari sungai, pantai, dan KDB. Status sawah lindungnya belum terpetakan, jadi tetap harus ditanyakan ke instansi."}</p>
+                  ? "Tidak ada. Rencanamu tidak melanggar aturan lokasi."
+                  : "Jarak sungai, pantai, dan luas bangunan aman. Tapi belum diketahui apakah ini sawah lindung, jadi tanya dinas dulu."}</p>
             ) : (
               <ul className="flex flex-col gap-3">
                 {hasil.potensi_penolakan.map((p) => (
@@ -336,16 +336,16 @@ function HasilPraCek({
 
           <section aria-labelledby="judul-cek" className="flex flex-col gap-4">
             <h2 id="judul-cek" className="text-h3 text-ink">
-              Pemeriksaan tata ruang
+              Hasil cek lokasinya
             </h2>
-            <HasilCek hasil={hasil.pemeriksaan} />
+            <HasilCek hasil={hasil.pemeriksaan} rencana />
           </section>
         </div>
 
         <div className="flex flex-col gap-10">
           <section aria-labelledby="judul-retribusi" className="kotak flex flex-col gap-4 rounded-sm p-6 print:border print:shadow-none">
             <h2 id="judul-retribusi" className="text-h3 text-ink">
-              Retribusi
+              Biaya resminya
             </h2>
             <p className="text-body-m text-ink">{hasil.retribusi.teks}</p>
             <Dasar dasar={hasil.retribusi.dasar_hukum} />
@@ -353,7 +353,7 @@ function HasilPraCek({
 
           <section aria-labelledby="judul-checklist" className="flex flex-col gap-4">
             <h2 id="judul-checklist" className="text-h3 text-ink">
-              Dokumen yang perlu disiapkan
+              Siapkan ini
             </h2>
             <ul className="flex flex-col">
               {hasil.checklist.map((c) => (
@@ -379,7 +379,7 @@ function HasilPraCek({
 
           <section aria-labelledby="judul-tahapan" className="flex flex-col gap-4">
             <h2 id="judul-tahapan" className="text-h3 text-ink">
-              Tahapan layanan
+              Urutan mengurusnya
             </h2>
             <ol className="flex flex-col">
               {hasil.tahapan.map((t, i) => (
@@ -400,7 +400,7 @@ function HasilPraCek({
       </div>
 
       <p className="text-label-s text-ink-3">
-        Hasil pra-cek adalah indikasi awal dari data simulasi, bukan keputusan perizinan. Pengajuan resmi tetap lewat SIMBG.
+        Ini perkiraan awal dari data simulasi, bukan keputusan izin. Pengajuan resminya lewat SIMBG.
       </p>
     </div>
   );

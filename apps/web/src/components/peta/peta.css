@@ -1,9 +1,25 @@
-/* Gaya Leaflet untuk sketsa: datar, abu-abu, tanpa bayangan. */
+/* Gaya Leaflet: peta dasar abu dibirukan supaya sewarna dengan aplikasi. */
 
 .peta-audit.leaflet-container {
   background: var(--color-map-land);
   font-family: var(--font-sans);
   outline: none;
+}
+
+.peta-jalan .leaflet-tile-pane {
+  filter: sepia(1) hue-rotate(178deg) saturate(2.2) brightness(0.66) contrast(1.1);
+}
+.peta-jalan .leaflet-label-pane {
+  filter: brightness(1.25);
+}
+.peta-audit .leaflet-tooltip {
+  background: var(--color-bg-inverse);
+  color: var(--color-text-inverse);
+  border: 0;
+  box-shadow: none;
+}
+.peta-audit .leaflet-tooltip-top::before {
+  border-top-color: var(--color-bg-inverse);
 }
 
 .peta-audit .leaflet-control-attribution {
@@ -30,36 +46,45 @@
   background: none;
   border: 0;
 }
+/* ujung mangga tepat di titik lokasi */
 .pin-proyek {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 2px;
   width: max-content;
-  transform: translate(-15px, -15px);
+  transform: translate(-19px, -47px);
 }
 .pin-badan {
-  display: inline-flex;
-  width: 30px;
-  height: 30px;
-  align-items: center;
+  position: relative;
+  display: flex;
+  width: 38px;
+  height: 49px;
   justify-content: center;
-  border-radius: 999px;
-  border: 2.5px solid var(--color-bg-canvas);
-  background: var(--pin);
+  padding-top: 16px;
   color: var(--color-bg-canvas);
+  transform-origin: 50% 96%;
+  transition: scale 240ms var(--ease-out);
+  filter: drop-shadow(0 6px 6px rgb(3 9 18 / 0.45));
+}
+.pin-bentuk {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.pin-tanda {
+  position: relative;
 }
 .pin-label {
-  border-radius: 999px;
-  padding: 1px 8px;
-  font: 500 12px/18px var(--font-sans);
-  color: var(--color-text-primary);
-  background: color-mix(in oklab, var(--color-bg-canvas) 78%, transparent);
-  border: 1px solid var(--color-border-strong);
+  border-radius: 6px;
+  padding: 1px 7px;
+  font: 600 12px/18px var(--font-sans);
+  color: var(--color-text-inverse);
+  background: var(--color-bg-inverse);
 }
 .pin-aktif .pin-badan {
-  outline: 2px solid var(--pin);
-  outline-offset: 2px;
+  scale: 1.32;
 }
 .leaflet-marker-icon:hover .pin-badan,
 .leaflet-marker-icon:focus-visible .pin-badan {
@@ -79,8 +104,9 @@
   width: 18px;
   height: 18px;
   border-radius: 999px;
-  background: var(--color-text-primary);
+  background: var(--color-accent-default);
   border: 3px solid var(--color-bg-canvas);
+  box-shadow: 0 0 0 2px var(--color-accent-default);
   transform: translate(-9px, -9px);
 }
 
@@ -91,6 +117,6 @@
   height: 12px;
   border-radius: 3px;
   background: var(--color-bg-canvas);
-  border: 2px solid var(--color-text-primary);
+  border: 2px solid var(--color-accent-default);
   transform: translate(-6px, -6px);
 }

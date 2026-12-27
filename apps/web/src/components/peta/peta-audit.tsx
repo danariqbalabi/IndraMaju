@@ -13,6 +13,7 @@ import {
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { NAMA_KEPATUHAN } from "@/lib/bahasa";
 import { muatDataEngine } from "@/lib/data-peta";
 import { usePermintaan } from "@/lib/klien";
 import { cn } from "@/lib/utils";
@@ -41,9 +42,6 @@ function titikDariParam(v: string | null): LngLat | null {
   return Number.isFinite(lng) && Number.isFinite(lat) ? [lng!, lat!] : null;
 }
 
-const kelasKontrol =
-  "kotak flex items-center justify-center text-ink-2 transition-colors hover:text-ink";
-
 export function PetaAudit() {
   const sp = useSearchParams();
   const router = useRouter();
@@ -67,9 +65,9 @@ export function PetaAudit() {
   const [lapisan, setLapisan] = useState<Lapisan>({ zona: true, sempadan: true, proyek: true, laporan: true });
   const [basemap, setBasemap] = useState<Basemap>("jalan");
   const [bukaLapisan, setBukaLapisan] = useState(false);
-  const [bukaLegenda, setBukaLegenda] = useState(false);
   /** tinggi lembar di HP: 0 = kepala saja, 1 = setengah, 2 = hampir penuh */
   const [tinggi, setTinggi] = useState<0 | 1 | 2>(1);
+  const tarik = useRef<{ y: number; geser: boolean } | null>(null);
   const zoomRef = useRef<{ masuk: () => void; keluar: () => void } | null>(null);
 
   const [pilih, setPilih] = useState<Pilihan>(() => {
@@ -234,7 +232,7 @@ export function PetaAudit() {
 
   return (
     <main id="isi" className="fixed inset-0 z-0">
-      <h1 className="sr-only">Peta audit tata ruang Kabupaten Indramayu</h1>
+      <h1 className="sr-only">Cek tanah di Kabupaten Indramayu</h1>
       <div className="absolute inset-0">
         <PetaLeaflet
           basemap={basemap}
@@ -251,12 +249,13 @@ export function PetaAudit() {
           onKlik={onKlik}
           onPilihProyek={pilihProyek}
           zoomRef={zoomRef}
+          hindariPanel
         />
       </div>
 
       {/* kontrol kanan atas */}
-      <div className="absolute top-[92px] right-3 z-[500] flex flex-col items-end gap-2 xl:right-4">
-        <div className="kotak flex rounded-sm p-1 text-label-s">
+      <div className="absolute top-[72px] right-3 z-[500] flex flex-col items-end gap-2 lg:top-[88px] lg:right-6">
+        <div className="kotak melayang flex rounded-sm p-1 text-label-s">
           {(["jalan", "satelit"] as const).map((b) => (
             <button
               key={b}
@@ -264,7 +263,7 @@ export function PetaAudit() {
               onClick={() => setBasemap(b)}
               aria-pressed={basemap === b}
               className={cn(
-                "flex items-center gap-1.5 rounded-sm px-3 py-1.5 transition-colors",
+                "flex h-9 items-center gap-1.5 rounded-[9px] px-3 transition-colors",
                 basemap === b ? "bg-inverse text-ink-inverse" : "text-ink-2 hover:text-ink",
               )}
             >
@@ -276,42 +275,20 @@ export function PetaAudit() {
         <div className="relative">
           <button
             type="button"
-            onClick={() => setBukaLapisan((v) => !v)}
+            onClick={() => {
+              setBukaLapisan(!bukaLapisan);
+              // di HP lembarnya turun dulu, supaya daftar warnanya kelihatan utuh
+              setTinggi(bukaLapisan ? 1 : 0);
+            }}
             aria-expanded={bukaLapisan}
-            aria-label="Atur lapisan peta"
-            className={cn(kelasKontrol, "size-10 rounded-sm")}
+            className="kotak melayang flex h-11 items-center gap-2 rounded-sm px-3.5 text-label-s text-ink"
           >
-            <Ikon nama="layers" ukuran={18} />
+            <Ikon nama={bukaLapisan ? "x" : "layers"} ukuran={17} />
+            Arti warna
           </button>
-          {bukaLapisan && (
-            <fieldset className="kotak absolute top-0 right-12 flex w-52 flex-col gap-1 rounded-sm p-2">
-              <legend className="sr-only">Lapisan</legend>
-              {(
-                [
-                  ["zona", "Zona RDTR"],
-                  ["sempadan", "Koridor sempadan"],
-                  ["proyek", "Pin proyek"],
-                  ["laporan", "Laporan warga"],
-                ] as const
-              ).map(([k, label]) => (
-                <label key={k} className="flex cursor-pointer items-center justify-between rounded-sm px-2.5 py-2 text-label-m text-ink hover:bg-[color-mix(in_oklab,var(--color-text-primary)_6%,transparent)]">
-                  {label}
-                  <input
-                    type="checkbox"
-                    checked={lapisan[k]}
-                    onChange={(e) => setLapisan((l) => ({ ...l, [k]: e.target.checked }))}
-                    className="peer sr-only"
-                  />
-                  <span
-                    aria-hidden
-                    className="relative h-5 w-9 rounded-full bg-line-strong transition-colors peer-checked:bg-accent peer-focus-visible:outline-2 peer-focus-visible:outline-focus after:absolute after:top-0.5 after:left-0.5 after:size-4 after:rounded-full after:bg-canvas after:transition-[translate] peer-checked:after:translate-x-4"
-                  />
-                </label>
-              ))}
-            </fieldset>
-          )}
+          {bukaLapisan && <ArtiWarna lapisan={lapisan} onUbah={(k, v) => setLapisan((l) => ({ ...l, [k]: v }))} />}
         </div>
-        <div className="kotak hidden flex-col overflow-hidden rounded-sm sm:flex">
+        <div className="kotak melayang hidden flex-col overflow-hidden rounded-sm sm:flex">
           <button type="button" aria-label="Perbesar" onClick={() => zoomRef.current?.masuk()} className="flex size-10 items-center justify-center text-ink-2 hover:text-ink">
             <Ikon nama="plus" ukuran={18} />
           </button>
@@ -320,54 +297,52 @@ export function PetaAudit() {
             <Ikon nama="minus" ukuran={18} />
           </button>
         </div>
-        <button
-          type="button"
-          onClick={() => setBukaLegenda((v) => !v)}
-          aria-expanded={bukaLegenda}
-          className={cn(kelasKontrol, "h-10 gap-1.5 rounded-sm px-3.5 text-label-s xl:hidden")}
-        >
-          <Ikon nama="info" ukuran={14} />
-          Legenda
-        </button>
-      </div>
-
-      {/* legenda: selalu terlihat di desktop */}
-      <div
-        className={cn(
-          "kotak absolute right-3 z-[500] w-60 flex-col gap-3 rounded-sm p-4 xl:right-4 xl:bottom-7 xl:flex",
-          bukaLegenda ? "top-[272px] flex" : "hidden",
-          "xl:top-auto",
-        )}
-      >
-        <Legenda />
       </div>
 
       {/* panel kiri (desktop) / lembar bawah (mobile) */}
       <aside
-        aria-label="Hasil audit"
+        aria-label="Hasil cek"
         className={cn(
-          "kotak absolute z-[600] flex flex-col overflow-hidden rounded-md",
-          "inset-x-2 bottom-[82px] xl:inset-x-auto xl:top-[92px] xl:left-4 xl:max-h-none xl:w-[400px]",
-          ["max-h-11", "max-h-[46dvh]", "max-h-[calc(100dvh-180px)]"][tinggi],
+          "kotak melayang absolute z-[600] flex flex-col overflow-hidden rounded-md shadow-[var(--bayang-jendela)]",
+          "inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom))] rounded-b-none transition-[max-height] duration-base ease-out lg:inset-x-auto lg:top-[88px] lg:bottom-6 lg:left-6 lg:max-h-none lg:w-[400px] lg:rounded-b-md",
+          ["max-h-14", "max-h-[46dvh]", "max-h-[calc(100dvh-140px)]"][tinggi],
         )}
       >
-        <div className="flex h-11 shrink-0 items-center gap-2 border-b-[1.5px] border-line-strong px-3">
-          <p className="min-w-0 flex-1 truncate text-label-m text-ink">
-            {pilih?.jenis === "proyek" ? (proyek?.nama_fiktif ?? "Proyek") : pilih ? "Titik pilihan" : "Peta audit"}
-          </p>
-          <span className="shrink-0 text-label-s text-ink-3">Dataset simulasi</span>
-          <div className="flex xl:hidden">
-            <button type="button" aria-label="Pendekkan panel" disabled={tinggi === 0} onClick={() => setTinggi((t) => (t === 2 ? 1 : 0))} className="flex size-9 items-center justify-center disabled:opacity-30">
-              <Ikon nama="chevron-down" ukuran={18} />
+        {/* di HP kepalanya bisa ditarik naik turun, atau diketuk */}
+        <div
+          className={cn("relative flex shrink-0 touch-none items-center px-3 pt-3 lg:touch-auto lg:pt-2", pilih ? "h-14" : "h-8 lg:hidden")}
+          onPointerDown={(e) => {
+            if (e.pointerType === "mouse" || (e.target as HTMLElement).closest("button")) return;
+            tarik.current = { y: e.clientY, geser: false };
+            e.currentTarget.setPointerCapture(e.pointerId);
+          }}
+          onPointerMove={(e) => {
+            const s = tarik.current;
+            if (!s) return;
+            const dy = e.clientY - s.y;
+            if (Math.abs(dy) < 44) return;
+            setTinggi((k) => Math.min(2, Math.max(0, k + (dy < 0 ? 1 : -1))) as 0 | 1 | 2);
+            tarik.current = { y: e.clientY, geser: true };
+          }}
+          onPointerUp={() => {
+            if (tarik.current && !tarik.current.geser) setTinggi((k) => (k === 1 ? 2 : 1));
+            tarik.current = null;
+          }}
+          onPointerCancel={() => (tarik.current = null)}
+        >
+          <button type="button" aria-label={tinggi === 2 ? "Pendekkan panel" : "Tinggikan panel"} onClick={() => setTinggi((k) => (k === 2 ? 1 : 2))} className="absolute top-0 left-1/2 flex h-6 w-20 -translate-x-1/2 items-center justify-center lg:hidden">
+            <span className="h-1 w-10 rounded-full bg-white/30" />
+          </button>
+          {pilih && (
+            <button type="button" onClick={tutup} className="flex h-10 items-center gap-2 rounded-full px-2 text-label-m text-ink-2 transition-colors hover:text-ink">
+              <Ikon nama="arrow-left" ukuran={18} />
+              Cek tempat lain
             </button>
-            <button type="button" aria-label="Tinggikan panel" disabled={tinggi === 2} onClick={() => setTinggi((t) => (t === 0 ? 1 : 2))} className="flex size-9 items-center justify-center disabled:opacity-30">
-              <Ikon nama="chevron-down" ukuran={18} className="rotate-180" />
-            </button>
-          </div>
+          )}
         </div>
-        <div className="flex-1 overflow-y-auto overscroll-contain px-5 pt-5 pb-6">
+        <div className={cn("flex-1 overflow-y-auto overscroll-contain px-5 pt-2 pb-6", pilih ? "lg:pt-2" : "lg:pt-6")}>
           {pilih?.jenis === "proyek" && (
-            <PanelProyek proyek={proyek} detail={detail} hasil={hasilProyek} peran={peran} onTutup={tutup} />
+            <PanelProyek proyek={proyek} detail={detail} hasil={hasilProyek} peran={peran} />
           )}
           {pilih?.jenis === "titik" && (
             <PanelTitik
@@ -379,7 +354,6 @@ export function PetaAudit() {
               setLuasLahan={setLuasLahan}
               hapusTapak={() => setTapak(null)}
               gambar={gambar}
-              onTutup={tutup}
             />
           )}
           {!pilih && <PanelAwal daftar={daftar} cariAwal={cariAwal} onCari={onCari} onPilihProyek={pilihProyek} />}
@@ -393,59 +367,85 @@ function ContohZona({ jenis }: { jenis: string }) {
   const g = GAYA_ZONA[jenis]!;
   return (
     <svg aria-hidden width="20" height="12" className="shrink-0">
-      <rect x="1" y="1" width="18" height="10" fill={g.warna} fillOpacity="0.2" stroke={g.warna} strokeWidth="1.5" strokeDasharray={g.garis} />
+      <rect x="1" y="1" width="18" height="10" fill={g.warna} fillOpacity={jenis === "sawah_lindung" ? 0.45 : 0.2} stroke={g.warna} strokeWidth="1.5" strokeDasharray={g.garis} />
     </svg>
   );
 }
 
-function Legenda() {
-  const zona: [string, string][] = [
-    ["sawah_lindung", "Sawah lindung"],
-    ["perlindungan_setempat", "Perlindungan setempat"],
-    ["rawan_banjir", "Rawan banjir"],
-    ["permukiman", "Permukiman"],
-    ["perdagangan_jasa", "Perdagangan & jasa"],
-  ];
-  const status: [NadaStatus, string][] = [
-    ["indikasi_pelanggaran", "Indikasi pelanggaran"],
-    ["indikasi_maladministrasi", "Indikasi maladministrasi"],
-    ["perlu_verifikasi", "Perlu verifikasi"],
-    ["patuh", "Patuh"],
-    ["selesai", "Selesai"],
+const ZONA: [string, string][] = [
+  ["sawah_lindung", "Sawah lindung, tidak boleh dibangun"],
+  ["perlindungan_setempat", "Pinggir sungai dan pantai"],
+  ["rawan_banjir", "Rawan banjir"],
+  ["permukiman", "Kawasan rumah"],
+  ["perdagangan_jasa", "Kawasan toko dan usaha"],
+];
+const PIN: [NadaStatus, string][] = [
+  ["indikasi_pelanggaran", NAMA_KEPATUHAN.indikasi_pelanggaran],
+  ["indikasi_maladministrasi", NAMA_KEPATUHAN.indikasi_maladministrasi],
+  ["perlu_verifikasi", NAMA_KEPATUHAN.perlu_verifikasi],
+  ["patuh", NAMA_KEPATUHAN.patuh],
+  ["selesai", "Kasusnya selesai"],
+];
+
+/** Keterangan warna sekaligus sakelar lapisannya, jadi satu tempat saja. */
+function ArtiWarna({ lapisan, onUbah }: { lapisan: Lapisan; onUbah: (k: keyof Lapisan, v: boolean) => void }) {
+  const bagian: { k: keyof Lapisan; judul: string; isi: React.ReactNode }[] = [
+    {
+      k: "zona",
+      judul: "Jenis lahan",
+      isi: ZONA.map(([z, l]) => (
+        <li key={z} className="flex items-center gap-2.5">
+          <ContohZona jenis={z} />
+          {l}
+        </li>
+      )),
+    },
+    {
+      k: "sempadan",
+      judul: "Batas aman sungai",
+      isi: (
+        <li className="flex items-center gap-2.5">
+          <span className="h-3 w-5 shrink-0 rounded-[3px] bg-sungai/35" />
+          Terlalu dekat untuk membangun
+        </li>
+      ),
+    },
+    {
+      k: "proyek",
+      judul: "Yang sudah dicek",
+      isi: PIN.map(([s, l]) => (
+        <li key={s} className="flex items-center gap-1.5">
+          <StatusPin status={s} className="-my-2.5 -ml-1.5 scale-[0.62]" />
+          {l}
+        </li>
+      )),
+    },
+    {
+      k: "laporan",
+      judul: "Laporan warga",
+      isi: (
+        <li className="flex items-center gap-2.5">
+          <span className="mx-1 size-3 shrink-0 rounded-full border border-white" style={{ background: WARNA_LAPORAN }} />
+          Satu titik, satu laporan
+        </li>
+      ),
+    },
   ];
   return (
-    <>
-      <div className="flex flex-col gap-1.5">
-        <p className="text-label-s text-ink-3">Zona RDTR (simulasi)</p>
-        {zona.map(([k, l]) => (
-          <p key={k} className="flex items-center gap-2 text-label-s text-ink-2">
-            <ContohZona jenis={k} />
-            {l}
-          </p>
-        ))}
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <p className="flex items-center gap-2 text-label-s text-ink-2">
-          <span className="h-3 w-5 rounded-sm bg-[#444]/30" />
-          Koridor sempadan
-        </p>
-        <p className="flex items-center gap-2 text-label-s text-ink-2">
-          <span className="h-0 w-5 border-t border-dashed border-[#444]" />
-          Pita peringatan 1,5×
-        </p>
-        <p className="flex items-center gap-2 text-label-s text-ink-2">
-          <span className="size-3 rounded-full border border-white" style={{ background: WARNA_LAPORAN }} />
-          Laporan warga (radius klaster 250 m)
-        </p>
-      </div>
-      <div className="flex flex-col gap-1.5">
-        {status.map(([k, l]) => (
-          <p key={k} className="flex items-center gap-2 text-label-s text-ink-2">
-            <StatusPin status={k} className="-my-2 -ml-1.5 scale-[0.65]" />
-            {l}
-          </p>
-        ))}
-      </div>
-    </>
+    <div className="kotak absolute top-[calc(100%+8px)] right-0 flex max-h-[min(560px,calc(100dvh-270px))] w-[276px] flex-col gap-4 overflow-y-auto rounded-sm bg-surface p-4 shadow-[var(--bayang-jendela)]">
+      {bagian.map((b) => (
+        <div key={b.k} className="flex flex-col gap-2">
+          <label className="flex cursor-pointer items-center justify-between text-label-m text-ink">
+            {b.judul}
+            <input type="checkbox" checked={lapisan[b.k]} onChange={(e) => onUbah(b.k, e.target.checked)} className="peer sr-only" />
+            <span
+              aria-hidden
+              className="relative h-5 w-9 rounded-full bg-line-strong transition-colors peer-checked:bg-accent peer-focus-visible:outline-2 peer-focus-visible:outline-focus after:absolute after:top-0.5 after:left-0.5 after:size-4 after:rounded-full after:bg-canvas after:transition-[translate] peer-checked:after:translate-x-4"
+            />
+          </label>
+          {lapisan[b.k] && <ul className="flex flex-col gap-1.5 text-label-s font-normal text-ink-2">{b.isi}</ul>}
+        </div>
+      ))}
+    </div>
   );
 }

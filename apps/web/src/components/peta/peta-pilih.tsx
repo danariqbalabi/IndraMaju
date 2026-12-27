@@ -21,7 +21,7 @@ export function PetaPilih({
   titik,
   onPilih,
   className,
-  tinggi = "h-[360px] sm:h-[440px]",
+  tinggi = "h-[52svh] min-h-[320px] sm:h-[460px]",
 }: {
   titik: LngLat | null;
   onPilih: (t: LngLat) => void;
@@ -31,6 +31,23 @@ export function PetaPilih({
   const [data, setData] = useState<EngineData | null>(null);
   const [basemap, setBasemap] = useState<Basemap>("jalan");
   const [aksi, setAksi] = useState<AksiPeta>(() => (titik ? { ke: titik, zoom: 16, id: 0 } : null));
+
+  const [gps, setGps] = useState<"diam" | "mencari" | "gagal">("diam");
+
+  function lokasiSaya() {
+    if (!navigator.geolocation) return setGps("gagal");
+    setGps("mencari");
+    navigator.geolocation.getCurrentPosition(
+      (p) => {
+        const t: LngLat = [p.coords.longitude, p.coords.latitude];
+        onPilih(t);
+        setAksi({ ke: t, zoom: 17, id: Date.now() });
+        setGps("diam");
+      },
+      () => setGps("gagal"),
+      { enableHighAccuracy: true, timeout: 10000 },
+    );
+  }
 
   useEffect(() => {
     muatDataEngine()
@@ -61,7 +78,7 @@ export function PetaPilih({
           onKlik={onPilih}
           onPilihProyek={() => {}}
         />
-        <div className="kotak absolute top-3 right-3 z-[500] flex rounded-sm p-1 text-label-s">
+        <div className="kotak melayang absolute top-3 right-3 z-[500] flex rounded-sm p-1 text-label-s">
           {(["jalan", "satelit"] as const).map((b) => (
             <button
               key={b}
@@ -74,10 +91,16 @@ export function PetaPilih({
             </button>
           ))}
         </div>
-        {!titik && (
-          <p className="kotak pointer-events-none absolute bottom-3 left-3 z-[500] flex items-center gap-2 rounded-sm px-3.5 py-2 text-label-s text-ink">
-            <Ikon nama="map-pin" ukuran={14} />
-            Klik lokasi di peta
+        <button type="button" onClick={lokasiSaya} disabled={gps === "mencari"} className="kotak melayang absolute right-3 bottom-8 z-[500] flex h-11 items-center gap-2 rounded-full px-4 text-label-m text-ink">
+          <Ikon nama="map-pin" ukuran={17} className="text-accent-ink" />
+          {gps === "mencari" ? "Mencari…" : "Lokasi saya"}
+        </button>
+        {!titik && gps !== "gagal" && (
+          <p className="kotak melayang pointer-events-none absolute top-3 left-3 z-[500] rounded-sm px-3.5 py-2 text-label-s text-ink">Ketuk lokasinya di peta</p>
+        )}
+        {gps === "gagal" && (
+          <p role="status" className="kotak melayang absolute top-3 left-3 z-[500] max-w-[58%] rounded-sm px-3.5 py-2 text-label-s text-ink">
+            Lokasimu tidak terbaca. Ketuk di peta saja.
           </p>
         )}
       </div>
