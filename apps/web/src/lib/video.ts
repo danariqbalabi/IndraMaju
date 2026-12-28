@@ -3,11 +3,12 @@
 // `detik` = saat tiap bagian mulai; sesuaikan dengan video jadinya.
 
 export const VIDEO: { youtube: string; bab: { nama: string; detik: number }[] } = {
-  youtube: "",
+  youtube: "gl5rwadGAEE",
   bab: [
     { nama: "Perkenalan", detik: 0 },
-    { nama: "Warga", detik: 45 },
-    { nama: "Pengembang", detik: 135 },
-    { nama: "Dinas", detik: 190 },
+    { nama: "Warga", detik: 34 },
+    { nama: "Pengembang", detik: 116 },
+    { nama: "Dinas", detik: 148 },
+    { nama: "Penutup", detik: 188 },
   ],
 };
