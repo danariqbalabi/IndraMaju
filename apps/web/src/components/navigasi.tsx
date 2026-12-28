@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { Ikon } from "./ikon";
 import { Logo } from "./logo";
 import { PaletPerintah } from "./palet";
-import { DAFTAR_PERAN, usePeran } from "./peran";
+import { TautanPeran } from "./peran";
 
 // Satu menu untuk seluruh situs, beranda maupun halaman kerja.
 // Layar lebar: kapsul kaca di atas. HP dan tablet: bilah di bawah, dekat jempol. Semua ikon selalu ditemani namanya.
@@ -25,10 +25,10 @@ function TandaSimulasi() {
   );
 }
 
-function DaftarLainnya({ aktif, onPilih }: { aktif?: string; onPilih: () => void }) {
+function DaftarLainnya({ aktif, onPilih, tambahan = [] }: { aktif?: string; onPilih: () => void; tambahan?: ItemHalaman[] }) {
   return (
-    <ul className="flex flex-col">
-      {[PANDUAN, ...LAINNYA].map((h) => (
+    <ul className="grid lg:grid-cols-2">
+      {[...tambahan, PANDUAN, ...LAINNYA].map((h) => (
         <li key={h.href}>
           <Link
             href={h.href}
@@ -39,7 +39,7 @@ function DaftarLainnya({ aktif, onPilih }: { aktif?: string; onPilih: () => void
             <Ikon nama={h.ikon} ukuran={20} className={cn("shrink-0", aktif === h.href ? "text-accent-ink" : "text-ink-2")} />
             <span className="flex flex-col">
               <span className="text-label-m text-ink">{h.label}</span>
-              <span className="text-label-s font-normal text-ink-3">{h.ket}</span>
+              <span className="text-label-s font-normal text-ink-3">{h.singkat ?? h.ket}</span>
             </span>
           </Link>
         </li>
@@ -48,24 +48,13 @@ function DaftarLainnya({ aktif, onPilih }: { aktif?: string; onPilih: () => void
   );
 }
 
-/** Demo tanpa akun: siapa pun boleh mencoba sebagai warga, dinas, atau pengembang. */
-export function PilihPeran({ className }: { className?: string }) {
-  const { peran, setPeran } = usePeran();
+/** Demo tanpa akun: memilih peran langsung membuka halaman kerjanya. */
+function CobaSebagai({ onPilih, className }: { onPilih: () => void; className?: string }) {
   return (
     <div role="group" aria-label="Coba sebagai" className={className}>
-      <p className="mb-2 text-label-s text-ink-3">Coba sebagai (demo, tanpa akun)</p>
-      <div className="flex rounded-full bg-inset/70 p-1">
-        {DAFTAR_PERAN.map((p) => (
-          <button
-            key={p.nilai}
-            type="button"
-            aria-pressed={peran === p.nilai}
-            onClick={() => setPeran(p.nilai)}
-            className={cn("h-9 flex-1 rounded-full px-2 text-label-s transition-colors", peran === p.nilai ? "bg-inverse text-ink-inverse" : "text-ink-2 hover:text-ink")}
-          >
-            {p.label}
-          </button>
-        ))}
+      <p className="mb-2 text-label-s text-ink-2">Coba sebagai (tanpa akun)</p>
+      <div className="grid grid-cols-[1fr_auto_1fr] gap-2 lg:grid-cols-3">
+        <TautanPeran onPilih={onPilih} className="flex h-11 items-center justify-center rounded-full border border-line-strong px-3 text-label-m text-ink transition-colors hover:border-transparent hover:bg-inverse hover:text-ink-inverse" />
       </div>
     </div>
   );
@@ -123,9 +112,9 @@ function MenuAtas({ aktif }: { aktif?: string }) {
               Lainnya
               <Ikon nama="chevron-down" ukuran={14} className="transition-transform duration-base group-open/l:rotate-180" />
             </summary>
-            <div className="kotak absolute top-[calc(100%+14px)] right-0 w-[320px] rounded-md bg-surface p-2 shadow-[var(--bayang-jendela)]">
+            <div className="kotak absolute top-[calc(100%+14px)] right-0 max-h-[calc(100dvh-100px)] w-[490px] overflow-y-auto rounded-md bg-surface p-2 shadow-[var(--bayang-jendela)]">
+              <CobaSebagai onPilih={tutup} className="mb-2 border-b border-line px-3 pt-2 pb-4" />
               <DaftarLainnya aktif={aktif} onPilih={tutup} />
-              <PilihPeran className="mt-2 border-t border-line px-2 pt-3 pb-2" />
             </div>
           </details>
         </li>
@@ -186,15 +175,8 @@ export function MenuBawah() {
               <Ikon nama="x" ukuran={20} />
             </button>
           </div>
-          <Link href={hitung.href} onClick={tutup} className="flex items-center gap-3.5 rounded-sm px-3 py-2.5">
-            <Ikon nama={hitung.ikon} ukuran={20} className="shrink-0 text-ink-2" />
-            <span className="flex flex-col">
-              <span className="text-label-m">{hitung.label}</span>
-              <span className="text-label-s font-normal text-ink-3">{hitung.ket}</span>
-            </span>
-          </Link>
-          <DaftarLainnya aktif={aktif} onPilih={tutup} />
-          <PilihPeran className="mt-3 border-t border-line px-3 pt-4" />
+          <CobaSebagai onPilih={tutup} className="mb-2 border-b border-line px-3 pt-1 pb-4" />
+          <DaftarLainnya aktif={aktif} onPilih={tutup} tambahan={[hitung]} />
         </div>
       </dialog>
     </>

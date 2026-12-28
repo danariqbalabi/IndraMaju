@@ -2,12 +2,16 @@ import Link from "next/link";
 import { PANDUAN } from "@/lib/halaman";
 import { Ikon } from "../ikon";
 import { LogoHidup } from "../logo";
+import { TautanPeran } from "../peran";
 import { kelasTombol, Tombol } from "../tombol";
 
 const CONTOH = [
   { nama: "Di tengah sawah", href: "/peta?proyek=a" },
   { nama: "Di pinggir sungai", href: "/peta?proyek=e" },
 ];
+
+/** bayangan gelap supaya tetap terbaca saat hamparan sawah lewat di belakangnya */
+const label = "mr-1 w-full font-medium [text-shadow:0_0_3px_#0d1b2e,0_0_10px_#0d1b2e,0_0_18px_#0d1b2e] sm:w-auto sm:min-w-[230px]";
 
 /** Adegan 1. Hamparannya ada di pembuka.tsx; kolom cari bisa dipakai sejak awal. */
 export function Hero() {
@@ -40,16 +44,21 @@ export function Hero() {
           </Tombol>
         </form>
         <p className="mt-4 flex flex-wrap items-center gap-2 text-body-s text-ink">
-          <span className="mr-1 w-full sm:w-auto">Belum ada lokasi? Coba contoh:</span>
+          <span className={label}>Belum ada lokasi? Coba contoh:</span>
           {CONTOH.map((c) => (
             <Link key={c.href} href={c.href} className={kelasTombol("secondary", "h-10 px-4")}>
               {c.nama}
             </Link>
           ))}
         </p>
-        <Link href={PANDUAN.href} className="mt-2 inline-flex min-h-10 items-center text-body-s text-ink underline decoration-white/35 underline-offset-[5px] transition-colors hover:decoration-accent">
-          Baru pertama kali? Lihat cara pakainya
-        </Link>
+        <p className="mt-3 flex flex-wrap items-center gap-2 text-body-s text-ink">
+          <span className={label}>Coba sebagai:</span>
+          <TautanPeran className={kelasTombol("secondary", "h-10 px-4")} />
+          <Link href={PANDUAN.href} className={kelasTombol("secondary", "h-10 px-4")}>
+            <Ikon nama="info" ukuran={16} />
+            Lihat cara pakai
+          </Link>
+        </p>
       </div>
     </section>
   );

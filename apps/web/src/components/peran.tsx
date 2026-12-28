@@ -1,6 +1,7 @@
 "use client";
 
 import type { Peran } from "@indramaju/engine/types";
+import Link from "next/link";
 import { createContext, useCallback, useContext, useSyncExternalStore } from "react";
 
 // Role switcher demo (tanpa login). Disimpan di localStorage biar tetap waktu pindah halaman.
@@ -12,6 +13,13 @@ export const DAFTAR_PERAN: { nilai: Peran; label: string }[] = [
   { nilai: "warga", label: "Warga" },
   { nilai: "dinas", label: "Dinas" },
   { nilai: "pengembang", label: "Pengembang" },
+];
+
+/** halaman kerja tiap peran, urut seperti di video cara pakai */
+const TUJUAN: { peran: Peran; label: string; href: string }[] = [
+  { peran: "warga", label: "Warga", href: "/peta" },
+  { peran: "pengembang", label: "Pengembang", href: "/portal" },
+  { peran: "dinas", label: "Dinas", href: "/portal" },
 ];
 
 const KUNCI = "peran";
@@ -51,6 +59,24 @@ export function usePeran() {
   const k = useContext(KonteksPeran);
   if (!k) throw new Error("usePeran harus di dalam PeranProvider");
   return k;
+}
+
+/** Tiga tautan: memilih perannya sekaligus membuka halamannya. */
+export function TautanPeran({ className, onPilih }: { className?: string; onPilih?: () => void }) {
+  const { setPeran } = usePeran();
+  return TUJUAN.map((t) => (
+    <Link
+      key={t.peran}
+      href={t.href}
+      onClick={() => {
+        setPeran(t.peran);
+        onPilih?.();
+      }}
+      className={className}
+    >
+      {t.label}
+    </Link>
+  ));
 }
 
 export function labelPeran(p: Peran) {
