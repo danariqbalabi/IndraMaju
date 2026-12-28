@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LAINNYA, UTAMA } from "@/lib/halaman";
+import { LAINNYA, PANDUAN, UTAMA } from "@/lib/halaman";
 import { cn } from "@/lib/utils";
 import { Logo } from "../logo";
 
@@ -8,7 +8,7 @@ import { Logo } from "../logo";
 const REPO = "https://github.com/danariqbalabi/IndraMaju";
 
 const KELOMPOK = [
-  { judul: "Untuk warga", isi: UTAMA },
+  { judul: "Untuk warga", isi: [...UTAMA, PANDUAN] },
   { judul: "Transparansi", isi: LAINNYA },
 ];
 const tautan = "inline-block py-1.5 text-label-m text-ink transition-colors hover:text-accent-ink";

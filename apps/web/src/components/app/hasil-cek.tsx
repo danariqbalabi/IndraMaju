@@ -126,10 +126,35 @@ export function putusan(hasil: CheckResult): string {
   if (hasil.flags.includes("ketidaksesuaian_izin")) return "Bangunannya beda dengan yang tertulis di izin.";
   if (!zonaDiketahui(hasil)) {
     const waspada = hasil.pemeriksaan.some((p) => (p.jenis === "sempadan" || p.jenis === "pantai") && p.komponen > 0);
-    return waspada ? "Dekat batas aman, dan jenis lahannya belum ada di data kami." : "Aman dari sungai dan pantai, tapi jenis lahannya belum ada di data kami.";
+    return waspada ? "Belum bisa dipastikan. Dekat sungai atau pantai, dan jenis lahannya belum ada di data kami." : "Belum bisa dipastikan. Cukup jauh dari sungai dan pantai, tapi jenis lahannya belum ada di data kami.";
   }
   if (tanpaLarangan(hasil)) return "Tidak ada larangan di sini, tapi izinnya tetap harus diurus.";
   return "Perlu dicek dinas dulu sebelum dibangun.";
+}
+
+/** Langkah berikutnya untuk orang yang mau membeli, membangun, atau punya bangunan di sini. */
+export function saran(hasil: CheckResult): string {
+  const keras = (j: JenisPemeriksaan) => hasil.pemeriksaan.find((p) => p.jenis === j && p.aturan_keras);
+  if (hasil.pendampingan) return "Kalau ini rumahmu, kirim penjelasan dan bukti sudah lama tinggal. Dinas membacanya sebelum memutuskan.";
+  if (hasil.status === "indikasi_maladministrasi") return "Jangan beli dulu hanya karena izinnya ada. Tanya DPUPR kenapa izin ini bisa terbit.";
+  const zona = keras("zona");
+  if (zona) return kategoriZona(zona.nilai) === "sawah_lindung" ? "Jangan beli atau bangun dulu. Tanya Dinas Pertanian Indramayu apakah lahan ini sawah lindung." : "Jangan beli atau bangun dulu. Tanya DPUPR Indramayu apa yang boleh di lahan ini.";
+  if (keras("sempadan") || keras("pantai")) return `Jangan bangun di titik ini. Pilih titik yang lebih jauh dari ${keras("sempadan") ? "sungai" : "pantai"}, lalu cek lagi.`;
+  if (keras("kdb")) return "Kecilkan luas bangunannya, lalu cek syarat izinnya.";
+  if (hasil.status === "patuh") return "Tidak ada yang perlu diurus sekarang. Kalau bangunannya mau diubah, cek syarat izinnya lagi.";
+  if (hasil.flags.includes("ketidaksesuaian_izin")) return "Kalau ini bangunanmu, tanya DPUPR cara menyesuaikan izinnya. Kalau mau membeli, minta lihat izin terbarunya.";
+  if (!zonaDiketahui(hasil)) return "Jangan putuskan dari hasil ini saja. Tanya DPUPR Indramayu atau lihat peta resmi sebelum membeli atau membangun.";
+  if (tanpaLarangan(hasil)) return "Lanjut cek syarat izinnya sebelum mulai membangun.";
+  return "Tanya DPUPR Indramayu dulu sebelum membeli atau membangun.";
+}
+
+function Saran({ hasil }: { hasil: CheckResult }) {
+  return (
+    <section aria-label="Yang sebaiknya kamu lakukan" className="flex flex-col gap-1 rounded-sm bg-[color-mix(in_oklab,var(--color-accent)_12%,transparent)] px-4 py-3">
+      <h3 className="text-label-s text-accent-ink">Yang sebaiknya kamu lakukan</h3>
+      <p className="text-body-s text-ink">{saran(hasil)}</p>
+    </section>
+  );
 }
 
 export function SkorRisiko({ hasil, rencana = false }: { hasil: CheckResult; rencana?: boolean }) {
@@ -310,6 +335,7 @@ export function HasilCek({ hasil, rencana, className }: { hasil: CheckResult; re
     <div className={cn("flex flex-col gap-5", className)}>
       {hasil.pendampingan && <Pendampingan />}
       <SkorRisiko hasil={hasil} rencana={rencana} />
+      {!rencana && <Saran hasil={hasil} />}
       {hasil.selisih_kdb && (
         <p className="text-body-s text-ink-2">
           Di izinnya, bangunan menutup <span className="tabular-nums text-ink">{angka(hasil.selisih_kdb.kdb_izin)}%</span> lahan. Hasil ukur di peta:{" "}

@@ -8,11 +8,13 @@ export type ItemHalaman = { href: string; label: string; /** untuk menu bawah ya
 /** yang paling sering dipakai warga */
 export const UTAMA: ItemHalaman[] = [
   { href: "/peta", label: "Cek tanah", ket: "Cek apakah tanahnya sawah lindung atau terlalu dekat sungai", ikon: "map-pin" },
-  { href: "/pra-cek", label: "Syarat izin", ket: "Cek syarat izin bangunan sebelum mengajukan", ikon: "rumah" },
-  { href: "/simulator", label: "Hitung sawah", pendek: "Hitung", ket: "Hitung berapa orang kehilangan beras kalau sawah dibangun", ikon: "sawah" },
+  { href: "/pra-cek", label: "Syarat izin", pendek: "Izin", ket: "Cek syarat izin bangunan sebelum mengajukan", ikon: "rumah" },
+  { href: "/simulator", label: "Hitung sawah", ket: "Hitung berapa orang kehilangan beras kalau sawah dibangun", ikon: "sawah" },
   { href: "/lapor", label: "Lapor", ket: "Laporkan bangunan yang mencurigakan, tanpa akun", ikon: "camera" },
-  { href: "/lacak", label: "Cek laporan", pendek: "Laporan", ket: "Lihat laporanmu sudah diproses sampai mana", ikon: "clock" },
+  { href: "/lacak", label: "Cek laporan", pendek: "Cek kode", ket: "Lihat laporanmu sudah diproses sampai mana", ikon: "clock" },
 ];
+
+export const PANDUAN: ItemHalaman = { href: "/panduan", label: "Cara pakai", ket: "Langkah untuk warga, pengembang, dan dinas", ikon: "info" };
 
 export const LAINNYA: ItemHalaman[] = [
   { href: "/izin-janggal", label: "Izin janggal", ket: "Daftar bangunan yang izinnya tidak sesuai aturan", ikon: "file-alert" },
@@ -22,7 +24,7 @@ export const LAINNYA: ItemHalaman[] = [
   { href: "/data", label: "Unduh data", ket: "Unduh data dan aturan yang dipakai aplikasi ini", ikon: "download" },
 ];
 
-export const SEMUA_HALAMAN = [...UTAMA, ...LAINNYA];
+export const SEMUA_HALAMAN = [...UTAMA, PANDUAN, ...LAINNYA];
 
 export function halamanDari(path: string) {
   return SEMUA_HALAMAN.find((h) => path === h.href || path.startsWith(`${h.href}/`));

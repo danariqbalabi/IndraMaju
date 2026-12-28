@@ -25,6 +25,9 @@ import { CARI_GANGGUAN, POLA_KODE, POLA_KOORD, TIDAK_KETEMU } from "./cari-tempa
 import { PanelAwal, PanelProyek, PanelTitik, type KeadaanGambar } from "./panel-peta";
 import { GAYA_ZONA, WARNA_LAPORAN, type AksiPeta, type Basemap, type Lapisan } from "./peta-tipe";
 
+/** hasil berupa nama desa: cukup jauh supaya jalan dan nama di sekitarnya kelihatan */
+const ZOOM_DESA = 14;
+
 const PetaLeaflet = dynamic(() => import("./peta-leaflet"), {
   ssr: false,
   loading: () => <div className="h-full w-full animate-pulse bg-land" />,
@@ -107,7 +110,7 @@ export function PetaAudit() {
         // kalau yang ketemu cuma mirip, bilang begitu
         const { nama, daftar } = h[0];
         setNamaTitik(!nama || daftar || nama.toLowerCase().includes(cariAwal.trim().toLowerCase()) ? nama || null : `Hasil terdekat untuk “${cariAwal.trim()}”: ${nama}`);
-        terbang(h[0].titik, 17);
+        terbang(h[0].titik, daftar ? ZOOM_DESA : 17);
       })
       .catch(() => setPesanCari(CARI_GANGGUAN));
   }, [cariAwal, pilih, router, terbang]);
@@ -212,7 +215,7 @@ export function PetaAudit() {
   const onCari = useCallback(
     (h: HasilTempat) => {
       pilihTitik(h.titik, h.nama === "Koordinat" ? null : h.nama);
-      terbang(h.titik, 17);
+      terbang(h.titik, h.daftar ? ZOOM_DESA : 17);
     },
     [pilihTitik, terbang],
   );

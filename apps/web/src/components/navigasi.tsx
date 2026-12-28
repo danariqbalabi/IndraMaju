@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { LAINNYA, SEMUA_HALAMAN, UTAMA, halamanDari, type ItemHalaman } from "@/lib/halaman";
+import { LAINNYA, PANDUAN, SEMUA_HALAMAN, UTAMA, halamanDari, type ItemHalaman } from "@/lib/halaman";
 import { cn } from "@/lib/utils";
 import { Ikon } from "./ikon";
 import { Logo } from "./logo";
@@ -28,7 +28,7 @@ function TandaSimulasi() {
 function DaftarLainnya({ aktif, onPilih }: { aktif?: string; onPilih: () => void }) {
   return (
     <ul className="flex flex-col">
-      {LAINNYA.map((h) => (
+      {[PANDUAN, ...LAINNYA].map((h) => (
         <li key={h.href}>
           <Link
             href={h.href}
@@ -77,7 +77,7 @@ function MenuAtas({ aktif }: { aktif?: string }) {
   const lainnya = useRef<HTMLDetailsElement>(null);
   const [tunjuk, setTunjuk] = useState<string | null>(null);
   const [lensa, setLensa] = useState<{ x: number; w: number } | null>(null);
-  const diLainnya = LAINNYA.some((h) => h.href === aktif);
+  const diLainnya = [PANDUAN, ...LAINNYA].some((h) => h.href === aktif);
   const sasaran = tunjuk ?? (diLainnya ? LAIN : aktif);
   const tutup = () => lainnya.current?.removeAttribute("open");
 
@@ -140,7 +140,7 @@ export function MenuBawah() {
   const lembar = useRef<HTMLDialogElement>(null);
   const tutup = () => lembar.current?.close();
   const [peta, bangun, hitung, lapor, lacak] = UTAMA as [ItemHalaman, ItemHalaman, ItemHalaman, ItemHalaman, ItemHalaman];
-  const diLembar = [bangun, ...LAINNYA].some((h) => h.href === aktif);
+  const diLembar = [hitung, PANDUAN, ...LAINNYA].some((h) => h.href === aktif);
   const kelas = (nyala: boolean) => cn("flex h-full flex-col items-center justify-center gap-1 text-[11px] leading-none font-medium transition-colors", nyala ? "text-accent-ink" : "text-ink-2");
 
   const tab = (h: ItemHalaman) => (
@@ -155,7 +155,7 @@ export function MenuBawah() {
       <nav aria-label="Menu bawah" className="fixed inset-x-0 bottom-0 z-[650] border-t border-white/10 bg-[rgb(12_25_43/.88)] pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden print:hidden">
         <ul className="mx-auto grid h-16 max-w-[560px] grid-cols-5">
           <li>{tab(peta)}</li>
-          <li>{tab(hitung)}</li>
+          <li>{tab(bangun)}</li>
           <li>
             <Link href={lapor.href} aria-current={aktif === lapor.href ? "page" : undefined} className={cn(kelas(aktif === lapor.href), "justify-end pb-[11px]")}>
               <span className="kaca-madu relative -mt-7 flex size-[52px] items-center justify-center rounded-full text-on-accent">
@@ -186,11 +186,11 @@ export function MenuBawah() {
               <Ikon nama="x" ukuran={20} />
             </button>
           </div>
-          <Link href={bangun.href} onClick={tutup} className="flex items-center gap-3.5 rounded-sm px-3 py-2.5">
-            <Ikon nama={bangun.ikon} ukuran={20} className="shrink-0 text-ink-2" />
+          <Link href={hitung.href} onClick={tutup} className="flex items-center gap-3.5 rounded-sm px-3 py-2.5">
+            <Ikon nama={hitung.ikon} ukuran={20} className="shrink-0 text-ink-2" />
             <span className="flex flex-col">
-              <span className="text-label-m">{bangun.label}</span>
-              <span className="text-label-s font-normal text-ink-3">{bangun.ket}</span>
+              <span className="text-label-m">{hitung.label}</span>
+              <span className="text-label-s font-normal text-ink-3">{hitung.ket}</span>
             </span>
           </Link>
           <DaftarLainnya aktif={aktif} onPilih={tutup} />

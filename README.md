@@ -33,6 +33,7 @@ Semua bangunan, izin, dan laporan awal adalah data simulasi.
 | F6 | Log keputusan berantai, titik simpan bertanda tangan, data terbuka CSV | `/integritas`, `/data` |
 | F7 | Cek syarat izin sebelum mengajukan, dimulai dari status sawah | `/pra-cek` |
 | F8 | Rapor kecepatan dinas menanggapi laporan | `/instansi` |
+| | Cara pakai untuk warga, pengembang, dan dinas | `/panduan` |
 
 Status ditentukan **aturan tertulis di kode**, tidak pernah oleh AI. Hasilnya dugaan yang perlu diperiksa dinas, bukan putusan hukum.
 

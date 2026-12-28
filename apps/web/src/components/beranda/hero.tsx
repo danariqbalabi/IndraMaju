@@ -1,11 +1,12 @@
 import Link from "next/link";
+import { PANDUAN } from "@/lib/halaman";
 import { Ikon } from "../ikon";
 import { LogoHidup } from "../logo";
-import { Tombol } from "../tombol";
+import { kelasTombol, Tombol } from "../tombol";
 
 const CONTOH = [
-  { nama: "Rumah di tengah sawah", href: "/peta?proyek=a" },
-  { nama: "Rumah di pinggir sungai", href: "/peta?proyek=e" },
+  { nama: "Di tengah sawah", href: "/peta?proyek=a" },
+  { nama: "Di pinggir sungai", href: "/peta?proyek=e" },
 ];
 
 /** Adegan 1. Hamparannya ada di pembuka.tsx; kolom cari bisa dipakai sejak awal. */
@@ -38,14 +39,17 @@ export function Hero() {
             Cek tanah
           </Tombol>
         </form>
-        <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-body-s text-ink-2">
-          Paling lengkap di contoh ini:
+        <p className="mt-4 flex flex-wrap items-center gap-2 text-body-s text-ink">
+          <span className="mr-1 w-full sm:w-auto">Belum ada lokasi? Coba contoh:</span>
           {CONTOH.map((c) => (
-            <Link key={c.href} href={c.href} className="py-1 text-ink underline decoration-white/35 underline-offset-[5px] transition-colors hover:decoration-accent">
+            <Link key={c.href} href={c.href} className={kelasTombol("secondary", "h-10 px-4")}>
               {c.nama}
             </Link>
           ))}
         </p>
+        <Link href={PANDUAN.href} className="mt-2 inline-flex min-h-10 items-center text-body-s text-ink underline decoration-white/35 underline-offset-[5px] transition-colors hover:decoration-accent">
+          Baru pertama kali? Lihat cara pakainya
+        </Link>
       </div>
     </section>
   );

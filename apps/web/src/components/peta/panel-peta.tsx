@@ -288,7 +288,7 @@ export function PanelProyek({
 }) {
   const p = detail.data ?? proyek;
   const d = detail.data;
-  // tombol utamanya mengikuti kasusnya: hitung sawah hanya masuk akal di sawah
+  // tombol utamanya mengikuti kasusnya: hitung sawah hanya masuk akal di sawah, dan melapor lebih berguna buat warga
   const sawah = hasil?.pemeriksaan.some((x) => x.jenis === "zona" && x.aturan_keras) ?? false;
   const didampingi = hasil?.pendampingan ?? false;
   const utama = kelasTombol("primary", "order-first h-10 px-4");
@@ -321,7 +321,7 @@ export function PanelProyek({
 
           <div className="flex flex-wrap gap-2">
             {sawah && (
-              <Link href="/simulator" className={utama}>
+              <Link href="/simulator" className={cn(tautanSekunder, "order-last")}>
                 <Ikon nama="sawah" ukuran={16} />
                 Hitung sawah yang hilang
               </Link>
@@ -331,7 +331,7 @@ export function PanelProyek({
                 Cek syarat izin di sini
               </Link>
             )}
-            <Link href={`/lapor?titik=${p.titik[0]},${p.titik[1]}`} className={tautanSekunder}>
+            <Link href={`/lapor?titik=${p.titik[0]},${p.titik[1]}`} className={sawah && !didampingi ? utama : tautanSekunder}>
               <Ikon nama="camera" ukuran={16} />
               Laporkan
             </Link>
